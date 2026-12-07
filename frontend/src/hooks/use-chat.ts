@@ -1020,6 +1020,11 @@ export function useChat(options: UseChatOptions = {}) {
         // from the frames.
         case "turn_followed_to_end": {
           declinedRef.current = null;
+          if (deferredStopRef.current?.kind === "unfollow") {
+            deferredStopRef.current = null;
+            dropHeldForStopRef.current = false;
+            setIsStopping(false);
+          }
           if (followingRef.current === null) break;
           useWorkingStore.getState().finish(followingRef.current, resumedRunIdRef.current);
           followingRef.current = null;
@@ -2008,22 +2013,23 @@ export function useChat(options: UseChatOptions = {}) {
 
   // The conversation on screen, and the id a new chat was just given, for the
   // same callbacks. A new chat learning its id is the same conversation.
-  const stopConversationRef = useRef<{ current: string | null; created: string | null }>({
-    current: null,
-    created: null,
-  });
+  const stopConversationRef = useRef<string | null>(null);
+  // The id a new chat was given, kept after `createdConversationIdRef` is
+  // cleared once the chat adopts it.
+  const stopCreatedConversationRef = useRef<string | null>(null);
   useLayoutEffect(() => {
-    stopConversationRef.current = {
-      current: activeConversationId,
-      created: createdConversationIdRef.current,
-    };
+    stopConversationRef.current = activeConversationId;
+    if (createdConversationIdRef.current !== null) {
+      stopCreatedConversationRef.current = createdConversationIdRef.current;
+    }
   });
 
   /** Whether a held stop still belongs to the chat on screen (#3844). */
   const deferredStopStillHere = useCallback((deferred: DeferredSocketStop) => {
     if (deferred.scope !== stopScopeRef.current) return false;
-    const { current, created } = stopConversationRef.current;
+    const current = stopConversationRef.current;
     if (deferred.conversationId === current) return true;
+    const created = stopCreatedConversationRef.current;
     return deferred.conversationId === null && created !== null && created === current;
   }, []);
   const { wsUrl: wsOrigin } = usePublicConfig();
@@ -2067,6 +2073,10 @@ export function useChat(options: UseChatOptions = {}) {
     onOpen: () => {
       flushDeferredStopRef.current();
       setSocketOpenCount((count) => count + 1);
+      // A replacement can open without `isConnected` ever reading false, so the
+      // reconnect effect below does not run. A new session is ready for a prompt.
+      sessionReadyRef.current = true;
+      setSessionReady(true);
     },
     onClose: (event?: CloseEvent) => {
       // A clean or auth close is not opened again, so a stop still in hand
@@ -3672,7 +3682,7 @@ export function useChat(options: UseChatOptions = {}) {
       const deferred: DeferredSocketStop = {
         ...stop,
         scope: stopScopeRef.current,
-        conversationId: stopConversationRef.current.current,
+        conversationId: stopConversationRef.current,
       };
       let accepted = false;
       try {
@@ -3715,20 +3725,27 @@ export function useChat(options: UseChatOptions = {}) {
     } catch {
       // Open, yet the frame was refused: waiting for another open would not end.
       deferredStopRef.current = null;
-      dropHeldForStopRef.current = false;
       setIsStopping(false);
       toast.error(t("stopNotSent"));
+      if (dropHeldForStopRef.current) showHeldDropRef.current();
       return;
     }
     if (!accepted) return;
     deferredStopRef.current = null;
     dropHeldForStopRef.current = false;
     setIsStopping(false);
-    // Only a stop of this tab's own turn must not be followed by the attach
-    // replay. An unfollow or an unstarted answer leaves a turn this tab follows,
-    // and the new socket has to attach to keep hearing it.
-    if (deferred.kind === "generation") holdAttachRef.current = true;
     deliveredDeferredStopRef.current = true;
+    if (deferred.kind === "generation") {
+      // This socket is a new server session. Its `stop` only reaches a turn that
+      // session runs itself, and the turn Stop was pressed for belongs to the
+      // session that went, which lets it finish on its own. So the answer is not
+      // marked stopped: the interrupted-connection notice says the agent finishes
+      // the turn and saves it. Attaching lets this socket hear that happen.
+      showHeldDropRef.current();
+      return;
+    }
+    // An unfollow, or a stop of an unstarted answer, leaves a turn this tab may
+    // be following. Attaching restores that follow on the new socket.
     applyDeferredStop(deferred);
   }, [applyDeferredStop, deferredStopStillHere, sendMessage, t]);
 

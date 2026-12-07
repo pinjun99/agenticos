@@ -21,7 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
-- **Stop generating** no longer hides the answer when the chat connection has already closed. The stop is sent once the connection is open again. If that connection will not come back, the composer says the stop was not sent and the turn is still running (#3844).
+- **Stop generating** no longer hides the answer when the chat connection has already closed. Stop stays visible but disabled until a connection is open again. The reopened connection belongs to a new server session, which cannot cancel the turn the old one left running, so the interrupted-connection notice then says the agent finishes the turn and saves it. If the connection will not come back, the composer says the stop was not sent and the turn is still running (#3844).
 
 ## [1.112.0] - 2026-12-07
 

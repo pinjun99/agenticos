@@ -996,7 +996,11 @@ describe("useChat - failures and interruptions", () => {
       rerender();
     });
     expect(sent.mock.calls.map(([frame]) => frame)).toEqual([{ type: "stop" }]);
-    expect(streaming()).toMatchObject({ id, isStreaming: false, wasStopped: true });
+    // The reopened socket is a new server session, which cannot cancel the turn
+    // the old session left running, so the answer is not labelled stopped.
+    expect(streaming()).toMatchObject({ id, isStreaming: false });
+    expect(streaming()?.wasStopped).not.toBe(true);
+    expect(result.current.interrupted).toBe(true);
     expect(result.current.isProcessing).toBe(false);
     expect(result.current.isStopping).toBe(false);
   });
@@ -1045,8 +1049,13 @@ describe("useChat - failures and interruptions", () => {
       socket.readyState = WebSocket.OPEN;
       socket.onOpen?.();
     });
-    expect(sent.mock.calls.map(([frame]) => frame)).toEqual([{ type: "stop" }]);
-    expect(streaming()).toMatchObject({ isStreaming: false, wasStopped: true });
+    expect(sent.mock.calls.map(([frame]) => frame)).toEqual([
+      { type: "stop" },
+      { type: "attach", conversation_id: "c-1" },
+    ]);
+    expect(streaming()).toMatchObject({ isStreaming: false });
+    expect(streaming()?.wasStopped).not.toBe(true);
+    expect(result.current.interrupted).toBe(true);
     expect(result.current.isStopping).toBe(false);
   });
 
