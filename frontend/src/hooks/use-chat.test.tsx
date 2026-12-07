@@ -58,6 +58,7 @@ const { sent, socket, connect, disconnect, reopen, acceptSend } = vi.hoisted(() 
     onMessage: null as ((event: MessageEvent) => void) | null,
     onMessageBatch: null as ((events: readonly MessageEvent[]) => void) | null,
     onClose: null as ((event?: CloseEvent) => void) | null,
+    onOpen: null as (() => void) | null,
     url: "",
     protocols: undefined as string[] | undefined,
     // The getter itself, kept so a test can ask what the *next* handshake would
@@ -128,10 +129,12 @@ vi.mock("./use-websocket", () => ({
     onMessage?: (event: MessageEvent) => void;
     onMessageBatch?: (events: readonly MessageEvent[]) => void;
     onClose?: (event?: CloseEvent) => void;
+    onOpen?: () => void;
   }) => {
     socket.onMessage = options.onMessage ?? null;
     socket.onMessageBatch = options.onMessageBatch ?? null;
     socket.onClose = options.onClose ?? null;
+    socket.onOpen = options.onOpen ?? null;
     socket.url = options.url;
     // Called, because the real hook calls it when it opens a socket rather than
     // holding the value: that is what keeps a refreshed token from recycling a
@@ -1023,6 +1026,125 @@ describe("useChat - failures and interruptions", () => {
     expect(streaming()?.wasStopped).not.toBe(true);
     expect(result.current.isStopping).toBe(false);
     expect(result.current.interrupted).toBe(true);
+  });
+
+  it("sends a held stop when a replacement socket opens without a disconnected render", () => {
+    const { result } = renderHook(() => useChat({ conversationId: "c-1" }), { wrapper });
+    act(() => result.current.sendMessage("hello"));
+    receive("model_request_start", {});
+    receive("text_delta", { content: "Part of the answer." });
+
+    // Closed in the browser; a focus event reopens before the close event runs,
+    // so `isConnected` stays true throughout.
+    socket.readyState = WebSocket.CLOSED;
+    sent.mockClear();
+    act(() => result.current.stopGeneration());
+    expect(result.current.isStopping).toBe(true);
+
+    act(() => {
+      socket.readyState = WebSocket.OPEN;
+      socket.onOpen?.();
+    });
+    expect(sent.mock.calls.map(([frame]) => frame)).toEqual([{ type: "stop" }]);
+    expect(streaming()).toMatchObject({ isStreaming: false, wasStopped: true });
+    expect(result.current.isStopping).toBe(false);
+  });
+
+  it("does not send a held stop into another conversation", () => {
+    useConversationStore.getState().setCurrentConversationId("c-a");
+    const { result, rerender } = renderHook(() => useChat(), { wrapper });
+    act(() => result.current.sendMessage("hello"));
+    receive("model_request_start", {});
+    receive("text_delta", { content: "Part of the answer." });
+    socket.readyState = WebSocket.CLOSED;
+    sent.mockClear();
+    act(() => result.current.stopGeneration());
+    expect(result.current.isStopping).toBe(true);
+
+    act(() => {
+      useConversationStore.getState().setCurrentConversationId("c-b");
+    });
+    act(() => {
+      socket.isConnected = false;
+      rerender();
+    });
+    act(() => {
+      socket.readyState = WebSocket.OPEN;
+      socket.isConnected = true;
+      socket.onOpen?.();
+      rerender();
+    });
+
+    const types = sent.mock.calls.map(([frame]) => (frame as { type?: string }).type);
+    expect(types).not.toContain("stop");
+    expect(result.current.isStopping).toBe(false);
+
+    // Back in the conversation the stop was pressed in, it is still not sent:
+    // it was dropped when that conversation was left.
+    act(() => {
+      socket.isConnected = false;
+      useConversationStore.getState().setCurrentConversationId("c-a");
+      rerender();
+    });
+    act(() => {
+      socket.isConnected = true;
+      socket.onOpen?.();
+      rerender();
+    });
+    expect(sent.mock.calls.map(([frame]) => (frame as { type?: string }).type)).not.toContain(
+      "stop",
+    );
+  });
+
+  it("shows the interrupted notice when a retry gives up on a held stop", () => {
+    const { result, rerender } = renderHook(() => useChat({ conversationId: "c-1" }), { wrapper });
+    act(() => result.current.sendMessage("hello"));
+    receive("user_prompt", { message_id: "prompt-1" });
+    receive("model_request_start", {});
+    receive("text_delta", { content: "Still writing." });
+    socket.readyState = WebSocket.CLOSED;
+    sent.mockClear();
+    act(() => result.current.stopGeneration());
+
+    // The drop is retried, and the stop is held through it.
+    act(() => {
+      socket.onClose?.({ code: 1006 } as CloseEvent);
+      socket.isConnected = false;
+      rerender();
+    });
+    expect(result.current.interrupted).toBe(false);
+    expect(result.current.isStopping).toBe(true);
+
+    // The retry is refused before it opens.
+    act(() => {
+      socket.onClose?.({ code: 1008 } as CloseEvent);
+    });
+    expect(toast.error).toHaveBeenCalledWith(
+      "Stop was not sent. The connection closed, and this turn is still running.",
+    );
+    expect(result.current.interrupted).toBe(true);
+    expect(result.current.isStopping).toBe(false);
+  });
+
+  it("retires a held stop when the turn completes before the socket comes back", () => {
+    const { result, rerender } = renderHook(() => useChat({ conversationId: "c-1" }), { wrapper });
+    act(() => result.current.sendMessage("hello"));
+    receive("model_request_start", {});
+    receive("text_delta", { content: "Almost done." });
+    socket.readyState = WebSocket.CLOSING;
+    sent.mockClear();
+    act(() => result.current.stopGeneration());
+    expect(result.current.isStopping).toBe(true);
+
+    receive("complete", {});
+    expect(result.current.isStopping).toBe(false);
+
+    act(() => {
+      socket.onClose?.({ code: 1000 } as CloseEvent);
+      socket.isConnected = false;
+      rerender();
+    });
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });
 

@@ -696,7 +696,7 @@ describe("sending", () => {
     expect(latest().send).not.toHaveBeenCalled();
   });
 
-  it("reports a failed send when the socket throws", () => {
+  it("lets a send that throws on an open socket throw, as before", () => {
     const { result } = renderHook(() => useWebSocket({ url: "wss://api/chat" }));
     act(() => result.current.connect());
     act(() => latest().open());
@@ -704,12 +704,7 @@ describe("sending", () => {
       throw new Error("closed");
     });
 
-    let accepted = true;
-    act(() => {
-      accepted = result.current.sendMessage("ping");
-    });
-
-    expect(accepted).toBe(false);
+    expect(() => result.current.sendMessage("ping")).toThrow("closed");
   });
 
   it("sends nothing before there is a socket at all", () => {

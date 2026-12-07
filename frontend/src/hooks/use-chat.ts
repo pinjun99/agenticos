@@ -162,12 +162,23 @@ function savedAnswers(messages: readonly ChatMessage[]): number {
 const TYPING_EVERY_MS = 3000;
 const TYPING_SHOWN_MS = 6000;
 
-/** What a running turn streams - drawn only into a turn this tab writes or follows. */
 /** A stop or unfollow the open socket did not accept. Sent when one is open again. */
-type DeferredSocketStop =
+type DeferredSocketStopInput =
   | { type: "stop"; kind: "generation" }
   | { type: "unfollow"; kind: "unfollow" }
   | { type: "stop"; kind: "unstarted"; runId: string };
+
+type DeferredSocketStop = {
+  /** The chat it was pressed in, so a later socket of another chat does not get it. */
+  scope: string;
+  conversationId: string | null;
+} & (
+  | { type: "stop"; kind: "generation" }
+  | { type: "unfollow"; kind: "unfollow" }
+  | { type: "stop"; kind: "unstarted"; runId: string }
+);
+
+/** What a running turn streams - drawn only into a turn this tab writes or follows. */
 
 const TURN_FRAMES: ReadonlySet<string> = new Set([
   "model_setup_required",
@@ -279,6 +290,18 @@ export function useChat(options: UseChatOptions = {}) {
   // The reconnect that delivers a deferred stop must not also attach. Attach
   // follows the turn, and that replay would draw the run Stop just ended.
   const holdAttachRef = useRef(false);
+  // The socket went while a stop was held, and the interrupted-turn notice was
+  // held back with it. A later close that gives up on the stop shows it then.
+  const dropHeldForStopRef = useRef(false);
+  // Socket callbacks are declared before the stop helpers they call.
+  const flushDeferredStopRef = useRef<() => void>(() => {});
+  // A held stop went out on the socket's open event, before React rendered the
+  // connection as returned. Its stop flag must survive that render.
+  const deliveredDeferredStopRef = useRef(false);
+  // Counts socket opens, so effects that must react to a new socket run even
+  // when `isConnected` never read false in between (#3844).
+  const [socketOpenCount, setSocketOpenCount] = useState(0);
+  const showHeldDropRef = useRef<() => void>(() => {});
   const currentUserMessageIdRef = useRef<string | null>(null);
   const createdConversationIdRef = useRef<string | null>(null);
   const setCurrentMessageId = useCallback((id: string | null) => {
@@ -1799,6 +1822,14 @@ export function useChat(options: UseChatOptions = {}) {
         }
 
         case "complete": {
+          // The turn a held stop was for has ended on its own. Sending that stop
+          // on the next socket would be stale, and a close that gives up would
+          // say the turn is still running (#3844).
+          if (deferredStopRef.current !== null && followingRef.current === null) {
+            deferredStopRef.current = null;
+            dropHeldForStopRef.current = false;
+            setIsStopping(false);
+          }
           if ((wsEvent.data as { stopped?: boolean }).stopped) pauseQueued();
           if (
             continueAfterComputerRef.current &&
@@ -1969,6 +2000,32 @@ export function useChat(options: UseChatOptions = {}) {
     stoppedMessageIdRef.current = null;
     stopRequestedRef.current = false;
   }, [queueAccountId, tenantId, activeOrgId]);
+  // Who and where this chat is, readable from socket callbacks declared above it.
+  const stopScopeRef = useRef("");
+  useLayoutEffect(() => {
+    stopScopeRef.current = JSON.stringify([queueAccountId ?? null, tenantId, activeOrgId]);
+  }, [queueAccountId, tenantId, activeOrgId]);
+
+  // The conversation on screen, and the id a new chat was just given, for the
+  // same callbacks. A new chat learning its id is the same conversation.
+  const stopConversationRef = useRef<{ current: string | null; created: string | null }>({
+    current: null,
+    created: null,
+  });
+  useLayoutEffect(() => {
+    stopConversationRef.current = {
+      current: activeConversationId,
+      created: createdConversationIdRef.current,
+    };
+  });
+
+  /** Whether a held stop still belongs to the chat on screen (#3844). */
+  const deferredStopStillHere = useCallback((deferred: DeferredSocketStop) => {
+    if (deferred.scope !== stopScopeRef.current) return false;
+    const { current, created } = stopConversationRef.current;
+    if (deferred.conversationId === current) return true;
+    return deferred.conversationId === null && created !== null && created === current;
+  }, []);
   const { wsUrl: wsOrigin } = usePublicConfig();
   const wsUrl = useMemo(() => {
     const base = `${wsOrigin}/api/v1/ws/agent`;
@@ -2007,10 +2064,15 @@ export function useChat(options: UseChatOptions = {}) {
     // Through `apiClient`, whose /auth/me runs under the cross-tab auth lock:
     // this read can spend the refresh cookie too, and several tabs' sockets
     // dropping together would otherwise rotate it more than once.
+    onOpen: () => {
+      flushDeferredStopRef.current();
+      setSocketOpenCount((count) => count + 1);
+    },
     onClose: (event?: CloseEvent) => {
       // A clean or auth close is not opened again, so a stop still in hand
-      // cannot be delivered. Leave the stream for the disconnect path; that
-      // one says the turn is still running, which is true.
+      // cannot be delivered. If the drop already happened and held back the
+      // interrupted-turn notice, show it now; otherwise the disconnect path
+      // that follows says the turn is still running, which is true.
       const code = event?.code;
       if (
         deferredStopRef.current !== null &&
@@ -2020,6 +2082,7 @@ export function useChat(options: UseChatOptions = {}) {
         deferredStopRef.current = null;
         setIsStopping(false);
         toast.error(t("stopNotSent"));
+        if (dropHeldForStopRef.current) showHeldDropRef.current();
       }
       if (refreshingRef.current) return;
       refreshingRef.current = true;
@@ -2410,6 +2473,8 @@ export function useChat(options: UseChatOptions = {}) {
     decidedApprovalIdsRef.current = new Set();
     terminalRunIdsRef.current = new Set();
     stoppingRef.current = null;
+    deferredStopRef.current = null;
+    dropHeldForStopRef.current = false;
     setIsStopping(false);
     clearQueued();
     setPendingApproval(null);
@@ -2498,6 +2563,9 @@ export function useChat(options: UseChatOptions = {}) {
     stoppedMessageIdRef.current = null;
     stopRequestedRef.current = false;
     stoppingRef.current = null;
+    // A stop held for the conversation being left must not go to this one.
+    deferredStopRef.current = null;
+    dropHeldForStopRef.current = false;
     setIsStopping(false);
     setDelegations([]);
     setBrowses([]);
@@ -3600,16 +3668,69 @@ export function useChat(options: UseChatOptions = {}) {
    * socket sends it before this client claims the turn ended.
    */
   const deliverSocketStop = useCallback(
-    (deferred: DeferredSocketStop) => {
-      if (!sendMessage({ type: deferred.type })) {
+    (stop: DeferredSocketStopInput) => {
+      const deferred: DeferredSocketStop = {
+        ...stop,
+        scope: stopScopeRef.current,
+        conversationId: stopConversationRef.current.current,
+      };
+      let accepted = false;
+      try {
+        accepted = sendMessage({ type: deferred.type });
+      } catch {
+        // The socket said it was open and still refused the frame. No reconnect
+        // is coming for it, so holding the stop would wait forever.
+        toast.error(t("stopNotSent"));
+        return;
+      }
+      if (!accepted) {
         deferredStopRef.current = deferred;
         setIsStopping(true);
         return;
       }
       applyDeferredStop(deferred);
     },
-    [applyDeferredStop, sendMessage],
+    [applyDeferredStop, sendMessage, t],
   );
+
+  /**
+   * Send a held stop on a socket that has just opened.
+   *
+   * Driven by the socket's own open event as well as by `isConnected`, because a
+   * replacement socket can open without `isConnected` ever reading false: a focus
+   * or online event can reopen before the queued close event runs (#3844).
+   */
+  const flushDeferredStop = useCallback(() => {
+    const deferred = deferredStopRef.current;
+    if (deferred === null) return;
+    if (!deferredStopStillHere(deferred)) {
+      deferredStopRef.current = null;
+      dropHeldForStopRef.current = false;
+      setIsStopping(false);
+      return;
+    }
+    let accepted = false;
+    try {
+      accepted = sendMessage({ type: deferred.type });
+    } catch {
+      // Open, yet the frame was refused: waiting for another open would not end.
+      deferredStopRef.current = null;
+      dropHeldForStopRef.current = false;
+      setIsStopping(false);
+      toast.error(t("stopNotSent"));
+      return;
+    }
+    if (!accepted) return;
+    deferredStopRef.current = null;
+    dropHeldForStopRef.current = false;
+    setIsStopping(false);
+    // Only a stop of this tab's own turn must not be followed by the attach
+    // replay. An unfollow or an unstarted answer leaves a turn this tab follows,
+    // and the new socket has to attach to keep hearing it.
+    if (deferred.kind === "generation") holdAttachRef.current = true;
+    deliveredDeferredStopRef.current = true;
+    applyDeferredStop(deferred);
+  }, [applyDeferredStop, deferredStopStillHere, sendMessage, t]);
 
   const stopGeneration = useCallback(() => {
     if (stoppingRef.current !== null || deferredStopRef.current !== null) return;
@@ -3807,20 +3928,52 @@ export function useChat(options: UseChatOptions = {}) {
   // The re-read is the half that needs the socket, and it is the only thing the
   // return still does - for the conversation the drop happened in, which is not
   // necessarily the one on screen by then.
+  /** The interrupted-turn notice for a socket that went while a turn was drawn. */
+  const markTurnInterruptedByDrop = useCallback(() => {
+    dropHeldForStopRef.current = false;
+    abandonRunAnswer();
+    const thread = { id: activeConversationId };
+    interruptedRef.current = thread;
+    interruptedForRef.current = thread;
+    // The half-written answer will never be renamed: its `message_saved` was
+    // due on this socket. Marked, so the transcript's saved row replaces it
+    // when the turn lands, and a replay of the turn replaces it on attachment.
+    droppedPromptRef.current =
+      chatApi.getState().messages.findLast((message) => message.role === "user")?.id ?? null;
+    if (currentMessageIdRef.current) {
+      updateMessage(currentMessageIdRef.current, (message) =>
+        message.isTemporaryId ? { ...message, socketDropped: true } : message,
+      );
+    }
+    endTurnLocally(true);
+    setInterruptedFor(thread);
+    // The baseline the effect below watches: the saved answers the thread had
+    // when its socket went. The half-written one is not among them - it is
+    // replaced, not joined, by the saved row it becomes.
+    const saved = chatApi
+      .getState()
+      .messages.filter(
+        (message) => message.role === "assistant" && !message.isStreaming && !message.isTemporaryId,
+      );
+    finishedWhenInterrupted.current = saved.length;
+    savedBeforeDropRef.current = new Set(saved.map((message) => message.id));
+  }, [abandonRunAnswer, activeConversationId, chatApi, endTurnLocally, updateMessage]);
+
   const wasConnected = useRef(isConnected);
+  useLayoutEffect(() => {
+    flushDeferredStopRef.current = flushDeferredStop;
+    showHeldDropRef.current = markTurnInterruptedByDrop;
+  });
+
   useEffect(() => {
     const dropped = wasConnected.current && !isConnected;
     const returned = !wasConnected.current && isConnected;
     wasConnected.current = isConnected;
     if (returned) {
-      const deferred = deferredStopRef.current;
-      const delivered = deferred !== null && sendMessage({ type: deferred.type });
-      if (delivered && deferred !== null) {
-        deferredStopRef.current = null;
-        setIsStopping(false);
-        holdAttachRef.current = true;
-        applyDeferredStop(deferred);
-      } else if (deferred === null) {
+      const hadDeferredStop = deferredStopRef.current !== null || deliveredDeferredStopRef.current;
+      deliveredDeferredStopRef.current = false;
+      flushDeferredStop();
+      if (!hadDeferredStop) {
         // A stop just delivered has to keep its flag: late frames of that turn
         // are what it ignores. Clearing it here would let them resume the reply.
         stoppedMessageIdRef.current = null;
@@ -3832,35 +3985,12 @@ export function useChat(options: UseChatOptions = {}) {
     // Stop is waiting for a socket. Ending the turn here would hide the stream
     // before any frame left, which is the false cancellation (#3844).
     const stopWaiting = deferredStopRef.current !== null;
+    if (dropped && stopWaiting) dropHeldForStopRef.current = true;
     const answerWasPending = pendingRunAnswerRef.current !== null;
-    if (dropped && !stopWaiting) abandonRunAnswer();
     if (dropped && !stopWaiting && (isProcessing || !sessionReadyRef.current || answerWasPending)) {
-      const thread = { id: activeConversationId };
-      interruptedRef.current = thread;
-      interruptedForRef.current = thread;
-      // The half-written answer will never be renamed: its `message_saved` was
-      // due on this socket. Marked, so the transcript's saved row replaces it
-      // when the turn lands, and a replay of the turn replaces it on attachment.
-      droppedPromptRef.current =
-        chatApi.getState().messages.findLast((message) => message.role === "user")?.id ?? null;
-      if (currentMessageIdRef.current) {
-        updateMessage(currentMessageIdRef.current, (message) =>
-          message.isTemporaryId ? { ...message, socketDropped: true } : message,
-        );
-      }
-      endTurnLocally(true);
-      setInterruptedFor(thread);
-      // The baseline the effect below watches: the saved answers the thread had
-      // when its socket went. The half-written one is not among them - it is
-      // replaced, not joined, by the saved row it becomes.
-      const saved = chatApi
-        .getState()
-        .messages.filter(
-          (message) =>
-            message.role === "assistant" && !message.isStreaming && !message.isTemporaryId,
-        );
-      finishedWhenInterrupted.current = saved.length;
-      savedBeforeDropRef.current = new Set(saved.map((message) => message.id));
+      markTurnInterruptedByDrop();
+    } else if (dropped && !stopWaiting) {
+      abandonRunAnswer();
     }
     const thread = interruptedRef.current;
     if (!returned || thread === null) return;
@@ -3877,6 +4007,8 @@ export function useChat(options: UseChatOptions = {}) {
     abandonRunAnswer,
     updateMessage,
     applyDeferredStop,
+    flushDeferredStop,
+    markTurnInterruptedByDrop,
     sendMessage,
   ]);
 
@@ -3917,7 +4049,7 @@ export function useChat(options: UseChatOptions = {}) {
     if (activeConversationId === null ? attachedRef.current === null : !transcriptHere) return;
     attachedRef.current = activeConversationId;
     sendMessage({ type: "attach", conversation_id: activeConversationId });
-  }, [isConnected, transcriptHere, activeConversationId, sendMessage]);
+  }, [isConnected, socketOpenCount, transcriptHere, activeConversationId, sendMessage]);
 
   // Nobody types forever: an entry goes when its time is up, without waiting for
   // a frame to say so - the last keystroke is the last thing anybody hears.

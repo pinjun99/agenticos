@@ -337,18 +337,15 @@ export function useWebSocket({
    * Hand one frame to the open socket.
    *
    * False when there is no socket, or it is still connecting, closing, or
-   * already closed. `send` throws in those states, so a caller cannot treat
-   * a silent drop as delivery. Stop used to, and the turn kept running (#3844).
+   * already closed, so a caller cannot treat a silent drop as delivery. Stop
+   * used to, and the turn kept running (#3844). A `send` that throws on an open
+   * socket still throws, as before.
    */
   const sendMessage = useCallback((data: string | object): boolean => {
     const socket = wsRef.current;
     if (socket?.readyState !== WebSocket.OPEN) return false;
     const message = typeof data === "string" ? data : JSON.stringify(data);
-    try {
-      socket.send(message);
-    } catch {
-      return false;
-    }
+    socket.send(message);
     return true;
   }, []);
 
