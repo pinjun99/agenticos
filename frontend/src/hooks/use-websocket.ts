@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FrameInbox } from "@/lib/frame-inbox";
+import { socketCloseWillReconnect } from "./socket-close";
 
 interface UseWebSocketOptions {
   url: string;
@@ -37,15 +38,6 @@ interface UseWebSocketOptions {
   /** Maximum backoff ramp steps; retries continue at the capped interval. */
   maxReconnectAttempts?: number;
 }
-
-// Close codes that won't fix themselves by reconnecting with the same socket
-// params: clean/intentional shutdowns and auth/policy rejections. Reconnecting
-// on these just hammers the server (and, in Firefox, trips its built-in
-// failed-reconnect throttle which then blocks every subsequent attempt locally
-// before it even reaches the server). A dropped connection (1006) or an
-// internal server error (1011+) is worth retrying; an auth close (4001) or a
-// normal close (1000) is not.
-const NO_RETRY_CLOSE_CODES = new Set([1000, 1001, 1005, 1008, 4001, 4003, 4401, 4403, 4404]);
 
 /** What identifies the socket this hook is holding.
  *
@@ -219,7 +211,7 @@ export function useWebSocket({
       // Auth/policy/clean closes won't recover by retrying the same socket.
       // Stop browser signals too, while allowing the consumer to explicitly
       // connect again once it has refreshed credentials or changed context.
-      const terminal = NO_RETRY_CLOSE_CODES.has(event.code);
+      const terminal = !socketCloseWillReconnect(event.code);
       if (terminal) shouldReconnectRef.current = false;
       onCloseRef.current?.(event);
       if (terminal || !shouldReconnectRef.current || wsRef.current !== ws) return;
@@ -341,11 +333,23 @@ export function useWebSocket({
     connectRef.current();
   }, []);
 
-  const sendMessage = useCallback((data: string | object) => {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      const message = typeof data === "string" ? data : JSON.stringify(data);
-      wsRef.current.send(message);
+  /**
+   * Hand one frame to the open socket.
+   *
+   * False when there is no socket, or it is still connecting, closing, or
+   * already closed. `send` throws in those states, so a caller cannot treat
+   * a silent drop as delivery. Stop used to, and the turn kept running (#3844).
+   */
+  const sendMessage = useCallback((data: string | object): boolean => {
+    const socket = wsRef.current;
+    if (socket?.readyState !== WebSocket.OPEN) return false;
+    const message = typeof data === "string" ? data : JSON.stringify(data);
+    try {
+      socket.send(message);
+    } catch {
+      return false;
     }
+    return true;
   }, []);
 
   useEffect(() => {

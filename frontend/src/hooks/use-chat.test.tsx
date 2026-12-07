@@ -52,23 +52,38 @@ vi.mock("@/lib/offline/device-cache", () => ({
   readThrough: (_key: string, fetch: () => Promise<unknown>) => fetch(),
 }));
 
-const { sent, socket, connect, disconnect, reopen } = vi.hoisted(() => ({
-  sent: vi.fn(),
-  connect: vi.fn(),
-  disconnect: vi.fn(),
-  reopen: vi.fn(),
-  socket: {
+const { sent, socket, connect, disconnect, reopen, acceptSend } = vi.hoisted(() => {
+  const sent = vi.fn();
+  const socket = {
     onMessage: null as ((event: MessageEvent) => void) | null,
     onMessageBatch: null as ((events: readonly MessageEvent[]) => void) | null,
-    onClose: null as (() => void) | null,
+    onClose: null as ((event?: CloseEvent) => void) | null,
     url: "",
     protocols: undefined as string[] | undefined,
     // The getter itself, kept so a test can ask what the *next* handshake would
     // carry. `protocols` above is what this render's would.
     getProtocols: null as (() => string[] | undefined) | null,
     isConnected: true,
-  },
-}));
+    // What `sendMessage` consults. `isConnected` can still be true for a tick
+    // after the browser has closed the socket (#3844).
+    readyState: 1,
+  };
+  // Stable, like the real hook's `sendMessage`: a new function each render
+  // would re-fire effects that list it.
+  const acceptSend = (data: unknown) => {
+    if (socket.readyState !== WebSocket.OPEN) return false;
+    sent(data);
+    return true;
+  };
+  return {
+    sent,
+    socket,
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+    reopen: vi.fn(),
+    acceptSend,
+  };
+});
 
 /**
  * `useChat` resolves the tenant through the organizations query, so it needs a
@@ -112,7 +127,7 @@ vi.mock("./use-websocket", () => ({
     protocols?: () => string[] | undefined;
     onMessage?: (event: MessageEvent) => void;
     onMessageBatch?: (events: readonly MessageEvent[]) => void;
-    onClose?: () => void;
+    onClose?: (event?: CloseEvent) => void;
   }) => {
     socket.onMessage = options.onMessage ?? null;
     socket.onMessageBatch = options.onMessageBatch ?? null;
@@ -128,7 +143,9 @@ vi.mock("./use-websocket", () => ({
       connect,
       disconnect,
       reopen,
-      sendMessage: sent,
+      // The real hook returns false unless `readyState` is OPEN, and does not
+      // record a frame it could not hand to the socket.
+      sendMessage: acceptSend,
     };
   },
 }));
@@ -173,6 +190,7 @@ beforeEach(() => {
   useChatControlsStore.setState({ byScope: {} });
   vi.clearAllMocks();
   socket.isConnected = true;
+  socket.readyState = WebSocket.OPEN;
   socket.getProtocols = null;
   useAgentSelectionStore.setState({ selectedAgentId: null });
   useAuthStore.setState({ accessToken: "t-1", user: null });
@@ -933,6 +951,78 @@ describe("useChat - failures and interruptions", () => {
     act(() => result.current.stopGeneration());
 
     expect(frame(0)).toEqual({ type: "stop" });
+  });
+
+  it("does not hide the stream when Stop is pressed on a closed socket, then sends stop after reconnect", () => {
+    const { result, rerender } = renderHook(() => useChat(), { wrapper });
+    act(() => result.current.sendMessage("hello"));
+    receive("model_request_start", {});
+    receive("text_delta", { content: "Part of the answer." });
+    const id = streaming()?.id;
+
+    // The browser has closed the socket; the close handler has not run, so the
+    // hook still believes it is connected. Stop must not pretend the frame left.
+    socket.readyState = WebSocket.CLOSED;
+    sent.mockClear();
+    act(() => result.current.stopGeneration());
+    act(() => result.current.stopGeneration());
+
+    expect(sent).not.toHaveBeenCalled();
+    expect(result.current.isProcessing).toBe(true);
+    expect(result.current.isStopping).toBe(true);
+    expect(streaming()).toMatchObject({
+      id,
+      isStreaming: true,
+      content: expect.stringContaining("Part of the answer."),
+    });
+    expect(streaming()?.wasStopped).not.toBe(true);
+    expect(toast.error).not.toHaveBeenCalled();
+
+    act(() => {
+      socket.isConnected = false;
+      rerender();
+    });
+    expect(streaming()?.isStreaming).toBe(true);
+    expect(result.current.isStopping).toBe(true);
+    expect(result.current.interrupted).toBe(false);
+    expect(sent).not.toHaveBeenCalled();
+
+    act(() => {
+      socket.readyState = WebSocket.OPEN;
+      socket.isConnected = true;
+      rerender();
+    });
+    expect(sent.mock.calls.map(([frame]) => frame)).toEqual([{ type: "stop" }]);
+    expect(streaming()).toMatchObject({ id, isStreaming: false, wasStopped: true });
+    expect(result.current.isProcessing).toBe(false);
+    expect(result.current.isStopping).toBe(false);
+  });
+
+  it("says Stop failed when a closed socket will not reconnect", () => {
+    const { result, rerender } = renderHook(() => useChat({ conversationId: "c-1" }), { wrapper });
+    act(() => result.current.sendMessage("hello"));
+    receive("user_prompt", { message_id: "prompt-1" });
+    receive("model_request_start", {});
+    receive("text_delta", { content: "Still writing." });
+    sent.mockClear();
+    socket.readyState = WebSocket.CLOSING;
+    act(() => result.current.stopGeneration());
+    expect(streaming()?.isStreaming).toBe(true);
+    expect(streaming()?.wasStopped).not.toBe(true);
+
+    act(() => {
+      socket.onClose?.({ code: 1000 } as CloseEvent);
+      socket.isConnected = false;
+      rerender();
+    });
+
+    expect(sent).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith(
+      "Stop was not sent. The connection closed, and this turn is still running.",
+    );
+    expect(streaming()?.wasStopped).not.toBe(true);
+    expect(result.current.isStopping).toBe(false);
+    expect(result.current.interrupted).toBe(true);
   });
 });
 

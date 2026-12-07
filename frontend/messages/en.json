@@ -2034,6 +2034,7 @@
       "failedAfter": "Failed after {duration}{count, plural, =0 {} =1 { · 1 step} other { · # steps}}",
       "failedWork": "Failed{count, plural, =0 {} =1 { · 1 step} other { · # steps}}"
     },
+    "stopNotSent": "Stop was not sent. The connection closed, and this turn is still running.",
     "turnInterrupted": "The connection dropped mid-answer. The agent finishes the turn and saves it to this conversation.",
     "turnInterruptedRecheck": "Check for it",
     "turnStillArriving": "The earlier answer is still being written. It lands in this conversation when it finishes, below the question you have just asked.",

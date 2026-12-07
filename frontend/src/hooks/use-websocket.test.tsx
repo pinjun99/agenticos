@@ -664,30 +664,63 @@ describe("sending", () => {
     act(() => result.current.connect());
     act(() => latest().open());
 
-    act(() => result.current.sendMessage({ type: "message", content: "hi" }));
-    act(() => result.current.sendMessage("ping"));
+    let objectSent = false;
+    let textSent = false;
+    act(() => {
+      objectSent = result.current.sendMessage({ type: "message", content: "hi" });
+    });
+    act(() => {
+      textSent = result.current.sendMessage("ping");
+    });
 
+    expect(objectSent).toBe(true);
+    expect(textSent).toBe(true);
     expect(latest().send).toHaveBeenNthCalledWith(1, '{"type":"message","content":"hi"}');
     expect(latest().send).toHaveBeenNthCalledWith(2, "ping");
   });
 
-  it("drops a message when the socket is not open", () => {
+  it.each([2, 3])("drops a message and reports it when readyState is %s", (readyState) => {
     // The composer is disabled on `isConnected`, but a queued send can still
-    // land during a reconnect - and `send` on a closed socket throws.
+    // land during a reconnect - and `send` on a closed socket throws. Callers
+    // that must know the frame left (Stop) read the false return (#3844).
     const { result } = renderHook(() => useWebSocket({ url: "wss://api/chat" }));
     act(() => result.current.connect());
-    latest().readyState = 3;
+    latest().readyState = readyState;
 
-    act(() => result.current.sendMessage("ping"));
+    let accepted = true;
+    act(() => {
+      accepted = result.current.sendMessage("ping");
+    });
 
+    expect(accepted).toBe(false);
     expect(latest().send).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed send when the socket throws", () => {
+    const { result } = renderHook(() => useWebSocket({ url: "wss://api/chat" }));
+    act(() => result.current.connect());
+    act(() => latest().open());
+    latest().send.mockImplementation(() => {
+      throw new Error("closed");
+    });
+
+    let accepted = true;
+    act(() => {
+      accepted = result.current.sendMessage("ping");
+    });
+
+    expect(accepted).toBe(false);
   });
 
   it("sends nothing before there is a socket at all", () => {
     const { result } = renderHook(() => useWebSocket({ url: "wss://api/chat" }));
 
-    act(() => result.current.sendMessage("ping"));
+    let accepted = true;
+    act(() => {
+      accepted = result.current.sendMessage("ping");
+    });
 
+    expect(accepted).toBe(false);
     expect(sockets()).toEqual([]);
   });
 });

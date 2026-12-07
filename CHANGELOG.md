@@ -19,6 +19,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Fixed
+
+- **Stop generating** no longer hides the answer when the chat connection has already closed. The stop is sent once the connection is open again. If that connection will not come back, the composer says the stop was not sent and the turn is still running (#3844).
+
 ## [1.112.0] - 2026-12-07
 
 ### Added

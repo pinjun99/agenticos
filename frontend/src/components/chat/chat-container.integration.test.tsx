@@ -167,13 +167,19 @@ const readiness = vi.hoisted(() => ({
   } as Record<string, unknown>,
 }));
 
-const { socket } = vi.hoisted(() => ({
-  socket: {
-    onMessage: null as ((event: MessageEvent) => void) | null,
-    send: vi.fn(),
-    isConnected: true,
-  },
-}));
+const { socket } = vi.hoisted(() => {
+  const send = vi.fn();
+  // An open socket accepts the frame. A zero-arg implementation would type
+  // `mock.calls` as an empty tuple.
+  send.mockReturnValue(true);
+  return {
+    socket: {
+      onMessage: null as ((event: MessageEvent) => void) | null,
+      send,
+      isConnected: true,
+    },
+  };
+});
 vi.mock("@/hooks/use-websocket", () => ({
   useWebSocket: (options: { onMessage?: (event: MessageEvent) => void }) => {
     socket.onMessage = options.onMessage ?? null;
