@@ -362,8 +362,38 @@ const composerLayouts = [
 ];
 
 it.each(composerLayouts)(
+  "keeps the draft until an agent is selected ($layout)",
+  async ({ mainChat }) => {
+    useAgentSelectionStore.getState().selectWorkflow(null);
+    const user = userEvent.setup();
+    mount(undefined, mainChat);
+    const editor = await screen.findByRole("textbox", { name: /^Message / });
+    const draft = "First line\nSecond line";
+    const sentDrafts = () => socket.send.mock.calls.filter(([frame]) => frame.message === draft);
+    await user.type(editor, "First line{Shift>}{Enter}{/Shift}Second line");
+    expect(messageOf(editor)).toBe(draft);
+    await user.keyboard("{Enter}");
+    expect(messageOf(editor)).toBe(draft);
+    expect(sentDrafts()).toHaveLength(0);
+
+    const send = screen.getByRole("button", { name: "Send message" });
+    expect(send).toBeDisabled();
+    await user.click(send);
+    expect(messageOf(editor)).toBe(draft);
+    expect(sentDrafts()).toHaveLength(0);
+
+    act(() => useAgentSelectionStore.getState().select("a-1"));
+    expect(send).toBeEnabled();
+    await user.click(send);
+    expect(sentDrafts()).toEqual([[expect.objectContaining({ message: draft, agent_id: "a-1" })]]);
+    expect(messageOf(editor)).toBe("");
+  },
+);
+
+it.each(composerLayouts)(
   "keeps Stop keyboard-accessible after activating Send ($layout)",
   async ({ mainChat }) => {
+    useAgentSelectionStore.setState({ selectedAgentId: "a-1" });
     const user = userEvent.setup();
     mount(undefined, mainChat);
     const editor = await screen.findByRole("textbox", { name: /^Message / });
@@ -382,6 +412,7 @@ it.each(composerLayouts)(
 it.each(composerLayouts)(
   "keeps the draft if the turn completes mid-click on Stop ($layout)",
   async ({ mainChat }) => {
+    useAgentSelectionStore.setState({ selectedAgentId: "a-1" });
     const user = userEvent.setup();
     mount(undefined, mainChat);
     const editor = await screen.findByRole("textbox", { name: /^Message / });
@@ -430,6 +461,7 @@ it("gives the Architect's composer the chat's shield and ⋯ rather than named c
 
 describe("the chat container - answering a durable question", () => {
   it("keeps the normal draft composer below one inline question and queues follow-ups", async () => {
+    useAgentSelectionStore.setState({ selectedAgentId: "a-1" });
     useChatStore.getState().addMessage({
       id: "question-start",
       role: "user",
@@ -2125,6 +2157,7 @@ describe("routine answers arriving in the open source conversation", () => {
 });
 
 it("keeps the draft focused when tapping dock buttons while leaving keyboard focus available", async () => {
+  useAgentSelectionStore.setState({ selectedAgentId: "a-1" });
   mount();
   const editor = await screen.findByRole("textbox", { name: /^Message / });
   await userEvent.type(editor, "An unsent phone draft");

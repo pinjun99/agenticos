@@ -1038,6 +1038,7 @@ export function ChatContainer({
         }
         onRetryAccess={access.retry}
         sendMessage={send}
+        hasSendTarget={selectedAgentId !== null || selectedWorkflow !== null}
         steers={steers}
         // Kept here as well as pushed into the hook, because the context gauge is a
         // share of *this* model's window: a switch has to move the figure at once,
@@ -1189,6 +1190,7 @@ interface ChatUIProps {
     files?: import("@/types").ChatMessageFile[],
     mentions?: Mentionable[],
   ) => void;
+  hasSendTarget: boolean;
   onModelProfileChange?: (profileId: string | null) => void;
   onApprovalModeChange?: (mode: import("./chat-controls").ApprovalMode) => void;
   onRegenerate?: (messageId: string) => void;
@@ -1297,6 +1299,7 @@ function ChatUIContent({
   accessState,
   onRetryAccess,
   sendMessage,
+  hasSendTarget,
   onModelProfileChange,
   onApprovalModeChange,
   onRegenerate,
@@ -2203,6 +2206,7 @@ function ChatUIContent({
                                 }
                                 focusRequest={composerFocusRequest}
                                 onSend={sendMessage}
+                                hasSendTarget={hasSendTarget}
                                 // Mentions address the agent the thread is talking to -
                                 // in a fixed window (the test panel, the Architect) the
                                 // scope's own selection holds it.

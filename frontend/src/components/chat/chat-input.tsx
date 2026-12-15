@@ -160,6 +160,8 @@ interface ChatInputProps {
     files?: FileUploadResponse[],
     mentions?: Mentionable[],
   ) => void;
+  /** Whether an agent or workflow can receive a message without a participant mention. */
+  hasSendTarget?: boolean;
   /**
    * The agent this turn is addressed to, whose servers, delegates and knowledge
    * `@` offers (#2189). Absent where the composer offers no mentions.
@@ -304,6 +306,7 @@ export function ChatInput({
   autoFocus = false,
   focusRequest = 0,
   onSend,
+  hasSendTarget = true,
   disabled,
   isProcessing,
   canStop = isProcessing,
@@ -631,6 +634,11 @@ export function ChatInput({
   // Back to the first suggestion whenever the list underneath the cursor
   // changes, during render - an effect would highlight the old row for a frame.
   if (useChanged(`${filteredCommands.length}|${message}`)) setPaletteIndex(0);
+  const selectedCommand = filteredCommands[paletteIndex];
+  const canSendDraft = hasSendTarget || mentions.some((mention) => mention.kind === "participant");
+  const canSubmit = selectedCommand
+    ? selectedCommand.action.kind === "client" || hasSendTarget
+    : canSendDraft;
 
   useEffect(() => {
     // Phones enter writing deliberately, rather than reopening the keyboard
@@ -658,6 +666,7 @@ export function ChatInput({
         setMessage("");
         return;
       }
+      if (!hasSendTarget) return;
       // send-as-message - replace the slash with the canned prompt and send
       // through the normal flow so it lands as a regular user turn.
       const files = attachedFiles.length > 0 ? attachedFiles.map((a) => a.file) : undefined;
@@ -668,20 +677,20 @@ export function ChatInput({
       );
       clearSentDraft();
     },
-    [attachedFiles, clearSentDraft, onSend, slashContext],
+    [attachedFiles, clearSentDraft, hasSendTarget, onSend, slashContext],
   );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (dictating || pendingMentionSubmission.current) return;
-    if (showPalette && filteredCommands[paletteIndex]) {
-      runSlashCommand(filteredCommands[paletteIndex]);
+    if (selectedCommand) {
+      runSlashCommand(selectedCommand);
       return;
     }
     const trimmed =
       minimal && isListening ? message.replaceAll("\u200B", "").trim() : message.trim();
     if (!trimmed && attachedFiles.length === 0) return;
-    if (disabled || isUploading || isReading) return;
+    if (disabled || isUploading || isReading || !canSendDraft) return;
 
     stopBrowserDictationForDraft();
     const files = attachedFiles.length > 0 ? attachedFiles.map((a) => a.file) : undefined;
@@ -1148,7 +1157,8 @@ export function ChatInput({
         : isReading
           ? t("waitingForAttachments")
           : t("send");
-  const sendDisabled = disabled || isUploading || isReading || confirmingMentions || !hasDraft;
+  const sendDisabled =
+    disabled || isUploading || isReading || confirmingMentions || !hasDraft || !canSubmit;
 
   const stopButtonRef = useRef<HTMLButtonElement>(null);
   const sendHadFocus = useRef(false);

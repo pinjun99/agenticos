@@ -21,6 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- The chat composer keeps your draft when you press Enter before choosing an agent.
 - A browse step traces to the agent's own Logfire project and keeps its
   `content: none` setting. It was sent to the deployment's project with the
   browse goal and the page it read.
