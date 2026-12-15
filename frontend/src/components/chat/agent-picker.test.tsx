@@ -11,6 +11,7 @@ const selectedId = vi.fn<() => string | null>(() => null);
 const defaultId = vi.fn<() => string | null>(() => null);
 const select = vi.fn();
 const setDefault = vi.fn();
+const refetch = vi.fn();
 
 const workflowsListed = vi.fn<() => WorkflowRead[]>(() => []);
 const selectedWorkflowId = vi.fn<() => string | null>(() => null);
@@ -28,7 +29,13 @@ vi.mock("@/hooks/use-watches", () => ({
 }));
 
 vi.mock("@/hooks", () => ({
-  useAgents: () => ({ agents: listed(), isLoading: loading, isFetching: loading || fetching }),
+  useAgents: () => ({
+    agents: listed(),
+    isLoading: loading,
+    isFetching: loading || fetching,
+    error,
+    refetch,
+  }),
   usePermissions: () => ({ can: () => mayRun() }),
   useWorkflows: ({ enabled }: { enabled: boolean }) => {
     workflowsEnabled(enabled);
@@ -56,6 +63,7 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(s
 let loading = false;
 /** A refetch in flight over data already on screen - the stale-while-revalidate window. */
 let fetching = false;
+let error: Error | null = null;
 
 const agent = (
   id: string,
@@ -96,6 +104,7 @@ beforeEach(() => {
   personalWatches.mockReturnValue([]);
   loading = false;
   fetching = false;
+  error = null;
 });
 
 describe("the chat's agent picker", () => {
@@ -301,6 +310,24 @@ describe("the chat's agent picker", () => {
 
     expect(screen.queryAllByRole("radio")).toHaveLength(0);
     expect(screen.getByText(/No published agents yet/)).toBeInTheDocument();
+  });
+
+  it("reports an agent list failure and retries", async () => {
+    error = new Error("Agent list request failed");
+    await open([], "a1");
+
+    expect(screen.getByText("Could not load available agents. Try again.")).toBeVisible();
+    expect(screen.queryByText(/No published agents yet/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the thread agent after a failed refresh", async () => {
+    error = new Error("Agent list refresh failed");
+    await open([agent("a2", "Sales")], "a1");
+
+    expect(screen.getByRole("radio", { name: "Sales" })).toBeVisible();
+    expect(select).not.toHaveBeenCalled();
   });
 
   it("does not claim there is nothing published while the list is still loading", async () => {
