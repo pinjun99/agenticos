@@ -1372,6 +1372,50 @@ describe("the chat container - who a reopened thread is addressed to", () => {
     );
   });
 
+  it("restores a reopened project chat's agent when the cached list refresh fails", async () => {
+    const base = get.getMockImplementation()!;
+    get.mockImplementation((url: string) => {
+      if (url === "/agents") return Promise.reject(new Error("Agent list refresh failed"));
+      if (url.startsWith("/conversations?")) {
+        return Promise.resolve({
+          items: [
+            {
+              id: "c-project",
+              title: "Project revenue",
+              user_id: SIGNED_IN.id,
+              project_id: "p-1",
+              agents: [{ id: "a-fin", name: "Finance Analyst" }],
+            },
+          ],
+          total: 1,
+        });
+      }
+      return base(url);
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(qk.agents.list(true), {
+      items: [{ id: "a-sup", slug: "support", name: "Support Desk", status: "published" }],
+      total: 1,
+    });
+    expect(useAgentSelectionStore.getState().selectedAgentId).toBeNull();
+    useConversationStore.getState().setCurrentConversationId("c-project");
+    render(
+      <QueryClientProvider client={client}>
+        <MainChatContext.Provider value={true}>
+          <ChatContainer />
+        </MainChatContext.Provider>
+      </QueryClientProvider>,
+    );
+
+    await userEvent.click(await screen.findByRole("button", { name: /^Agent:/ }));
+    expect(await screen.findByText("Could not load available agents. Try again.")).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Support Desk" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    expect(useAgentSelectionStore.getState().selectedAgentId).toBe("a-fin");
+  });
+
   it("addresses a thread several agents answered to the one that answered last", async () => {
     const base = get.getMockImplementation()!;
     get.mockImplementation((url: string) =>

@@ -9,7 +9,7 @@ import { WorkflowIcon as Workflow } from "@/components/icons/product-icons";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { AgentAvatar } from "@/components/agents/agent-avatar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui";
+import { Button, Popover, PopoverContent, PopoverTrigger } from "@/components/ui";
 import { useAgents, usePermissions, useWorkflows } from "@/hooks";
 import { useTriggers } from "@/hooks/use-triggers";
 import { useWatches } from "@/hooks/use-watches";
@@ -64,10 +64,12 @@ export const isChattable = (workflow: WorkflowRead): boolean =>
  */
 export function AgentPicker() {
   const t = useTranslations("chat.agentPicker");
+  const agentText = useTranslations("agents.systemChoice");
+  const commonText = useTranslations("common");
   const routinesText = useTranslations("triggers");
   // Archived agents included so a conversation that was had with one still
   // resolves its name; `isRunnable` is what decides who can be picked.
-  const { agents, isLoading, isFetching } = useAgents({ includeArchived: true });
+  const { agents, isLoading, isFetching, error, refetch } = useAgents({ includeArchived: true });
   const selectedAgentId = useAgentSelectionStore((state) => state.selectedAgentId);
   const selectAgent = useAgentSelectionStore((state) => state.select);
   const defaultAgentId = useAgentSelectionStore((state) => state.defaultAgentId);
@@ -99,20 +101,24 @@ export function AgentPicker() {
   // without an agent.
   useEffect(() => {
     if (isLoading || selected !== null) return;
-    // Not while the list is being refetched, and that is the whole of this
-    // guard. React Query serves the previous answer until the new one lands, so
-    // an agent published a second ago is missing from the list this render sees
-    // - and falling back then does not fill in an empty choice, it *replaces* a
-    // deliberate one. The Builder's "Open in chat" hands over an agent id and
-    // navigates; the picker would quietly hand the conversation to somebody
-    // else, having been told exactly who was wanted.
-    if (isFetching && selectedAgentId !== null) return;
+    // A pending or failed refresh can leave the previous list in the cache.
+    // Keep the chosen agent until a successful list can confirm it is unavailable.
+    if ((isFetching || error) && selectedAgentId !== null) return;
     const fallback =
       runnable.find((agent) => agent.id === defaultAgentId) ??
       runnable.find((agent) => agent.is_starter) ??
       runnable[0];
     if (fallback) selectAgent(fallback.id);
-  }, [isLoading, isFetching, selected, selectedAgentId, runnable, defaultAgentId, selectAgent]);
+  }, [
+    isLoading,
+    isFetching,
+    error,
+    selected,
+    selectedAgentId,
+    runnable,
+    defaultAgentId,
+    selectAgent,
+  ]);
 
   // The history filter uses "agent". Older Inbox notifications use the
   // starter's slug in that parameter, so keep those links working.
@@ -271,7 +277,22 @@ export function AgentPicker() {
           </>
         )}
 
-        {isLoading && runnable.length === 0 ? (
+        {error ? (
+          <div className="flex items-center justify-between gap-2 px-2 py-2">
+            <p role="alert" className="text-muted-foreground text-xs">
+              {agentText("loadFailed")}
+            </p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isFetching}
+              onClick={() => void refetch()}
+            >
+              {commonText("retry")}
+            </Button>
+          </div>
+        ) : isLoading && runnable.length === 0 ? (
           <p className="text-muted-foreground px-2 py-3 text-xs">{t("loading")}</p>
         ) : (
           runnable.length === 0 && (

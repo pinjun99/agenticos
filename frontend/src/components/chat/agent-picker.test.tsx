@@ -52,8 +52,6 @@ vi.mock("@/stores", () => ({
       selectedWorkflowId: selectedWorkflowId(),
       selectWorkflow,
     }),
-  useConversationStore: (pick: (state: unknown) => unknown) =>
-    pick({ currentConversationId: "c1" }),
 }));
 
 /** The page's query string - `?answerer=` hands over one agent. */
@@ -322,7 +320,7 @@ describe("the chat's agent picker", () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the thread agent after a failed refresh", async () => {
+  it("keeps an existing selection after a failed refresh", async () => {
     error = new Error("Agent list refresh failed");
     await open([agent("a2", "Sales")], "a1");
 
