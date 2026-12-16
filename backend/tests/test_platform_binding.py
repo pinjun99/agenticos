@@ -208,6 +208,16 @@ class TestPublishing:
 
         assert await registry._mcp_problems(CTX, [binding], taken={}) == []
 
+    async def test_workflow_publication_can_be_explicitly_waived(self) -> None:
+        registry = AgentRegistryService(MagicMock())
+        binding = PlatformMcpServerRef(
+            account="platform",
+            approval="writes",
+            tool_approval={"publish_workflow": "never"},
+        )
+
+        assert await registry._mcp_problems(CTX, [binding], taken={}) == []
+
 
 class TestTheStoredBinding:
     def test_a_binding_with_no_tool_of_its_own_stores_as_before(self) -> None:

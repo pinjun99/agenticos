@@ -1,5 +1,5 @@
 ---
-source_sha: "bc33017c3920"
+source_sha: "7a47aed7b3dc"
 ---
 
 # MCP — narzędzia, których nikt tutaj nie musi pisać { #mcp-the-tools-nobody-here-has-to-write }
@@ -1663,13 +1663,18 @@ nazwana jak to wdrożenie; jej włączenie wiąże go jako
   dla której agent działa: w jej własnym czacie albo w wiadomości prywatnej.
   Rutyna, wyzwalacz, krok workflowu, czat grupowy, czat projektu, czat udostępniony
   do edycji, klucz API i delegat nadal pytają za każdym razem. Usunięcie rutyny działa bez pytania tylko dla własnej rutyny tej
-  osoby; cudza pyta. Publikacja, udostępnianie, widoczność, role, organizacja,
-  ewaluacje i ulepszanie nigdy do nich nie należą.
+  osoby; cudza pyta. Publikowanie agentów oraz operacje dotyczące udostępniania,
+  widoczności, ról, organizacji, ewaluacji i ulepszania nadal wymagają zatwierdzenia.
+- **Publikacja workflowu domyślnie wymaga zatwierdzenia.** W Builderze autor agenta
+  może wybrać **Bez pytania** za pomocą tarczy obok `publish_workflow`. Wyjątek
+  działa tylko w prywatnej rozmowie z osobą, dla której działa agent. Przebiegi
+  cytujące treści innych osób nadal wymagają zatwierdzenia. Publikacja może
+  aktywować wyzwalacze działające bez nadzoru.
 
-Szablon **AgenticOS** wiąże go właśnie tak, z tymi narzędziami ustawionymi na
-działanie bez pytania, podobnie jak każdy agent tworzony od
-zera, więc agent od razu sięga do platformy - i ustawia rutynę albo przełącza język
-konsoli, gdy się go o to poprosi.
+Szablon **AgenticOS** i agenci tworzeni od zera mają ustawione wyjątki dla
+wymienionych wyżej odwracalnych działań i korzystają z domyślnego ustawienia
+zatwierdzania publikacji workflowu. Mogą pobierać informacje z platformy,
+ustawiać rutyny i zmieniać język konsoli na życzenie.
 
 W przebiegu samego agenta `whoami` zwraca też `run_agent_id`, czyli agenta, do którego
 przebieg należy, a `create_routine` bez `agent_id` planuje właśnie jego. Klucz API

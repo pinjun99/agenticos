@@ -597,7 +597,7 @@ def test_an_edit_live_agents_read_always_asks_the_person(name: str) -> None:
 class TestWaivers:
     """A binding's `never` on a waivable tool, in a conversation with the person (#3959)."""
 
-    def test_only_tools_that_always_ask_and_no_authority_or_exposure_are_waivable(self) -> None:
+    def test_waivers_only_release_always_asking_tools_and_preserve_protected_tools(self) -> None:
         from app.core.platform_tool_policy import (
             ALWAYS_ASKS as POLICY_ALWAYS_ASKS,
         )
@@ -607,7 +607,6 @@ class TestWaivers:
         assert WAIVED_FOR_OWN <= WAIVABLE
         assert not WAIVABLE & {
             "publish_agent",
-            "publish_workflow",
             "share_resource",
             "unshare_resource",
             "set_resource_visibility",
@@ -661,6 +660,36 @@ class TestWaivers:
         }
         # Somebody else's routine still asks, per call.
         assert spec.conditional_execution["delete_routine"] == "delete_routine"
+
+    @pytest.mark.security
+    @pytest.mark.parametrize(
+        ("opt_in", "with_the_person", "quotes_others", "waived"),
+        [
+            pytest.param(True, True, False, True, id="private-opt-in"),
+            pytest.param(False, True, False, False, id="private-default"),
+            pytest.param(True, False, False, False, id="unattended"),
+            pytest.param(True, True, True, False, id="quotes-others"),
+        ],
+    )
+    def test_workflow_publication_waiver_requires_an_explicit_private_opt_in(
+        self, opt_in: bool, with_the_person: bool, quotes_others: bool, waived: bool
+    ) -> None:
+        from app.agents.mcp import platform_spec
+
+        spec = platform_spec(
+            "credential",
+            allowed_tools=None,
+            approval="writes",
+            tool_approval={"publish_workflow": "never", "invite_member": "never"}
+            if opt_in
+            else None,
+            with_the_person=with_the_person,
+            quotes_others=quotes_others,
+        )
+
+        assert ("publish_workflow" in spec.always_asks) is not waived
+        assert spec.tool_approval == ({"publish_workflow": "never"} if waived else {})
+        assert "invite_member" in spec.always_asks
 
     @pytest.mark.security
     @pytest.mark.parametrize("with_the_person", [False, True])

@@ -180,14 +180,17 @@ WAIVABLE: frozenset[str] = frozenset(
         "delete_routine",
         "delete_watch",
         "run_workflow",
+        "publish_workflow",
     }
 )
 """Always-asking tools a binding's `never` releases, and only in a conversation with
 the person the agent runs for (#3959).
 
-The person is there to see each call and undo it. A routine, a trigger, a workflow
-step, a group chat and a delegate keep asking, as does every tool not listed here:
-publishing, sharing, visibility, roles, the organization, evaluation and improvement.
+The person is there to see each call. Workflow publication can activate
+unattended triggers and asks by default. A routine, a trigger, a workflow step,
+a group chat, a delegate and a run quoting others keep asking. Publishing agents,
+sharing, visibility, roles, the organization, evaluation and improvement also
+keep their approval gates.
 """
 
 WAIVED_FOR_OWN: frozenset[str] = frozenset({"delete_routine"})

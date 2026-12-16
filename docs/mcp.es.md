@@ -1,5 +1,5 @@
 ---
-source_sha: "bc33017c3920"
+source_sha: "7a47aed7b3dc"
 ---
 
 # MCP — las herramientas que aquí nadie tiene que escribir { #mcp-the-tools-nobody-here-has-to-write }
@@ -1720,14 +1720,20 @@ con los propios registros de la plataforma. En el Builder es la primera tarjeta 
   disparador, un paso de workflow, un chat de grupo, un chat de proyecto, un chat
   compartido para editar, una clave de API y un delegado siguen preguntando cada
   vez. Borrar una rutina se ejecuta sin preguntar
-  solo para una rutina propia de la persona; la de otro pregunta. Publicar,
-  compartir, la visibilidad, los roles, la organización, las evaluaciones y la
-  mejora nunca están entre ellas.
+  solo para una rutina propia de la persona; la de otro pregunta. Publicar agents,
+  compartir recursos y las operaciones sobre visibilidad, roles, organización,
+  evaluaciones y mejoras siguen requiriendo aprobación.
+- **Publicar un workflow requiere aprobación de forma predeterminada.** En el
+  Builder, el autor de un agent puede usar el escudo junto a `publish_workflow`
+  para elegir **Run freely**. La excepción solo se aplica en una conversación
+  privada con la persona para la que trabaja el agent. Las ejecuciones que citan
+  aportaciones de otras personas siguen requiriendo aprobación. Publicar puede
+  activar disparadores desatendidos.
 
-La plantilla **AgenticOS** lo enlaza así, con esas herramientas configuradas para
-ejecutarse libremente, igual que cada agent creado desde cero,
-de modo que un agent consulta la plataforma desde el principio - y configura una
-rutina o cambia el idioma de la consola cuando se lo piden.
+La plantilla **AgenticOS** y los agents creados desde cero incluyen excepciones
+para las acciones reversibles anteriores y usan la configuración de aprobación
+predeterminada para publicar workflows. Pueden consultar la plataforma,
+configurar una rutina o cambiar el idioma de la consola cuando se lo piden.
 
 En la propia ejecución de un agent, `whoami` devuelve además `run_agent_id`, el agent
 al que pertenece la ejecución, y `create_routine` sin `agent_id` programa ese agent.

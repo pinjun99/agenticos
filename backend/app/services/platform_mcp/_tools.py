@@ -4636,12 +4636,15 @@ def platform_tools(api: PlatformApi) -> tuple[PlatformTool, ...]:
     async def publish_workflow(
         workflow_id: UUID, expected_revision: int, release_note: str = ""
     ) -> dict[str, JsonValue]:
-        """Validate and publish a reviewed workflow draft. Needs `workflows:edit`; waits for approval.
+        """Validate and publish a reviewed workflow draft. Needs `workflows:edit`.
 
-        Publication activates configured unattended triggers, so describe those effects
-        first. A member session is required for unattended authority; a key's refusal
-        must be completed by the person in the console. Returns the version and exposure
-        metadata; one-time signing secrets are withheld from the model.
+        Publication asks for approval by default. An explicit per-tool waiver can
+        apply in a private conversation with the person the agent runs for, when
+        the run is not quoting other people's input. Publication activates configured
+        unattended triggers, so describe those effects first. A member session is
+        required for unattended authority. If a key is refused, the person must
+        complete publication in the console. Returns the version and exposure
+        metadata. One-time signing secrets are withheld from the model.
         """
         result = await api.request(
             "POST",

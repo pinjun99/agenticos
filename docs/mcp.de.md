@@ -1,5 +1,5 @@
 ---
-source_sha: "bc33017c3920"
+source_sha: "7a47aed7b3dc"
 ---
 
 # MCP — die Tools, die hier niemand schreiben muss { #mcp-the-tools-nobody-here-has-to-write }
@@ -1740,14 +1740,21 @@ einzuschalten bindet ihn als `mcp_servers: [{account: platform, approval: writes
   Trigger, ein Workflow-Schritt, ein Gruppenchat, ein Projektchat, ein zum
   Bearbeiten geteilter Chat, ein API-Key und ein Delegierter fragen weiterhin
   jedes Mal. Das Löschen einer Routine läuft nur für die eigene
-  Routine der Person ohne Rückfrage; die eines anderen fragt. Veröffentlichen,
-  Teilen, Sichtbarkeit, Rollen, die Organisation, Evaluierungen und Verbesserung
-  gehören nie dazu.
+  Routine der Person ohne Rückfrage; die eines anderen fragt. Für die Veröffentlichung
+  von Agents sowie für Freigaben, Sichtbarkeit, Rollen, die Organisation,
+  Evaluierungen und Verbesserungen ist weiterhin eine Bestätigung erforderlich.
+- **Workflows brauchen beim Veröffentlichen standardmäßig eine Bestätigung.**
+  Im Builder kann der Autor eines Agents über den Schild neben `publish_workflow`
+  die Option **Ohne Rückfrage** wählen. Die Ausnahme gilt nur in einem privaten Gespräch mit
+  der Person, für die der Agent läuft. Läufe, die Eingaben anderer Personen
+  zitieren, brauchen weiterhin eine Bestätigung. Die Veröffentlichung kann
+  unbeaufsichtigte Trigger aktivieren.
 
-Die Vorlage **AgenticOS** bindet ihn genau so, mit diesen Werkzeugen auf frei
-laufen gestellt, ebenso jeder von Grund auf
-angelegte Agent, sodass ein Agent die Plattform sofort nachschlagen kann - und eine
-Routine einrichtet oder die Sprache der Konsole umstellt, wenn man ihn darum bittet.
+Die Vorlage **AgenticOS** und von Grund auf angelegte Agents verwenden Ausnahmen
+für die oben genannten rückgängig zu machenden Aktionen und die
+Standardeinstellung für die Bestätigung von Workflow-Veröffentlichungen. Sie
+können auf Anfrage Informationen auf der Plattform nachschlagen, eine Routine
+einrichten oder die Sprache der Konsole ändern.
 
 Im eigenen Lauf eines Agents liefert `whoami` zusätzlich `run_agent_id`, den Agent, zu
 dem der Lauf gehört, und `create_routine` ohne `agent_id` plant genau diesen Agent.

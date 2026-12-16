@@ -19,6 +19,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Added
+
+- Agent authors can waive Platform MCP approval for `publish_workflow` in a
+  private conversation with the person the agent runs for. Starter agents ask
+  before publication, which can activate unattended triggers. (#4145)
+
 ## [1.125.0] - 2026-12-16
 
 ### Added

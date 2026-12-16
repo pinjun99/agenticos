@@ -1604,12 +1604,19 @@ named after this deployment; switching it on binds it as
   chat or a direct message. A routine, a trigger, a workflow step, a group chat,
   a project chat, a chat shared for editing, an API key and a delegate still ask
   every time. Deleting a routine runs unasked
-  only for the person's own; anyone else's asks. Publishing, sharing, visibility,
-  roles, the organization, evaluations and improvement are never among them.
+  only for the person's own; anyone else's asks. Publishing agents, sharing,
+  visibility, roles, the organization, evaluations and improvement keep their
+  approval gates.
+- **Workflow publication asks by default.** In the Builder, an agent author can
+  use the shield beside `publish_workflow` to select **Run freely**. The waiver applies
+  only in a private conversation with the person the agent runs for. Runs that
+  quote other people's input still require approval. Publishing can activate
+  unattended triggers.
 
-The **AgenticOS** template binds it this way, with those tools set to run freely,, and so does every agent created from
-scratch, so an agent can look the platform up - and set up a routine, or switch the
-console's language when asked - out of the box.
+The **AgenticOS** template and agents created from scratch include waivers
+for the reversible actions above and use the default approval setting for
+workflow publication. They can look up the platform, set up a routine or switch
+the console's language when asked.
 
 In an agent's own run, `whoami` also returns `run_agent_id`, the agent the run
 belongs to, and `create_routine` without `agent_id` schedules that agent. An API key
