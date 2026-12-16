@@ -1,5 +1,5 @@
 ---
-source_sha: "7a47aed7b3dc"
+source_sha: "967d147690d6"
 ---
 
 # MCP — las herramientas que aquí nadie tiene que escribir { #mcp-the-tools-nobody-here-has-to-write }
@@ -1800,7 +1800,7 @@ por HTTP para sus propias vías de admisión.
 codificado, incluidas todas las entradas devueltas. Nunca devuelve un contrato
 parcial. Consulta contratos mayores por HTTP fuera del contexto del modelo.
 
-Para registros operativos usa `list_virtual_tables`, `get_virtual_table`, `create_virtual_table`, `update_virtual_table_schema`, `query_virtual_table`, `add_virtual_table_record` y `update_virtual_table_record`. Las modificaciones de esquemas y registros conservan la comprobación de revisiones. Todas las herramientas utilizan la organización, permisos y concesiones del solicitante; los cambios normales de borradores y registros siguen los valores de confianza; los cambios de esquema, ejecución y publicación siempre preguntan. Los skills de Architect workflow-builder y virtual-tables explican la selección de triggers, cómo envolver una API HTTP documentada cuando falta la integración en la galería MCP y cómo ofrecer un workflow publicado e invocable como herramienta de un agente. Las credenciales se configuran en la bóveda, nunca en grafos o respuestas al modelo.
+Para registros operativos usa `list_virtual_tables`, `get_virtual_table`, `create_virtual_table`, `update_virtual_table_schema`, `query_virtual_table`, `add_virtual_table_record` y `update_virtual_table_record`. Las modificaciones de esquemas y registros conservan la comprobación de revisiones. Todas las herramientas utilizan la organización, permisos y concesiones del solicitante; los cambios normales de borradores y registros siguen los valores de confianza; los cambios de esquema siempre requieren aprobación. Ejecutar y publicar workflows requiere aprobación de forma predeterminada. Para publicar sin que se pida aprobación, elige **Run freely** para `publish_workflow` en el Builder. Esto solo se aplica en conversaciones privadas con la persona para la que trabaja el agente y cuando la ejecución no cita aportaciones de otras personas. Los skills de Architect workflow-builder y virtual-tables explican la selección de triggers, cómo envolver una API HTTP documentada cuando falta la integración en la galería MCP y cómo ofrecer un workflow publicado e invocable como herramienta de un agente. Las credenciales se configuran en la bóveda, nunca en grafos o respuestas al modelo.
 
 Workflows y Tables usan el servidor AgenticOS MCP como interfaz común de herramientas. Permite al agente solo las herramientas necesarias.
 
