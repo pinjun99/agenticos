@@ -361,32 +361,42 @@ const composerLayouts = [
   { layout: "minimal", mainChat: true },
 ];
 
-it.each(composerLayouts)(
-  "keeps the draft until an agent is selected ($layout)",
-  async ({ mainChat }) => {
+it.each(
+  composerLayouts.flatMap((layout) =>
+    ["Meta", "Control"].map((modifier) => ({ ...layout, modifier })),
+  ),
+)(
+  "keeps the draft until an agent is selected and undoes clearing with $modifier+Z ($layout)",
+  async ({ mainChat, modifier }) => {
     useAgentSelectionStore.getState().selectWorkflow(null);
     const user = userEvent.setup();
     mount(undefined, mainChat);
     const editor = await screen.findByRole("textbox", { name: /^Message / });
     const draft = "First line\nSecond line";
-    const sentDrafts = () => socket.send.mock.calls.filter(([frame]) => frame.message === draft);
+    const sentMessages = () =>
+      socket.send.mock.calls.filter(([frame]) => typeof frame.message === "string");
     await user.type(editor, "First line{Shift>}{Enter}{/Shift}Second line");
     expect(messageOf(editor)).toBe(draft);
     await user.keyboard("{Enter}");
     expect(messageOf(editor)).toBe(draft);
-    expect(sentDrafts()).toHaveLength(0);
+    expect(sentMessages()).toHaveLength(0);
 
     const send = screen.getByRole("button", { name: "Send message" });
     expect(send).toBeDisabled();
     await user.click(send);
     expect(messageOf(editor)).toBe(draft);
-    expect(sentDrafts()).toHaveLength(0);
+    expect(sentMessages()).toHaveLength(0);
 
     act(() => useAgentSelectionStore.getState().select("a-1"));
     expect(send).toBeEnabled();
     await user.click(send);
-    expect(sentDrafts()).toEqual([[expect.objectContaining({ message: draft, agent_id: "a-1" })]]);
+    expect(sentMessages()).toEqual([[expect.objectContaining({ message: draft, agent_id: "a-1" })]]);
     expect(messageOf(editor)).toBe("");
+
+    await user.keyboard(`{${modifier}>}z{/${modifier}}`);
+    expect(messageOf(editor)).toBe(draft);
+    expect(editor).toHaveFocus();
+    expect(sentMessages()).toHaveLength(1);
   },
 );
 

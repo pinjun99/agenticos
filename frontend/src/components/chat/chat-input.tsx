@@ -354,6 +354,10 @@ export function ChatInput({
   const tDictation = useTranslations("chat.dictation");
   const { chatMaxUploadSizeMb } = usePublicConfig();
   const [message, setMessage] = useState("");
+  const sentDraft = useRef<{ text: string; mentions: Mentionable[] } | null>(null);
+  useLayoutEffect(() => {
+    if (message) sentDraft.current = null;
+  }, [message]);
   const [lastComposerDraft, setLastComposerDraft] = useState<string>();
   if (composerDraft?.text !== lastComposerDraft) {
     setLastComposerDraft(composerDraft?.text);
@@ -431,6 +435,7 @@ export function ChatInput({
   useLayoutEffect(() => {
     if (previousFocusRequest.current === focusRequest) return;
     previousFocusRequest.current = focusRequest;
+    sentDraft.current = null;
     entryFocusRequested.current = autoFocus;
     initialFocusAttempted.current = false;
     interactedWhileConnecting.current = false;
@@ -653,11 +658,13 @@ export function ChatInput({
   }, [isProcessing, isUploading]);
 
   const clearSentDraft = useCallback(() => {
+    // A controlled clear bypasses browser history, so keep one undo entry here.
+    sentDraft.current = message ? { text: message, mentions } : null;
     // The dock keeps focus through a tap. Release it only once the draft is sent.
     if (touchKeyboard()) editorRef.current?.blur();
     setMessage("");
     setAttachedFiles([]);
-  }, []);
+  }, [message, mentions]);
 
   const runSlashCommand = useCallback(
     (cmd: SlashCommand) => {
@@ -1185,6 +1192,27 @@ export function ChatInput({
         if (dictating && e.key === "Escape") {
           e.preventDefault();
           server?.actions.cancel();
+        }
+        const draft = sentDraft.current;
+        if (
+          draft &&
+          !message &&
+          !disabled &&
+          !dictating &&
+          !pendingMentionSubmission.current &&
+          !e.defaultPrevented &&
+          !e.nativeEvent.isComposing &&
+          e.keyCode !== 229 &&
+          (e.metaKey || e.ctrlKey) &&
+          !e.altKey &&
+          !e.shiftKey &&
+          e.key.toLowerCase() === "z"
+        ) {
+          e.preventDefault();
+          sentDraft.current = null;
+          setMessage(draft.text);
+          setPicked(draft.mentions);
+          editorRef.current?.focus({ preventScroll: true });
         }
       }}
       className="chat-input-form relative"
