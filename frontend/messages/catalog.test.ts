@@ -625,28 +625,22 @@ describe("Vietnamese catalogue", () => {
   });
 });
 
-it("ships the same required Chinese message keys in both scripts", () => {
-  const keys = (catalogue: typeof zhHans | typeof zhHant) =>
-    entries(catalogue)
-      .map(([key]) => key)
-      .sort();
-
-  // The Chinese rollout covers selected messages. Keep the shipped key set
-  // explicit so deleting a translation cannot silently introduce English fallback.
-  const simplified = keys(zhHans);
-  expect(simplified).toMatchSnapshot();
-  expect(keys(zhHant)).toEqual(simplified);
-});
-
 describe.each([
   { locale: "zh-Hans", catalogue: zhHans, exit: "退出代码 0。", waiting: "2 项待处理" },
   { locale: "zh-Hant", catalogue: zhHant, exit: "結束代碼 0。", waiting: "2 項待處理" },
 ])("$locale catalogue", ({ locale, catalogue, exit, waiting }) => {
-  it("preserves the English message contract for every translated key", () => {
+  it("ships every English message key and contains no stale keys", () => {
     const english = new Map(entries(en));
-    const mismatches = entries(catalogue).flatMap(([key, message]) => {
-      const source = english.get(key);
-      return source !== undefined &&
+    const translated = new Map(entries(catalogue));
+    expect([...english.keys()].filter((key) => !translated.has(key))).toEqual([]);
+    expect([...translated.keys()].filter((key) => !english.has(key))).toEqual([]);
+  });
+
+  it("preserves the English ICU contract for every message", () => {
+    const translated = new Map(entries(catalogue));
+    const mismatches = entries(en).flatMap(([key, source]) => {
+      const message = translated.get(key);
+      return message !== undefined &&
         JSON.stringify(icuContract(source)) === JSON.stringify(icuContract(message))
         ? []
         : [key];

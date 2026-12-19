@@ -494,7 +494,16 @@ fn connection_target(typed: &str) -> Result<(Url, Option<String>), String> {
     let segments: Vec<_> = server.path().trim_matches('/').split('/').collect();
     let invitation = match segments.as_slice() {
         ["invitations", token] => Some(*token),
-        [locale, "invitations", token] if *locale == "fr" || ONBOARDING_LANGUAGES.contains(locale) => Some(*token),
+        [locale, "invitations", token]
+            if *locale == "fr"
+                || ONBOARDING_LANGUAGES.contains(locale)
+                || matches!(
+                    locale.to_ascii_lowercase().as_str(),
+                    "zh-cn" | "zh-sg" | "zh-tw" | "zh-hk" | "zh-mo"
+                ) =>
+        {
+            Some(*token)
+        }
         _ => None,
     };
     if let Some(token) = invitation {
@@ -538,9 +547,12 @@ mod onboarding_language_tests {
         assert_eq!(destination.as_deref(), Some("uk/invitations/abc_DEF-123"));
         let (_, destination) = connection_target("https://team.example/vi/invitations/abc_DEF-123").unwrap();
         assert_eq!(destination.as_deref(), Some("vi/invitations/abc_DEF-123"));
-        for locale in ["zh-Hans", "zh-Hant"] {
+        for locale in [
+            "zh-Hans", "zh-Hant", "zh-CN", "zh-SG", "zh-TW", "zh-HK", "zh-MO", "ZH-tw",
+        ] {
             let path = format!("{locale}/invitations/abc_DEF-123");
-            let (_, destination) = connection_target(&format!("https://team.example/{path}")).unwrap();
+            let (server, destination) = connection_target(&format!("https://team.example/{path}")).unwrap();
+            assert_eq!(server.as_str(), "https://team.example/");
             assert_eq!(destination.as_deref(), Some(path.as_str()));
         }
         assert_eq!(connection_target("team.example").unwrap().1, None);
