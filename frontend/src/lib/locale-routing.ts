@@ -1,6 +1,8 @@
 import { defineRouting } from "next-intl/routing";
 
-import { locales, defaultLocale, type Locale } from "@/i18n";
+import { locales, defaultLocale, type Locale } from "@/lib/locales";
+
+export { localePrefixOf } from "@/lib/locales";
 
 /**
  * The cookie holding the locale the visitor picked.
@@ -37,17 +39,17 @@ export const routing = defineRouting({
   localeCookie: { name: LOCALE_COOKIE_NAME, maxAge: LOCALE_COOKIE_MAX_AGE },
 });
 
-/**
- * The locale a path names in its first segment, or `null` when it names none.
- *
- * Matched case-insensitively, because next-intl's own prefix matching is:
- * `/PL/agents` is a Polish path to it, redirected to the canonical `/pl/agents`.
- * Reading it as unprefixed here would put a second prefix on the front of a path
- * that already has one - `/pl/PL/agents`, which no route serves.
- */
-export function localePrefixOf(pathname: string): Locale | null {
-  const segment = pathname.split("/")[1]?.toLowerCase();
-  return locales.find((locale) => locale.toLowerCase() === segment) ?? null;
+const regionalAliases = new Map<string, Locale>([
+  ["zh-cn", "zh-Hans"],
+  ["zh-sg", "zh-Hans"],
+  ["zh-tw", "zh-Hant"],
+  ["zh-hk", "zh-Hant"],
+  ["zh-mo", "zh-Hant"],
+]);
+
+/** The script route named by a regional Chinese prefix. */
+export function regionalLocaleAlias(segment: string): Locale | undefined {
+  return regionalAliases.get(segment.toLowerCase());
 }
 
 /** The locale the visitor picked, when this deployment serves it and it is not the default. */

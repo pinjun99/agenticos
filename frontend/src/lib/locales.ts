@@ -23,3 +23,9 @@ export const locales = [
 export type Locale = (typeof locales)[number];
 
 export const defaultLocale: Locale = "en";
+
+/** The canonical locale named by the first path segment, matched case-insensitively. */
+export function localePrefixOf(pathname: string): Locale | null {
+  const segment = pathname.split("/")[1]?.toLowerCase();
+  return locales.find((locale) => locale.toLowerCase() === segment) ?? null;
+}

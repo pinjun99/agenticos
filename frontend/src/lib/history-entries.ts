@@ -6,7 +6,7 @@
  * app writes, so a key written here survives the router's own writes - as long
  * as the app's write leaves the router's keys out and lets the router add them.
  */
-import { locales } from "@/lib/locales";
+import { localePrefixOf } from "@/lib/locales";
 
 /** An entry the unsaved-changes guard pushed: the page again, so Back lands on it first. */
 export const HELD_ENTRY = "__unsavedHeld";
@@ -41,9 +41,8 @@ export function previousEntryInApp(): boolean {
   if (!previous?.url) return false;
   const url = new URL(previous.url);
   if (url.origin !== window.location.origin) return false;
-  const [, first = "", ...rest] = url.pathname.split("/");
-  const path = (locales as readonly string[]).includes(first.toLowerCase())
-    ? `/${rest.join("/")}`
+  const path = localePrefixOf(url.pathname)
+    ? `/${url.pathname.split("/").slice(2).join("/")}`
     : url.pathname;
   return !SIGN_IN_PAGE.test(path);
 }

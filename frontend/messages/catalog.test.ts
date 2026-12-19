@@ -625,6 +625,19 @@ describe("Vietnamese catalogue", () => {
   });
 });
 
+it("ships the same required Chinese message keys in both scripts", () => {
+  const keys = (catalogue: typeof zhHans | typeof zhHant) =>
+    entries(catalogue)
+      .map(([key]) => key)
+      .sort();
+
+  // The Chinese rollout covers selected messages. Keep the shipped key set
+  // explicit so deleting a translation cannot silently introduce English fallback.
+  const simplified = keys(zhHans);
+  expect(simplified).toMatchSnapshot();
+  expect(keys(zhHant)).toEqual(simplified);
+});
+
 describe.each([
   { locale: "zh-Hans", catalogue: zhHans, exit: "退出代码 0。", waiting: "2 项待处理" },
   { locale: "zh-Hant", catalogue: zhHant, exit: "結束代碼 0。", waiting: "2 項待處理" },

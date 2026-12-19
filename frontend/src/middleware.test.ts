@@ -104,6 +104,15 @@ describe("a path that names a locale", () => {
     );
   });
 
+  it.each([
+    ["zh-CN", "zh-Hans"],
+    ["zh-TW", "zh-Hant"],
+  ])("redirects %s to %s and remembers the canonical locale", (alias, locale) => {
+    const response = middleware(request(`/${alias}/orgs?create=1`, { locale: "pl" }));
+    expect(redirectedTo(response)).toBe(`/${locale}/orgs?create=1`);
+    expect(cookieSetTo(response)).toBe(locale);
+  });
+
   it("is remembered for a browser that asked for nothing in particular", () => {
     expect(cookieSetTo(middleware(request("/pl/orgs")))).toBe("pl");
   });

@@ -137,6 +137,15 @@ async def test_chinese_previews_share_a_provider_language_but_cache_each_script(
     assert [setting["google_language_code"] for setting in settings] == ["zh", "zh"]
 
 
+@pytest.mark.parametrize(("locale", "script"), [("en", "zh-Hans"), ("zh-Hant", "zh-Hant")])
+async def test_an_explicit_chinese_voice_uses_a_chinese_sentence(world, locale, script):
+    service, _ = _service(world)
+
+    await service.preview(_ctx(), _block(language="zh"), locale=locale)
+
+    assert world.said == [PREVIEW_LINES[script]]
+
+
 async def test_an_explicit_voice_language_takes_precedence_over_the_chinese_console(world):
     service, _ = _service(world)
 

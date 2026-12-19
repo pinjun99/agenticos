@@ -61,6 +61,11 @@ describe("previousEntryInApp", () => {
     expect(previousEntryInApp()).toBe(false);
   });
 
+  it.each(["zh-Hans", "ZH-hant"])("excludes sign-in under /%s", (prefix) => {
+    entries(`${origin}/${prefix}/login`, `${origin}/zh-Hant/dashboard`);
+    expect(previousEntryInApp()).toBe(false);
+  });
+
   it("is true for a locale-prefixed page of the app", () => {
     entries(`${origin}/de/datasets`, `${origin}/de/datasets/d1`);
     expect(previousEntryInApp()).toBe(true);

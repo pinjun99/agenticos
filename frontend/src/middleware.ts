@@ -6,8 +6,10 @@ import {
   LOCALE_COOKIE_NAME,
   localePrefixOf,
   pickedLocale,
+  regionalLocaleAlias,
   routing,
 } from "./lib/locale-routing";
+import type { Locale } from "./lib/locales";
 import { readPublicConfig } from "./lib/public-config";
 import { contentSecurityPolicyHeader } from "./lib/security-headers";
 
@@ -53,10 +55,13 @@ function restorePickedLocale(request: NextRequest): NextResponse | null {
  * the switch they have just made; next-intl's `syncCookie` reads the same header
  * for the same reason.
  */
-function rememberPrefixedLocale(request: NextRequest, response: NextResponse): void {
+function rememberPrefixedLocale(
+  request: NextRequest,
+  response: NextResponse,
+  named: Locale | null,
+): void {
   if ((request.headers.get("sec-fetch-dest") ?? "document") !== "document") return;
 
-  const named = localePrefixOf(request.nextUrl.pathname);
   if (!named || request.cookies.get(LOCALE_COOKIE_NAME)?.value === named) return;
 
   response.cookies.set(LOCALE_COOKIE_NAME, named, {
@@ -97,6 +102,17 @@ export default function middleware(request: NextRequest): NextResponse {
   const nonce = generateNonce();
   const { value: csp } = contentSecurityPolicyHeader(readPublicConfig(process.env), nonce);
 
+  const { pathname } = request.nextUrl;
+  const prefix = pathname.split("/")[1] ?? "";
+  const alias = regionalLocaleAlias(prefix);
+  if (alias) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${alias}${pathname.slice(prefix.length + 1)}`;
+    const response = NextResponse.redirect(url);
+    rememberPrefixedLocale(request, response, alias);
+    return withContentSecurityPolicy(response, csp);
+  }
+
   const restored = restorePickedLocale(request);
   if (restored) return withContentSecurityPolicy(restored, csp);
 
@@ -111,7 +127,7 @@ export default function middleware(request: NextRequest): NextResponse {
   const routedRequest = new NextRequest(request, { headers: forwardedHeaders });
 
   const response = handleI18nRouting(routedRequest);
-  rememberPrefixedLocale(request, response);
+  rememberPrefixedLocale(request, response, localePrefixOf(pathname));
   return withContentSecurityPolicy(response, csp);
 }
 

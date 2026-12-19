@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { LOCALE_COOKIE_NAME, localePrefixOf, pickedLocale, routing } from "@/lib/locale-routing";
+import {
+  LOCALE_COOKIE_NAME,
+  localePrefixOf,
+  pickedLocale,
+  regionalLocaleAlias,
+  routing,
+} from "@/lib/locale-routing";
 
 describe("localePrefixOf", () => {
   it("names the locale a prefixed path carries", () => {
@@ -12,7 +18,6 @@ describe("localePrefixOf", () => {
     expect(localePrefixOf("/VI/login")).toBe("vi");
     expect(localePrefixOf("/ZH-hans/login")).toBe("zh-Hans");
     expect(localePrefixOf("/zh-hant/login")).toBe("zh-Hant");
-    expect(localePrefixOf("/zh-TW/login")).toBeNull();
   });
 
   it("answers null for a path that carries none", () => {
@@ -24,6 +29,7 @@ describe("localePrefixOf", () => {
   it("does not mistake a route whose first segment merely starts with a locale", () => {
     expect(localePrefixOf("/plans")).toBeNull();
     expect(localePrefixOf("/environments")).toBeNull();
+    expect(localePrefixOf("/zh-TW/login")).toBeNull();
   });
 
   it("names it whatever case the path wrote it in", () => {
@@ -32,6 +38,18 @@ describe("localePrefixOf", () => {
     // disagreement costs.
     expect(localePrefixOf("/PL/agents")).toBe("pl");
     expect(localePrefixOf("/En")).toBe("en");
+  });
+});
+
+describe("regionalLocaleAlias", () => {
+  it.each([
+    ["zh-CN", "zh-Hans"],
+    ["ZH-sg", "zh-Hans"],
+    ["zh-TW", "zh-Hant"],
+    ["zh-HK", "zh-Hant"],
+    ["zh-MO", "zh-Hant"],
+  ])("resolves %s to %s", (alias, locale) => {
+    expect(regionalLocaleAlias(alias)).toBe(locale);
   });
 });
 

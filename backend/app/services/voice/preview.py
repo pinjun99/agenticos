@@ -124,9 +124,12 @@ class VoicePreviewService:
                 message="Choose a provider, a model and a key before listening to a voice.",
                 details={"reason": "incomplete"},
             )
-        console_language = "zh" if locale in ("zh-Hans", "zh-Hant") else locale
-        language = resolved.language or console_language
-        said = _preview_locale(language) or locale
+        chinese_console = locale in ("zh-Hans", "zh-Hant")
+        language = resolved.language or ("zh" if chinese_console else locale)
+        if language == "zh":
+            said = locale if chinese_console else "zh-Hans"
+        else:
+            said = _preview_locale(language) or locale
         if language not in speech_to_text.LANGUAGES:
             raise refused_field("language", f"'{language}' is not a language calls accept")
         problem = await provider_keys.key_problem(
