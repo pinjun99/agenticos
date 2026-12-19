@@ -177,6 +177,14 @@ _SETUP_REPLY_CONNECT = {
     ),
     "tr": "Merhaba, ben {name}. Planlama, belgeler ve görevlerde yardımcı olurum. Yanıt verebilmem için bir AI modeline ihtiyacım var. Aşağıdaki yollardan biriyle bir model bağla, sonra bana yeniden sor.",
     "vi": "Chào bạn, tôi là {name}. Tôi sẵn sàng giúp bạn lên kế hoạch, làm việc với tài liệu và hoàn thành công việc. Trước khi trả lời được, tôi cần một mô hình AI. Hãy kết nối một mô hình theo một trong các cách bên dưới, rồi hỏi lại tôi.",
+    "zh-Hans": (
+        "你好，我是 {name}。我可以帮你制定计划、处理文档和完成任务。"  # noqa: RUF001 - Chinese punctuation
+        "在回答之前，我需要连接一个 AI 模型。请从下方选择一种方式连接，然后再向我提问。"  # noqa: RUF001 - Chinese punctuation
+    ),
+    "zh-Hant": (
+        "你好，我是 {name}。我可以幫你規劃、處理文件和完成工作。"  # noqa: RUF001 - Chinese punctuation
+        "回答前，我需要連接一個 AI 模型。請從下方選擇一種方式連接，然後再向我提問。"  # noqa: RUF001 - Chinese punctuation
+    ),
 }
 _SETUP_REPLY_ASK_ADMIN = {
     "en": "Hi, I'm {name}. I'm ready to help you plan, work with documents and get things done, but I'm not connected to an AI model yet. Your workspace administrator can connect one for the team, and you don't need a key of your own. Ask me again once that's done.",
@@ -192,6 +200,14 @@ _SETUP_REPLY_ASK_ADMIN = {
     ),
     "tr": "Merhaba, ben {name}. Planlama, belgeler ve görevlerde yardımcı olurum ama henüz bir AI modeline bağlı değilim. Workspace yöneticin ekip için bir model bağlayabilir ve kendi anahtarına ihtiyacın yok. Bu yapıldığında bana yeniden sor.",  # codespell:ignore bu
     "vi": "Chào bạn, tôi là {name}. Tôi sẵn sàng giúp bạn lên kế hoạch, làm việc với tài liệu và hoàn thành công việc, nhưng tôi chưa được kết nối với mô hình AI nào. Quản trị viên workspace của bạn có thể kết nối một mô hình cho cả nhóm, và bạn không cần khoá riêng. Hãy hỏi lại tôi khi việc đó hoàn tất.",
+    "zh-Hans": (
+        "你好，我是 {name}。我可以帮你制定计划、处理文档和完成任务。"  # noqa: RUF001 - Chinese punctuation
+        "我还没连接 AI 模型。工作区管理员可以为团队连接模型，你无需提供自己的密钥。设置好后，请再向我提问。"  # noqa: RUF001 - Chinese punctuation
+    ),
+    "zh-Hant": (
+        "你好，我是 {name}。我可以幫你規劃、處理文件和完成工作。"  # noqa: RUF001 - Chinese punctuation
+        "我還沒連接 AI 模型。工作區管理員可以為團隊連接模型，你無須提供自己的金鑰。設定好後，請再向我提問。"  # noqa: RUF001 - Chinese punctuation
+    ),
 }
 
 # Closed with the same 4001 the handshake uses for a bad credential: the client

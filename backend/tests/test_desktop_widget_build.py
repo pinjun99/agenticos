@@ -21,9 +21,8 @@ spec.loader.exec_module(widget)
 def test_bundle_metadata(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     for relative in ("desktop/widgets", "desktop/ui", "desktop/src-tauri"):
         (tmp_path / relative).mkdir(parents=True)
-    (tmp_path / "desktop/widgets/Strings.json").write_text(
-        json.dumps({"pl": {"widget.ask": "Zapytaj"}})
-    )
+    strings = (ROOT / "desktop/widgets/Strings.json").read_text()
+    (tmp_path / "desktop/widgets/Strings.json").write_text(strings)
     (tmp_path / "desktop/ui/app-icon.png").write_bytes(b"logo")
     (tmp_path / "desktop/src-tauri/tauri.conf.json").write_text('{"version":"1.29.0"}')
     command = Mock(return_value="")
@@ -35,9 +34,14 @@ def test_bundle_metadata(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     assert info["CFBundleShortVersionString"] == info["CFBundleVersion"] == "1.29.0"
     assert info["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.widgetkit-extension"
     assert (
-        '"widget.ask" = "Zapytaj";'
+        '"widget.inbox" = "Skrzynka";'
         in (bundle / "Contents/Resources/pl.lproj/Localizable.strings").read_text()
     )
+    catalogs = json.loads(strings)
+    for locale, ask in [("zh-Hans", "快速提问"), ("zh-Hant", "快速提問")]:
+        assert catalogs[locale].keys() == catalogs["en"].keys()
+        localized = bundle / f"Contents/Resources/{locale}.lproj/Localizable.strings"
+        assert f'"widget.ask" = "{ask}";' in localized.read_text()
     assert "x86_64-apple-macos14.0" in command.call_args_list[0].args[0]
     assert plistlib.loads((ROOT / "desktop/widgets/Widgets.entitlements").read_bytes()) == {
         "com.apple.security.app-sandbox": True

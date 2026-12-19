@@ -231,6 +231,8 @@ export function TypedAnswer({
   );
 }
 
+const LANGUAGE_SHORTCUTS = locales.slice(0, 9);
+
 /**
  * The language, one tap. Choosing another one reloads the page in it; the
  * person's answer and the agent's typing stay on screen until it does, and the
@@ -260,7 +262,7 @@ export function LanguageStep({
     onLeave(`${getLocaleFlag(target)} ${getLocaleLabel(target)}`);
     chooseLocale(target);
   };
-  useNumberKeys(locales, pick);
+  useNumberKeys(LANGUAGE_SHORTCUTS, pick);
   return (
     <Answers>
       <div className={`panel composer-box ${styles.languagePanel}`}>
@@ -278,7 +280,9 @@ export function LanguageStep({
                   type="button"
                   className={styles.language}
                   aria-pressed={option === locale}
-                  aria-keyshortcuts={String(index + 1)}
+                  aria-keyshortcuts={
+                    index < LANGUAGE_SHORTCUTS.length ? String(index + 1) : undefined
+                  }
                   onClick={() => pick(option)}
                 >
                   <span className={styles.flag} aria-hidden>
@@ -297,7 +301,7 @@ export function LanguageStep({
           })}
         </ul>
         <p className={styles.keysHint} aria-hidden>
-          {quick("keys", { last: locales.length })}
+          {quick("keys", { last: LANGUAGE_SHORTCUTS.length })}
         </p>
       </div>
     </Answers>

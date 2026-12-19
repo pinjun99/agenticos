@@ -181,12 +181,17 @@ async def test_update_current_user(auth_client: AsyncClient, mock_user_service: 
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("locale", ["en", "tr", "uk"])
+@pytest.mark.parametrize("locale", ["en", "tr", "uk", "zh-Hans", "zh-Hant"])
 async def test_the_console_language_is_kept_on_the_account(
-    auth_client: AsyncClient, mock_user: MockUser, mock_user_service: MagicMock, locale: str
+    auth_client: AsyncClient,
+    mock_user: MockUser,
+    mock_user_service: MagicMock,
+    locale: str,
+    monkeypatch: pytest.MonkeyPatch,
 ):
     """What an agent asked to "switch to English" changes, through the platform's
     MCP server (#2301): the one preference, and nothing else on the account."""
+    monkeypatch.setattr("app.core.maintenance._verdict", AsyncMock(return_value=(False, None)))
     response = await auth_client.put(
         f"{settings.API_V1_STR}/users/me/locale", json={"locale": locale}
     )

@@ -10,6 +10,9 @@ describe("localePrefixOf", () => {
     expect(localePrefixOf("/tr/login")).toBe("tr");
     expect(localePrefixOf("/uk/login")).toBe("uk");
     expect(localePrefixOf("/VI/login")).toBe("vi");
+    expect(localePrefixOf("/ZH-hans/login")).toBe("zh-Hans");
+    expect(localePrefixOf("/zh-hant/login")).toBe("zh-Hant");
+    expect(localePrefixOf("/zh-TW/login")).toBeNull();
   });
 
   it("answers null for a path that carries none", () => {

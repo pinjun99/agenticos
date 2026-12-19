@@ -13,6 +13,8 @@ import nl from "./nl.json";
 import pt from "./pt.json";
 import uk from "./uk.json";
 import vi from "./vi.json";
+import zhHans from "./zh-Hans.json";
+import zhHant from "./zh-Hant.json";
 
 /**
  * That the catalog holds copy, and only copy.
@@ -168,6 +170,8 @@ describe.each([
   ["pt.json", pt],
   ["uk.json", uk],
   ["vi.json", vi],
+  ["zh-Hans.json", zhHans],
+  ["zh-Hant.json", zhHant],
 ])("%s", (_name, catalog) => {
   const all = entries(catalog);
 
@@ -618,5 +622,29 @@ describe("Vietnamese catalogue", () => {
     expect(vi.desktop.blobby.lines.byte["1"]).toBe("Mã thoát 0.");
     expect(vi.artifacts.embedSnippet).toContain("embed");
     expect(vi.notifications.kind.routineBudgetPaused).toContain("budget");
+  });
+});
+
+describe.each([
+  { locale: "zh-Hans", catalogue: zhHans, exit: "退出代码 0。", waiting: "2 项待处理" },
+  { locale: "zh-Hant", catalogue: zhHant, exit: "結束代碼 0。", waiting: "2 項待處理" },
+])("$locale catalogue", ({ locale, catalogue, exit, waiting }) => {
+  it("preserves the English message contract for every translated key", () => {
+    const english = new Map(entries(en));
+    const mismatches = entries(catalogue).flatMap(([key, message]) => {
+      const source = english.get(key);
+      return source !== undefined &&
+        JSON.stringify(icuContract(source)) === JSON.stringify(icuContract(message))
+        ? []
+        : [key];
+    });
+    expect(mismatches).toEqual([]);
+    expect(catalogue.legal.pl).toEqual(en.legal.pl);
+  });
+
+  it("renders translated labels and exact-count messages", () => {
+    const t = createTranslator({ locale, messages: catalogue });
+    expect(t("desktop.blobby.lines.byte.1")).toBe(exit);
+    expect(t("nav.inboxCount", { count: 2 })).toBe(waiting);
   });
 });

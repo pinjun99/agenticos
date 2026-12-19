@@ -47,7 +47,7 @@ export const routing = defineRouting({
  */
 export function localePrefixOf(pathname: string): Locale | null {
   const segment = pathname.split("/")[1]?.toLowerCase();
-  return segment && (locales as readonly string[]).includes(segment) ? (segment as Locale) : null;
+  return locales.find((locale) => locale.toLowerCase() === segment) ?? null;
 }
 
 /** The locale the visitor picked, when this deployment serves it and it is not the default. */

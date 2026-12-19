@@ -10,10 +10,29 @@ import {
   useConversation,
   useFollowingScroll,
 } from "./start-quick-chat";
-import { TypedAnswer } from "./start-quick-steps";
+import { LanguageStep, TypedAnswer } from "./start-quick-steps";
 import { StartTypedMessage } from "./start-typed-message";
 
 vi.mock("@/hooks/use-reduced-motion", () => ({ useReducedMotion: () => false }));
+
+const chooseLocale = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/use-choose-locale", () => ({ useChooseLocale: () => chooseLocale }));
+
+it("offers both Chinese languages without assigning multi-digit shortcuts", () => {
+  chooseLocale.mockClear();
+  render(<LanguageStep onLeave={vi.fn()} onDone={vi.fn()} />);
+
+  const simplified = screen.getByRole("button", { name: /简体中文/ });
+  const traditional = screen.getByRole("button", { name: /繁體中文/ });
+  expect(simplified).not.toHaveAttribute("aria-keyshortcuts");
+  expect(traditional).not.toHaveAttribute("aria-keyshortcuts");
+  expect(screen.getByText("Press 1–9 to choose")).toBeInTheDocument();
+
+  fireEvent.keyDown(window, { key: "9" });
+  fireEvent.click(simplified);
+  fireEvent.click(traditional);
+  expect(chooseLocale.mock.calls).toEqual([["vi"], ["zh-Hans"], ["zh-Hant"]]);
+});
 
 const QUESTION = "What should we call your organization?";
 

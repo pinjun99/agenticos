@@ -100,6 +100,8 @@ const DATE_LOCALE: Record<Locale, string> = {
   pt: "pt-BR",
   uk: "uk-UA",
   vi: "vi-VN",
+  "zh-Hans": "zh-CN",
+  "zh-Hant": "zh-TW",
 };
 
 function formatDate(iso: string, locale: Locale): string {

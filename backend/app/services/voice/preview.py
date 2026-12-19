@@ -47,6 +47,8 @@ PREVIEW_LINES: dict[PreviewLocale, str] = {
     "pt": "Olá, esta é a minha voz. Pergunte-me qualquer coisa e eu responderei em voz alta.",
     "uk": "Вітаю! Це мій голос. Поставте мені будь-яке запитання, і я відповім уголос.",  # noqa: RUF001 - Ukrainian Cyrillic
     "vi": "Xin chào, đây là giọng của tôi. Hãy hỏi tôi bất cứ điều gì, tôi sẽ trả lời thành tiếng.",
+    "zh-Hans": "你好，这就是我的声音。有什么问题尽管问，我会用语音回答。",  # noqa: RUF001 - Chinese punctuation
+    "zh-Hant": "你好，這就是我的聲音。有什麼問題儘管問，我會用語音回答。",  # noqa: RUF001 - Chinese punctuation
 }
 
 CACHE_SECONDS = 7 * 24 * 3600
@@ -122,8 +124,9 @@ class VoicePreviewService:
                 message="Choose a provider, a model and a key before listening to a voice.",
                 details={"reason": "incomplete"},
             )
-        language = resolved.language or locale
-        said: PreviewLocale = _preview_locale(language) or locale
+        console_language = "zh" if locale in ("zh-Hans", "zh-Hant") else locale
+        language = resolved.language or console_language
+        said = _preview_locale(language) or locale
         if language not in speech_to_text.LANGUAGES:
             raise refused_field("language", f"'{language}' is not a language calls accept")
         problem = await provider_keys.key_problem(

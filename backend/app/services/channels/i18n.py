@@ -36,6 +36,16 @@ DEFAULT_LOCALE: ConsoleLocale = "en"
 LOCALES: frozenset[str] = frozenset(get_args(ConsoleLocale))
 """The console's languages - a channel phrase can be translated into any of them."""
 
+CHINESE_LOCALES: dict[str, ConsoleLocale] = {
+    "hans": "zh-Hans",
+    "cn": "zh-Hans",
+    "sg": "zh-Hans",
+    "hant": "zh-Hant",
+    "tw": "zh-Hant",
+    "hk": "zh-Hant",
+    "mo": "zh-Hant",
+}
+
 PHRASES: dict[str, dict[str, str]] = {
     "bot.unavailable": {
         "en": "This bot is not available.",
@@ -55,6 +65,8 @@ PHRASES: dict[str, dict[str, str]] = {
             "Bienvenue ! Je suis {bot}. Comment puis-je vous aider ?\n\n"
             "Envoyez /help pour voir les commandes disponibles."
         ),
+        "zh-Hans": "欢迎！我是 {bot}。今天有什么可以帮你？\n\n输入 /help 查看可用命令。",  # noqa: RUF001 - Chinese punctuation
+        "zh-Hant": "歡迎！我是 {bot}。今天有什麼可以幫你？\n\n輸入 /help 查看可用指令。",  # noqa: RUF001 - Chinese punctuation
     },
     "command.help": {
         "en": "Available commands:",
@@ -464,7 +476,9 @@ def locale_or_default(locale: str | None) -> str:
     """
     if not locale:
         return DEFAULT_LOCALE
-    language = locale.replace("_", "-").split("-", 1)[0].lower()
+    language, _, rest = locale.replace("_", "-").lower().partition("-")
+    if language == "zh":
+        return CHINESE_LOCALES.get(rest.partition("-")[0], DEFAULT_LOCALE)
     return language if language in LOCALES else DEFAULT_LOCALE
 
 

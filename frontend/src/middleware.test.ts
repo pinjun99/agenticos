@@ -92,6 +92,18 @@ describe("a path that names a locale", () => {
     expect(redirectedTo(middleware(request("/orgs", { locale: "uk" })))).toBe("/uk/orgs");
   });
 
+  it("remembers the canonical Chinese locale from a shared link", () => {
+    const response = middleware(request("/zh-Hant/orgs", { locale: "pl" }));
+    expect(redirectedTo(response)).toBeNull();
+    expect(cookieSetTo(response)).toBe("zh-Hant");
+    expect(redirectedTo(middleware(request("/orgs?create=1", { locale: "zh-Hant" })))).toBe(
+      "/zh-Hant/orgs?create=1",
+    );
+    expect(redirectedTo(middleware(request("/ZH-hant/orgs", { locale: "pl" })))).toBe(
+      "/zh-Hant/orgs",
+    );
+  });
+
   it("is remembered for a browser that asked for nothing in particular", () => {
     expect(cookieSetTo(middleware(request("/pl/orgs")))).toBe("pl");
   });

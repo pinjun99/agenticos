@@ -72,6 +72,14 @@ GREETING = {
         "Chào mừng bạn đến với {organization}! Tôi là {bot}, trợ lý AI ở đây. Hãy hỏi tôi bất cứ điều gì "
         "ngay trong cuộc trò chuyện này - hoặc mở bảng điều khiển: {url}"
     ),
+    "zh-Hans": (
+        "欢迎加入 {organization}！我是这里的 AI 助手 {bot}。"  # noqa: RUF001 - Chinese punctuation
+        "你可以直接在此聊天中提问，也可以打开控制台：{url}"  # noqa: RUF001 - Chinese punctuation
+    ),
+    "zh-Hant": (
+        "歡迎加入 {organization}！我是這裡的 AI 助理 {bot}。"  # noqa: RUF001 - Chinese punctuation
+        "你可以直接在這裡提問，也可以開啟主控台：{url}"  # noqa: RUF001 - Chinese punctuation
+    ),
 }
 
 # No WhatsApp: a member is found by email, and WhatsApp has no lookup by one (#2076).

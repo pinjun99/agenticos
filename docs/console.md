@@ -1352,7 +1352,7 @@ Saved browser sign-ins use a compact, full-width settings panel instead of stret
 
 ## Languages
 
-The console speaks English, Polish, German, Turkish, French, Dutch, Brazilian Portuguese Ukrainian and Vietnamese. The
+The console speaks English, Polish, German, Turkish, French, Dutch, Brazilian Portuguese, Ukrainian, Vietnamese, Simplified Chinese and Traditional Chinese. Untranslated Chinese console text appears in English. The
 walkthrough's first card offers every language, and
 the account menu changes the language at any time; the choice is kept on your
 account, so the console opens in it on every device you sign in on. You can also

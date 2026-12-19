@@ -30,6 +30,11 @@ describe("reading a token out of a path", () => {
     expect(invitationTokenFrom("/pl/invitations/abc123")).toBe("abc123");
   });
 
+  it.each(["zh-Hans", "zh-Hant"])("finds a token behind the %s prefix", (locale) => {
+    expect(invitationTokenFrom(`/${locale}/invitations/abc123`)).toBe("abc123");
+    expect(invitationTokenFrom(`/${locale}/invitations/pending`)).toBeNull();
+  });
+
   it("tolerates a trailing slash", () => {
     expect(invitationTokenFrom("/invitations/abc123/")).toBe("abc123");
   });
@@ -74,6 +79,11 @@ describe("the flow a staging is bound to", () => {
     expect(invitationFlowFrom(pendingLandingFor(flow))).toBe(flow);
     expect(invitationFlowFrom(`/pl/invitations/pending?flow=${flow}`)).toBe(flow);
     expect(invitationFlowFrom(`/invitations/pending/?flow=${flow}&registered=true`)).toBe(flow);
+  });
+
+  it.each(["zh-Hans", "zh-Hant"])("reads a pending flow behind the %s prefix", (locale) => {
+    expect(invitationFlowFrom(`/${locale}/invitations/pending?flow=${flow}`)).toBe(flow);
+    expect(invitationFlowFrom(`/${locale}/invitations/pending?flow=invalid`)).toBeNull();
   });
 
   it("is only ever 32 hex digits, because a cookie name is built from it", () => {

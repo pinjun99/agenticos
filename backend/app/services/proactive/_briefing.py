@@ -58,6 +58,8 @@ HEADING = {
     "pt": "{count} novas descobertas dos seus monitoramentos:",
     "uk": "Нові результати ваших спостережень ({count}):",
     "vi": "{count} phát hiện mới từ các mục theo dõi của bạn:",
+    "zh-Hans": "你的监控有 {count} 条新发现：",  # noqa: RUF001 - Chinese punctuation
+    "zh-Hant": "你的監控有 {count} 則新發現：",  # noqa: RUF001 - Chinese punctuation
 }
 MORE = {
     "en": "…and {count} more.",
@@ -69,6 +71,8 @@ MORE = {
     "pt": "…e mais {count}.",
     "uk": "…і ще {count}.",  # noqa: RUF001 - Ukrainian Cyrillic
     "vi": "…và {count} mục nữa.",
+    "zh-Hans": "…还有 {count} 条。",
+    "zh-Hant": "…還有 {count} 則。",
 }
 OPEN = {
     "en": "All of it in your inbox: {url}",
@@ -80,6 +84,8 @@ OPEN = {
     "pt": "Tudo na sua inbox: {url}",
     "uk": "Усі результати у вхідних: {url}",  # noqa: RUF001 - Ukrainian Cyrillic
     "vi": "Xem tất cả trong hộp thư của bạn: {url}",
+    "zh-Hans": "在收件箱查看全部内容：{url}",  # noqa: RUF001 - Chinese punctuation
+    "zh-Hant": "在收件匣查看所有內容：{url}",  # noqa: RUF001 - Chinese punctuation
 }
 
 
@@ -93,6 +99,8 @@ NEEDS_MODEL = {
     "pt": "As sugestões estão ativas, mas nenhum modelo foi escolhido. Escolha um: {url}",
     "uk": "Пропозиції увімкнено, але модель ще не вибрано. Виберіть її: {url}",
     "vi": "Gợi ý đã bật nhưng chưa chọn mô hình. Chọn một mô hình: {url}",
+    "zh-Hans": "已启用建议，请先选择一个模型：{url}",  # noqa: RUF001 - Chinese punctuation
+    "zh-Hant": "已啟用建議，請先選擇一個模型：{url}",  # noqa: RUF001 - Chinese punctuation
 }
 """Said to whoever may choose the suggestions' model, while there is none."""
 
@@ -208,6 +216,28 @@ LABELS = {
         "câu hỏi",
         "đã bỏ qua một bước cần bạn",
         "Mới trong bộ nhớ của bạn: {count}. Xem lại hoặc hoàn tác: {url}",
+    ),
+    "zh-Hans": _Labels(
+        "昨夜",
+        "已完成",
+        "失败",
+        "因预算限制而停止",
+        "等待你处理",
+        "审批",
+        "问题",
+        "已跳过需要你处理的步骤",
+        "你的记忆新增了 {count} 条内容。查看或撤销：{url}",  # noqa: RUF001 - Chinese punctuation
+    ),
+    "zh-Hant": _Labels(
+        "昨晚",
+        "已完成",
+        "失敗",
+        "因預算限制而停止",
+        "等待你處理",
+        "核准",
+        "問題",
+        "已略過需要你處理的步驟",
+        "你的記憶新增了 {count} 則內容。查看或復原：{url}",  # noqa: RUF001 - Chinese punctuation
     ),
 }
 """The day's sections, as `label: count` pairs so no language needs plurals."""

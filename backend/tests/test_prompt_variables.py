@@ -43,6 +43,8 @@ class TestRendering:
             ("tr", "Turkish"),
             ("uk", "Ukrainian"),
             ("vi", "Vietnamese"),
+            ("zh-Hans", "Simplified Chinese"),
+            ("zh-Hant", "Traditional Chinese"),
             (None, "English"),
             ("unknown {{user_email}}", "English"),
         ],

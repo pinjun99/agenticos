@@ -52,5 +52,23 @@
     "widget.subtitle": "Gõ, đọc chính tả hoặc gọi agent của bạn.",
     "widget.name": "Lối tắt AgenticOS",
     "widget.description": "Các agent của bạn chỉ cách một cú nhấp."
+  },
+  "zh-Hans": {
+    "widget.ask": "快速提问",
+    "widget.chat": "聊天",
+    "widget.inbox": "收件箱",
+    "widget.activity": "活动",
+    "widget.subtitle": "输入或听写消息，也可以与智能体通话。",
+    "widget.name": "AgenticOS 快捷操作",
+    "widget.description": "一键打开你的智能体。"
+  },
+  "zh-Hant": {
+    "widget.ask": "快速提問",
+    "widget.chat": "對話",
+    "widget.inbox": "收件匣",
+    "widget.activity": "活動",
+    "widget.subtitle": "輸入或口述訊息，也可以與代理程式通話。",
+    "widget.name": "AgenticOS 快速操作",
+    "widget.description": "一鍵開啟你的代理程式。"
   }
 }

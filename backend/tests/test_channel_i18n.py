@@ -78,6 +78,15 @@ class TestWhichLanguage:
             ("fr", "fr"),
             ("fr-FR", "fr"),
             ("pt_BR", "pt"),
+            ("zh-Hans", "zh-Hans"),
+            ("zh-Hant", "zh-Hant"),
+            ("zh-CN", "zh-Hans"),
+            ("zh-SG", "zh-Hans"),
+            ("zh-TW", "zh-Hant"),
+            ("zh-HK", "zh-Hant"),
+            ("zh_MO", "zh-Hant"),
+            ("zh-Hans-TW", "zh-Hans"),
+            ("zh-Hant-CN", "zh-Hant"),
             ("DE", "de"),
             ("ja", "en"),
             ("", "en"),
@@ -88,6 +97,13 @@ class TestWhichLanguage:
         self, stated: str | None, used: str
     ) -> None:
         assert locale_or_default(stated) == used
+
+    def test_the_start_greeting_uses_the_reported_chinese_script(self) -> None:
+        simplified = phrase("command.start", "zh-SG", bot="AgenticOS")
+        traditional = phrase("command.start", "zh-HK", bot="AgenticOS")
+        assert simplified.startswith("欢迎！我是 AgenticOS。")  # noqa: RUF001 - Chinese punctuation
+        assert traditional.startswith("歡迎！我是 AgenticOS。")  # noqa: RUF001 - Chinese punctuation
+        assert "/help" in simplified and "/help" in traditional
 
     def test_an_untranslated_phrase_falls_back_to_english(self) -> None:
         assert phrase("feedback.thanks", "vi") == "Thanks for rating this answer."

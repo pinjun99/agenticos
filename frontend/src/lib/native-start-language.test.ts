@@ -21,6 +21,31 @@ it("recognizes supported languages without accepting a URL as a locale", () => {
   expect(translated("Welcome to AgenticOS", "uk")).toBe("Вітаємо в AgenticOS");
   expect(translated("Provider detail", "pl")).toBe("Provider detail");
 });
+it.each([
+  ["zh-Hans", "zh-Hans"],
+  ["zh-Hant", "zh-Hant"],
+  ["zh-CN", "zh-Hans"],
+  ["zh-SG", "zh-Hans"],
+  ["zh-TW", "zh-Hant"],
+  ["zh-HK", "zh-Hant"],
+  ["zh-MO", "zh-Hant"],
+] as const)("resolves the native language %s to %s", (tag, locale) => {
+  expect(languageOf(tag)).toBe(locale);
+});
+
+it("uses Traditional Chinese system preferences in the native start", async () => {
+  vi.spyOn(window.navigator, "language", "get").mockReturnValue("zh-TW");
+  document.body.innerHTML =
+    '<select id="language"><option value="en">English</option><option value="zh-Hant">繁體中文</option></select><h1>Get started</h1>';
+  const invoke = vi.fn().mockResolvedValue(undefined);
+
+  await startLanguage(invoke);
+
+  expect(document.documentElement.lang).toBe("zh-Hant");
+  expect(document.querySelector("h1")?.textContent).toBe("開始使用");
+  expect(invoke).toHaveBeenCalledWith("set_onboarding_language", { language: "zh-Hant" });
+});
+
 it("localizes shell controls and passes the language to the native connection", async () => {
   localStorage.setItem("agenticos:start-language", "pl");
   document.body.innerHTML =
@@ -48,7 +73,7 @@ it("uses Ukrainian system preferences in the native start", async () => {
   expect(invoke).toHaveBeenCalledWith("set_onboarding_language", { language: "uk" });
 });
 
-it.each(["pl", "de", "tr", "pt", "nl", "uk", "vi"] as const)(
+it.each(["pl", "de", "tr", "pt", "nl", "uk", "vi", "zh-Hans", "zh-Hant"] as const)(
   "translates the complete native catalog in %s",
   (locale) => {
     for (const [source, translations] of Object.entries(TRANSLATIONS)) {

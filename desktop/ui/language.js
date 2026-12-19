@@ -1,9 +1,13 @@
 import { TRANSLATIONS } from "./translations.js";
 
-export const LANGUAGES = ["en", "pl", "de", "tr", "nl", "pt", "uk", "vi"];
+export const LANGUAGES = ["en", "pl", "de", "tr", "nl", "pt", "uk", "vi", "zh-Hans", "zh-Hant"];
 /** @param {string} value @returns {string} */
 export function languageOf(value) {
-  const candidate = String(value).split("-")[0].toLowerCase();
+  const [candidate, variant] = String(value).toLowerCase().replaceAll("_", "-").split("-");
+  if (candidate === "zh") {
+    if (["hans", "cn", "sg"].includes(variant)) return "zh-Hans";
+    if (["hant", "tw", "hk", "mo"].includes(variant)) return "zh-Hant";
+  }
   return LANGUAGES.includes(candidate) ? candidate : "en";
 }
 /** @param {string} text @param {string} language @returns {string} */

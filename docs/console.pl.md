@@ -1,5 +1,5 @@
 ---
-source_sha: "ec20dfc73c67"
+source_sha: "32f80be8b20f"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -1383,7 +1383,7 @@ Zapisane logowania do stron mają zwarty panel ustawień na pełną szerokość,
 ## Języki { #languages }
 
 Konsola mówi po angielsku, polsku, niemiecku, turecku, francusku,
-niderlandzku, portugalsku w odmianie brazylijskiej ukraińsku i wietnamsku. Pierwsza karta przewodnika proponuje je wszystkie, a menu konta
+niderlandzku, portugalsku w odmianie brazylijskiej, ukraińsku, wietnamsku oraz po chińsku w wersji uproszczonej i tradycyjnej. Nieprzetłumaczony tekst w chińskich wersjach konsoli jest wyświetlany po angielsku. Pierwsza karta przewodnika proponuje je wszystkie, a menu konta
 zmienia język w każdej chwili; wybór jest zapisywany na twoim
 koncie, więc konsola otwiera się w nim na każdym urządzeniu, na którym się
 logujesz. Możesz też jawnie poprosić agenta o zmianę języka interfejsu. Sama prośba

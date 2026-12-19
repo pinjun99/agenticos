@@ -1,0 +1,2927 @@
+{
+  "sharedAttribution": {
+    "dismiss": "关闭"
+  },
+  "admin": {
+    "close": "关闭",
+    "cancel": "取消",
+    "conversations": "对话",
+    "copy": "复制",
+    "copyFailed": "复制失败",
+    "delete": "删除",
+    "users": "用户"
+  },
+  "agents": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "capabilitySettingsTab": "设置",
+    "create": "创建",
+    "editSurface": "编辑 {name}",
+    "imageProvider": "提供商",
+    "moreActionsFor": "{name} 的更多操作",
+    "openAgentPage": "打开 {name}",
+    "provider": "提供商",
+    "register": "注册",
+    "removeDelegate": "移除 {name}",
+    "removeVariable": "移除 {name}",
+    "runRunning": "运行中",
+    "save4": "保存",
+    "signingSecret": "签名密钥",
+    "skillsHeading": "技能",
+    "visibilityOrg": "组织",
+    "visibilityTeam": "团队",
+    "workspace": "工作区",
+    "removePromptVariable": "移除 {name}",
+    "remoteDelegatesHeading": "远程智能体",
+    "voiceProvider": "提供商",
+    "voiceLanguage": "语言",
+    "speechProvider": "提供商",
+    "videoProvider": "提供商",
+    "systemChoice": {
+      "save": "保存",
+      "cancel": "取消"
+    }
+  },
+  "auth": {
+    "mfa": {
+      "continue": "继续",
+      "cancel": "取消",
+      "done": "完成"
+    },
+    "agreeToTerms": "创建账号即表示你同意我们的<terms>服务条款</terms>和<privacy>隐私政策</privacy>。",
+    "atLeast8Characters": "至少 8 个字符",
+    "backSign": "返回登录",
+    "checkYourInbox": "请查看收件箱",
+    "confirmPassword": "确认密码",
+    "continueWithGithub": "使用 GitHub 继续",
+    "continueWithGoogle": "使用 Google 继续",
+    "continueWithProvider": "使用 {provider} 继续",
+    "continueWithMicrosoft": "使用 Microsoft 继续",
+    "createHeading": "创建账号",
+    "createLead": "请使用工作邮箱。接下来，你将创建或加入组织。",
+    "creatingAccount": "正在创建账号…",
+    "dropYourEmailBelow": "我们会通过邮件向你发送设置新密码的链接。",
+    "email": "电子邮箱",
+    "emailRequired": "请输入电子邮箱",
+    "forgotHeading": "重置密码",
+    "forgotShort": "忘记密码？",
+    "hasAccount": "已有账号？",
+    "loggedOut": "已退出登录",
+    "loggingIn": "正在登录…",
+    "login": "登录",
+    "loginFailedPleaseTry": "登录失败，请重试。",
+    "loginTimedOut": "服务器未及时响应。请检查连接后重试。",
+    "n8Chars": "至少 8 个字符",
+    "n8Chars2": "至少 8 个字符",
+    "nameOptional": "姓名（可选）",
+    "namePlaceholder": "我们该怎么称呼你？",
+    "noAccount": "还没有账号？",
+    "or": "或",
+    "password": "密码",
+    "passwordMismatch": "两次输入的密码不一致",
+    "passwordMustBeAt": "密码至少需要 8 个字符",
+    "passwordsDoNotMatch2": "两次输入的密码不一致",
+    "passwordsDoNotMatch3": "两次输入的密码不一致",
+    "pleaseEnterValidEmail": "请输入有效的邮箱地址",
+    "pleaseEnterValidEmail2": "请输入有效的邮箱地址",
+    "privacyPolicy": "隐私政策",
+    "redirecting": "正在跳转…",
+    "register": "注册",
+    "registrationFailedPleaseTry": "注册失败，请重试。",
+    "repeatPassword": "再次输入密码",
+    "resetLinkSent": "如果 <strong>{email}</strong> 已注册，你稍后会收到重置链接。链接将在 1 小时后失效。",
+    "resetPassword": {
+      "confirm": "确认"
+    },
+    "sendResetLink": "发送重置链接",
+    "sending": "正在发送…",
+    "signInFailedRedirecting": "登录失败，正在跳转…",
+    "signInHeading": "登录",
+    "signInLead": "请使用工作邮箱和密码继续。",
+    "signUpWithGithub": "使用 GitHub 注册",
+    "signUpWithGoogle": "使用 Google 注册",
+    "signUpWithProvider": "使用 {provider} 注册",
+    "signUpWithMicrosoft": "使用 Microsoft 注册",
+    "somethingWentWrongPlease": "出了点问题，请重试。",
+    "workspace": "工作区。",
+    "signupInviteOnly": "此部署仅限受邀用户注册。请使用收到邀请的邮箱注册。",
+    "signupDomainsAllowed": "仅允许使用 {domains} 的邮箱地址在此注册。",
+    "signupClosedHeading": "已关闭注册",
+    "signupClosedBody": "{app} 暂停接受新账号。请让管理员邀请你。",
+    "signupClosedInvitedHeading": "登录以接受邀请",
+    "signupClosedInvitedBody": "{app} 暂停创建新账号，只有现有账号可以接受邀请。如果你已有账号，请登录。否则，请联系邀请你的人，让管理员向受邀者开放注册。",
+    "signupWithInvitation": "你正在通过邀请注册，此部署的注册限制不适用于你。",
+    "directorySignIn": "使用 {provider} 登录",
+    "directoryUsername": "{provider} 用户名",
+    "useEmailInstead": "改用邮箱和密码",
+    "nativeLogoutFailed": "已退出登录，但应用未能清除本地访问权限。",
+    "providerSignInOnly": "请通过组织的身份提供商登录。本地密码和邮件登录链接均已禁用。",
+    "providerSignInUnavailable": "没有可用的身份提供商。请联系部署管理员。",
+    "chooseSignInMethod": "选择其他登录方式",
+    "confirmEmailHeading": "确认你的<em>邮箱地址</em>。",
+    "confirmEmailSent": "我们已向 <strong>{email}</strong> 发送登录链接。打开链接即可确认地址并登录。",
+    "confirmEmailToContinue": "你的邮箱地址尚未确认。请使用密码登录，我们会向该地址发送登录链接。打开链接即可确认地址。"
+  },
+  "chat": {
+    "agentPicker": {
+      "workflows": "工作流"
+    },
+    "cancel": "取消",
+    "close": "关闭",
+    "personalServices": {
+      "dismiss": "关闭提示",
+      "connect": "连接"
+    },
+    "connectAccount": {
+      "connect": "连接",
+      "continue": "继续"
+    },
+    "controls": {
+      "projectExecution": {
+        "title": "项目文件",
+        "checkAgain": "重新检查"
+      }
+    },
+    "conversations": "对话",
+    "copy": {
+      "copy": "复制"
+    },
+    "delete": "删除",
+    "edit": "编辑",
+    "files": {
+      "retry": "重试"
+    },
+    "input": {
+      "removeAttachment": "移除 {name}",
+      "closeSheet": "关闭"
+    },
+    "modelPicker": {
+      "provider": "提供商"
+    },
+    "openFile": "打开 {name}",
+    "plan": {
+      "statusCompleted": "完成"
+    },
+    "rename": "重命名",
+    "save": "保存",
+    "shareDialog": {
+      "edit": "编辑"
+    },
+    "steps": {
+      "done": "完成",
+      "running": "运行中"
+    },
+    "title": "聊天",
+    "tools": {
+      "errorResult": "错误",
+      "memoryResult": "记忆"
+    },
+    "usage": {
+      "context": "上下文",
+      "label": "用量",
+      "workspace": "工作区"
+    },
+    "browserCommentCancel": "取消",
+    "browserLive": "实时",
+    "openPageNamed": "打开 {name}",
+    "mentions": {
+      "kind": {
+        "collection": "知识库",
+        "skill": "技能",
+        "project": "项目"
+      }
+    },
+    "workspace": {
+      "title": "工作区"
+    },
+    "visuals": {
+      "close": "关闭",
+      "save": "保存",
+      "cancel": "取消",
+      "openApp": "打开",
+      "followUpEdit": "编辑",
+      "followUpDismiss": "关闭提示"
+    },
+    "dictation": {
+      "dismiss": "关闭提示",
+      "retry": "重试"
+    },
+    "voice": {
+      "state": {
+        "connecting": "正在连接…"
+      },
+      "view": {
+        "live": "实时",
+        "dismiss": "关闭提示"
+      }
+    },
+    "suggestions": {
+      "take": {
+        "finding": "完成",
+        "personal": "知道了"
+      },
+      "open": "打开"
+    },
+    "backgroundTasks": {
+      "status": {
+        "cancelled": "已停止"
+      }
+    },
+    "drafts": {
+      "edit": "编辑",
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "approvalRememberRetry": "重试",
+    "untitledFork": "未命名对话",
+    "accessRetry": "重试",
+    "workStatus": {
+      "done": "完成"
+    },
+    "presence": {
+      "heading": "智能体",
+      "stopped": "已停止",
+      "place": {
+        "chat": "聊天"
+      },
+      "state": {
+        "stopped": "已停止"
+      }
+    },
+    "moderation": {
+      "noteLabel": "详细信息"
+    }
+  },
+  "common": {
+    "archiveNamedConfirm": "要归档 {name} 吗？",
+    "chooseSection": "区段：{section}",
+    "back": "返回",
+    "cancel": "取消",
+    "close": "关闭",
+    "confirm": "确认",
+    "create": "创建",
+    "delete": "删除",
+    "deleteNamed": "删除 {name}",
+    "deleteNamedConfirm": "要删除 {name} 吗？",
+    "done": "完成",
+    "downloadNamed": "下载 {name}",
+    "edit": "编辑",
+    "editNamed": "编辑 {name}",
+    "error": "错误",
+    "language": "语言",
+    "live": "实时",
+    "loading": "正在加载…",
+    "next": "下一步",
+    "no": "否",
+    "offline": "离线",
+    "openNamed": "打开 {name}",
+    "rangeOfTotal": "第 {start, number}–{end, number} 项，共 {total, number} 项",
+    "removeNamed": "移除 {name}",
+    "removeNamedConfirm": "要移除 {name} 吗？",
+    "rename": "重命名",
+    "renameNamed": "重命名 {name}",
+    "retry": "重试",
+    "save": "保存",
+    "search": "搜索",
+    "skipToContent": "跳转到内容",
+    "submit": "提交",
+    "success": "成功",
+    "yes": "是",
+    "dismiss": "关闭提示",
+    "showMore": "展开",
+    "showLess": "收起",
+    "copy": "复制",
+    "copied": "已复制",
+    "filters": "筛选",
+    "filesRoot": "项目文件",
+    "moreInformation": "更多信息",
+    "details": "详细信息",
+    "resourceActions": "{name} 的更多操作",
+    "copyFailed": "复制失败"
+  },
+  "dashboard": {
+    "cancel": "取消",
+    "errors": {
+      "retry": "重试"
+    },
+    "sections": {
+      "deployment": "部署"
+    },
+    "widgets": {
+      "conversations": {
+        "continue": "继续",
+        "untitled": "未命名对话"
+      },
+      "mcp-health": {
+        "title": "集成"
+      },
+      "members": {
+        "roles": {
+          "admin": "管理"
+        },
+        "title": "成员"
+      },
+      "platform": {
+        "agents": "智能体",
+        "conversations": "对话",
+        "organizations": "组织",
+        "users": "用户"
+      },
+      "sandbox-sessions": {
+        "sampleUsage": "记忆",
+        "showActivity": "活动"
+      },
+      "shared-with-you": {
+        "agents": "智能体",
+        "skills": "技能"
+      },
+      "top-orgs": {
+        "agents": "智能体",
+        "members": "成员",
+        "organization": "组织"
+      },
+      "event-sources": {
+        "title": "事件源"
+      },
+      "routines": {
+        "title": "例行任务"
+      },
+      "channels": {
+        "title": "频道"
+      },
+      "knowledge": {
+        "title": "知识",
+        "documents": "文档"
+      },
+      "notifications": {
+        "title": "通知"
+      },
+      "artifacts": {
+        "title": "应用"
+      },
+      "datasets": {
+        "title": "数据集"
+      },
+      "projects": {
+        "title": "项目"
+      },
+      "background-jobs": {
+        "title": "后台作业"
+      },
+      "tables": {
+        "title": "表格"
+      },
+      "workflows": {
+        "title": "工作流"
+      },
+      "suggestions": {
+        "seeAll": "收件箱"
+      },
+      "improvements-waiting": {
+        "open": "打开"
+      }
+    },
+    "edit": {
+      "groups": {
+        "sandboxes": "沙箱"
+      },
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "presets": {
+      "delete": "删除 {name}"
+    },
+    "startChecklist": {
+      "title": "开始使用"
+    },
+    "views": {
+      "org": {
+        "label": "组织"
+      },
+      "deployment": {
+        "label": "部署"
+      }
+    },
+    "finishSetup": {
+      "title": "完成设置"
+    }
+  },
+  "files": {
+    "open": "打开",
+    "openFile": "打开 {name}",
+    "removeFile": "移除 {name}",
+    "presented": {
+      "inProject": "项目文件"
+    }
+  },
+  "hosted": {
+    "removeAttachment": "移除 {name}",
+    "dictation": {
+      "dismiss": "关闭提示",
+      "retry": "重试"
+    },
+    "voice": {
+      "view": {
+        "dismiss": "关闭提示"
+      }
+    }
+  },
+  "invitations": {
+    "description": "你已收到加入组织的邀请。",
+    "redirecting": "正在跳转到你的组织…",
+    "title": "团队邀请"
+  },
+  "kb": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "create": "创建",
+    "edit": "编辑",
+    "removeNamed": "要移除 {name} 吗？",
+    "reusableIntegrations": "集成",
+    "save": "保存",
+    "register": "注册",
+    "previewOpenSettings": "打开设置",
+    "previewClose": "关闭",
+    "previewRemove": "移除 {name}"
+  },
+  "layout": {
+    "commandPalette": "命令面板",
+    "navigate": "导航",
+    "noMatches": "没有匹配项。",
+    "open": "打开",
+    "primary": "主导航",
+    "quickActions": "快捷操作",
+    "searchJump": "搜索或跳转到…"
+  },
+  "legal": {
+    "back": "返回",
+    "close": "关闭",
+    "pl": {
+      "accountResponsibility": "Odpowiadasz za bezpieczeństwo swoich danych logowania oraz za działania wykonane na Twoim koncie. Powiadom nas na <mail>security@example.com</mail> jeśli podejrzewasz, że konto zostało skompromitowane.",
+      "aiOutputDisclaimer": "Output AI może zawierać nieścisłości. <strong>Nie polegaj na Usłudze dla porad w dziedzinach, gdzie błędy mają realne konsekwencje</strong> (medyczne, prawne, finansowe) bez niezależnej weryfikacji.",
+      "amaPrawoLubNarusza": "łamać prawo lub naruszać praw osób trzecich;",
+      "analityczne": "Analityczne",
+      "analyticsSession2": "analytics.session",
+      "authSession2": "auth.session",
+      "byObsUgiwaUtrzymywa": "by obsługiwać, utrzymywać i ulepszać Usługę;",
+      "byOdpowiadaNaZg": "by odpowiadać na zgłoszenia wsparcia;",
+      "byPrzetwarzaSubskrypcjeI": "by przetwarzać subskrypcje i zapobiegać oszustwom;",
+      "byWykrywaNaduYcia": "by wykrywać nadużycia i egzekwować nasz Regulamin.",
+      "byWysyEmaileTransakcyjne": "by wysyłać emaile transakcyjne (konto, płatności, alerty bezpieczeństwa);",
+      "cieKiRequestW": "- ścieżki requestów, czasy odpowiedzi, użycie funkcji, stack traces błędów.",
+      "contactQuestions": "Pytania? Napisz na <mail>legal@example.com</mail>. Odpowiadamy w ciągu pięciu dni roboczych dla korespondencji prawnej.",
+      "cookieConsent2": "cookie.consent",
+      "cookiesSeeOurPolicy": "<strong>Cookies</strong> - zobacz naszą <policy>Politykę Cookies</policy>.",
+      "cookiesStronTrzecich": "Cookies stron trzecich",
+      "czymJestPlikCookie": "Czym jest plik cookie?",
+      "daneDoPAtno": "Dane do płatności",
+      "daneKlienta": "Dane Klienta",
+      "daneKonta": "Dane konta",
+      "daneUYcia": "Dane użycia",
+      "daneUrzDzenia": "Dane urządzenia",
+      "funkcjonalne": "Funkcjonalne",
+      "gdyDoNasPiszesz": "- gdy do nas piszesz.",
+      "gdyKorzystaszZFunkcji": "Gdy korzystasz z funkcji AI, Twoje prompty i odpowiedni kontekst są wysyłane do skonfigurowanych dostawców modeli (np. OpenAI, Anthropic, Google) w celu przetwarzania. Wybieramy dostawców, którzy umownie zgadzają się nie używać Twoich danych do treningu.",
+      "generowaTreCiNielegalnych": "generować treści nielegalnych, szkodliwych dla nieletnich, oszukańczych lub wprowadzających w błąd;",
+      "hostujemyGWnieW": "Hostujemy głównie w UE. Tam, gdzie dane są przetwarzane poza Twoim krajem, opieramy się na standardowych klauzulach umownych lub równoważnych zabezpieczeniach.",
+      "imiEmailZhashowaneHas": "- imię, email, zhashowane hasło, opcjonalny avatar.",
+      "informacjeKtRePodajesz": "Informacje, które podajesz",
+      "informacjeZbieraneAutomatycznie": "Informacje zbierane automatycznie",
+      "jeLiKorzystaszZ": "Jeśli korzystasz z Usługi w imieniu organizacji, akceptujesz Regulamin w jej imieniu i potwierdzasz, że masz do tego upoważnienie.",
+      "jeLiWymagaTego": "jeśli wymaga tego prawo, ale walczymy gdzie możemy i powiadamiamy dotkniętych użytkowników gdzie jest to prawnie dozwolone.",
+      "jesteWCicielemTego": "Jesteś właścicielem tego, co wprowadzasz - promptów, dokumentów, treści rozmów („Dane Klienta”). Udzielasz nam ograniczonej licencji na hostowanie, przetwarzanie i wyświetlanie Danych Klienta wyłącznie w celu obsługi Usługi dla Ciebie.",
+      "kategorie": "Kategorie",
+      "kontakt": "Kontakt",
+      "korespondencjaZeWsparciem": "Korespondencja ze wsparciem",
+      "kredytyWygasajNaKo": "Kredyty wygasają na końcu każdego cyklu rozliczeniowego. Top-upy pay-as-you-go nie wygasają. Podatki są naliczane gdzie ma to zastosowanie.",
+      "kropka": "Kropka.",
+      "licznikWyWietleI": "- licznik wyświetleń i użycia funkcji.",
+      "locale2": "locale",
+      "maYPlikKt": "Mały plik, który Twoja przeglądarka przechowuje na urządzeniu gdy odwiedzasz stronę. Cookies pozwalają nam utrzymywać Cię zalogowanego, pamiętać preferencje i rozumieć jak używane są funkcje.",
+      "moEmyAktualizowaTen": "Możemy aktualizować ten Regulamin gdy Usługa ewoluuje. Materialne zmiany ogłosimy emailem lub w aplikacji co najmniej 30 dni przed wejściem w życie. Dalsze korzystanie po dacie wejścia w życie oznacza akceptację.",
+      "moEszPrzestaKorzysta": "Możesz przestać korzystać z Usługi w każdej chwili. Możemy zawiesić lub zakończyć Twój dostęp jeśli naruszysz Regulamin lub z powodów bezpieczeństwa. Sekcje, które powinny przetrwać wypowiedzenie (IP, wyłączenia odpowiedzialności, ograniczenia odpowiedzialności, rozstrzyganie sporów) przetrwają.",
+      "moEszTeBlokowa": "Możesz też blokować cookies w ustawieniach przeglądarki. Uwaga: blokowanie niezbędnych cookies zepsuje części Usługi (np. nie pozostaniesz zalogowany).",
+      "moEszZaakceptowaOdrzuci": "Możesz zaakceptować, odrzucić lub dostosować kategorie z bannera cookies pokazywanego przy pierwszej wizycie. Możesz zmienić wybór w każdej chwili z linku w stopce.",
+      "n10OgraniczenieOdpowiedzialnoCi": "10. Ograniczenie odpowiedzialności",
+      "n10Zmiany": "10. Zmiany",
+      "n11Kontakt": "11. Kontakt",
+      "n11ZmianyRegulaminu": "11. Zmiany Regulaminu",
+      "n12PrawoWCiwe": "12. Prawo właściwe",
+      "n13Kontakt": "13. Kontakt",
+      "n1CoZbieramy": "1. Co zbieramy",
+      "n1UsUga": "1. Usługa",
+      "n2PoCoTego": "2. Po co tego używamy",
+      "n2TwojeKonto": "2. Twoje konto",
+      "n3AkceptowalneUYcie": "3. Akceptowalne użycie",
+      "n3PrzetwarzanieAi": "3. Przetwarzanie AI",
+      "n4TwojeTreCi": "4. Twoje treści",
+      "n4UdostPnianieDanych": "4. Udostępnianie danych",
+      "n5Retencja": "5. Retencja",
+      "n5SubskrypcjeIP": "5. Subskrypcje i płatności",
+      "n6TwojePrawa": "6. Twoje prawa",
+      "n6UsUgiStron": "6. Usługi stron trzecich",
+      "n7TransferyMiDzynarodowe": "7. Transfery międzynarodowe",
+      "n7WAsnoIntelektualna": "7. Własność intelektualna",
+      "n8BezpieczeStwo": "8. Bezpieczeństwo",
+      "n8Wypowiedzenie": "8. Wypowiedzenie",
+      "n9Dzieci": "9. Dzieci",
+      "n9WyCzeniaOdpowiedzialno": "9. Wyłączenia odpowiedzialności",
+      "nabywcy": "Nabywcy",
+      "nieBDzieszKorzysta": "Nie będziesz korzystał z Usługi by:",
+      "nieTrenujemyAdnegoZ": "Nie trenujemy żadnego z naszych modeli na Twoich danych.",
+      "nieTrenujemyNaTwoich": "Nie trenujemy na Twoich Danych Klienta.",
+      "nieUstawiamyReklamowychCookies": "Nie ustawiamy reklamowych cookies. Niektóre osadzone treści (wideo, widgety płatności) mogą ustawiać cookies - podlegają one politykom swoich dostawców.",
+      "niezbDne": "Niezbędne",
+      "niniejszyRegulaminPodlegaPrawu": "Niniejszy Regulamin podlega prawu jurysdykcji, w której zarejestrowana jest jednostka operacyjna, z wyłączeniem norm kolizyjnych. Spory rozstrzygają sądy tej jurysdykcji, chyba że bezwzględnie obowiązujące prawo stanowi inaczej.",
+      "obsUgiwanePrzezNaszego": "- obsługiwane przez naszego processora płatności (Stripe). Nigdy nie widzimy numeru Twojej karty.",
+      "organom": "Organom",
+      "pamiTajTwojeWybory": "Pamiętają Twoje wybory by Usługa nie była powtarzalna. Opcjonalne.",
+      "planyPAtneOdnawiaj": "Plany płatne odnawiają się automatycznie do momentu anulowania. Opłaty są bezzwrotne, z wyjątkiem przypadków wymaganych prawem. Możesz anulować w każdej chwili - Twój plan pozostaje aktywny do końca bieżącego okresu rozliczeniowego.",
+      "pomagajNamZrozumieJak": "Pomagają nam zrozumieć jak używana jest Usługa, żebyśmy mogli ją ulepszać. Anonimizujemy adresy IP i nie udostępniamy ich stronom trzecim do reklamy.",
+      "powiadomimyCiWAplikacji": "Powiadomimy Cię w aplikacji lub mailem przed wejściem w życie jakichkolwiek istotnych zmian. Dalsze korzystanie po dacie wejścia w życie oznacza akceptację.",
+      "preferencjaJasnyCiemny": "- preferencja jasny/ciemny.",
+      "privacyExampleCom2": "privacy@example.com",
+      "privacyExampleCom6": "privacy@example.com",
+      "privacyIntro": "Niniejsza Polityka Prywatności wyjaśnia, jak {appName} („my”, „nas”) zbiera, używa, udostępnia i chroni informacje gdy korzystasz z Usługi.",
+      "promptyWgrywaneDokumentyRozmowy": "- prompty, wgrywane dokumenty, rozmowy z czatu, zawartość baz wiedzy.",
+      "przechowujemyDaneKlientaTak": "Przechowujemy Dane Klienta tak długo jak konto jest aktywne. Po usunięciu konta backupy są usuwane w ciągu 30 dni. Logi i metryki są przechowywane do 90 dni dla bezpieczeństwa i analizy operacyjnej.",
+      "przeglDarkaOsAdres": "- przeglądarka, OS, adres IP (do bezpieczeństwa i rate limitingu).",
+      "pytania": "Pytania:",
+      "pytaniaLubDania": "Pytania lub żądania:",
+      "reverseEngineerowaUsUgi": "reverse-engineerować Usługi w celu konkurowania z nami;",
+      "serviceDescription": "{appName} dostarcza oprogramowanie produktywności wspomagane AI - agentów do chatu, retrieval augmented generation (RAG) oraz powiązane narzędzia developerskie. Funkcje ewoluują na bieżąco; możemy je dodawać, zmieniać lub usuwać.",
+      "sondowaSkanowaLubTestowa": "sondować, skanować lub testować podatności Usługi bez wcześniejszej pisemnej zgody;",
+      "subProcessorom": "Sub-processorom",
+      "termsIntro": "Niniejszy Regulamin („Regulamin”) określa zasady dostępu i korzystania z {appName} („Usługa”). Zakładając konto, uzyskując dostęp do Usługi lub klikając „Zgadzam się”, akceptujesz ten Regulamin.",
+      "theme2": "theme",
+      "twojaOdpowiedNaBanner": "- Twoja odpowiedź na banner cookies.",
+      "twojaUwierzytelnionaSesjaHttponly": "- Twoja uwierzytelniona sesja (httpOnly).",
+      "twojeWybory": "Twoje wybory",
+      "uYwamyPlikW": "Używamy plików cookie i podobnych technologii (zbiorczo „cookies”) do obsługi Usługi i jej ulepszania. Ta strona wyjaśnia, czego używamy i jak to kontrolować.",
+      "uYwamyTlsTransit": "Używamy TLS in transit, AES-256 in rest, role-based access control oraz audit-logged akcji administracyjnych.",
+      "uYwanymDoObs": "używanym do obsługi Usługi (hosting, dostawcy modeli, processor płatności, dostawa email, monitoring błędów). Aktualna lista dostępna na życzenie.",
+      "udostPniamyDaneTylko": "Udostępniamy dane tylko:",
+      "usUgaJestDostarczana": "Usługa jest dostarczana „tak jak jest”. W maksymalnym zakresie dozwolonym prawem wyłączamy wszelkie gwarancje - wyrażone, dorozumiane, ustawowe - w tym merkantylność, przydatność do określonego celu i nienaruszalność.",
+      "usUgaNieJest": "Usługa nie jest skierowana do dzieci poniżej 16 roku życia. Świadomie nie zbieramy od nich informacji.",
+      "usUgaPolegaNa": "Usługa polega na dostawcach zewnętrznych (np. API modeli, procesorzy płatności). Korzystanie z tych funkcji podlega też regulaminom tych dostawców. Nie kontrolujemy ich i nie odpowiadamy za ich działania.",
+      "wPrzypadkuFuzjiLub": "w przypadku fuzji lub sprzedaży, z zachowaniem zobowiązań tej Polityki.",
+      "wZakresieDozwolonymPrawem": "W zakresie dozwolonym prawem nasza łączna odpowiedzialność za jakiekolwiek roszczenie wynikające lub związane z Usługą nie przekroczy większej z (a) kwoty, którą nam zapłaciłeś w ciągu 12 miesięcy przed roszczeniem lub (b) 100 USD. Żadna ze stron nie odpowiada za szkody pośrednie, przypadkowe, wynikowe lub karne.",
+      "wybranyJZyk": "- wybrany język.",
+      "wymaganeDoDziaAnia": "Wymagane do działania Usługi. Nie można ich wyłączyć. Przykłady: token sesji, token CSRF, preferowany motyw.",
+      "yourRightsDescription": "W zależności od miejsca zamieszkania, możesz mieć prawo do dostępu, sprostowania, usunięcia lub eksportu swoich danych osobowych, a także do sprzeciwu lub ograniczenia określonego przetwarzania. Napisz na <mail>privacy@example.com</mail> by je zrealizować. Odpowiadamy w ciągu 30 dni.",
+      "zachowujemyWszystkiePrawaDo": "Zachowujemy wszystkie prawa do Usługi, w tym oprogramowania, designu i znaków towarowych. Ty zachowujesz wszystkie prawa do swoich Danych Klienta i do output'u, który generujesz za pomocą Usługi, z zastrzeżeniem regulaminów dostawców modeli.",
+      "zakCaKorzystaniaZ": "zakłócać korzystania z Usługi przez innych klientów."
+    }
+  },
+  "mcp": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "connectAction": "连接",
+    "edit": "编辑",
+    "save": "保存",
+    "settings": "设置"
+  },
+  "members": {
+    "title": "成员"
+  },
+  "explore": {
+    "title": "探索",
+    "agents": "智能体",
+    "apps": "应用",
+    "open": "打开"
+  },
+  "nav": {
+    "explore": "探索",
+    "accountActivity": "账号活动",
+    "members": "成员",
+    "roles": "角色",
+    "directory": "目录",
+    "budgetAndApprovals": "预算和审批",
+    "security": "安全",
+    "dataRetention": "数据保留",
+    "aiAndServices": "AI 和服务",
+    "accountSecurity": "账号与安全",
+    "browserSignIns": "浏览器登录",
+    "searchUnavailable": "无法加载部分搜索结果。",
+    "memory": "记忆",
+    "account": "账号",
+    "activity": "活动",
+    "admin": "管理",
+    "adminOverview": "管理",
+    "agents": "智能体",
+    "apiDocs": "API 文档",
+    "build": "构建与管理",
+    "channels": "频道",
+    "chat": "聊天",
+    "commandPalette": "命令面板",
+    "conversations": "对话",
+    "dashboard": "概览",
+    "kb": "知识",
+    "knowledge": "知识",
+    "knowledgeBase": "知识库",
+    "knowledgeBases": "知识库",
+    "login": "登录",
+    "logout": "退出登录",
+    "mcpServers": "集成",
+    "navigate": "导航",
+    "noMatches": "没有匹配项。",
+    "notifications": "通知",
+    "open": "打开",
+    "organizations": "组织",
+    "overview": "概览",
+    "primary": "主导航",
+    "profile": "个人资料",
+    "profileAndSettings": "个人资料和设置",
+    "quickActions": "快捷操作",
+    "register": "注册",
+    "remoteAgents": "远程智能体",
+    "sandboxes": "沙箱",
+    "search": "搜索",
+    "searchJump": "搜索或跳转到…",
+    "settings": "设置",
+    "settingsSection": "设置",
+    "skills": "技能",
+    "slashCommands": "斜杠命令",
+    "startNewChat": "新建聊天",
+    "system": "系统",
+    "team": "团队",
+    "toggleMenu": "切换菜单",
+    "openConversations": "打开的对话",
+    "untitledConversation": "未命名对话",
+    "usage": "用量",
+    "users": "用户",
+    "vault": "保险库",
+    "workspace": "工作区",
+    "workspaces": "工作区",
+    "allOrganizations": "所有组织",
+    "context": "上下文",
+    "deploymentSettings": "部署",
+    "routines": "例行任务",
+    "collapseSidebar": "收起侧边栏",
+    "expandSidebar": "展开侧边栏",
+    "workflows": "工作流",
+    "artifacts": "应用",
+    "datasets": "数据集",
+    "assistant": "助手",
+    "groups": "群组",
+    "mcpClients": "MCP 客户端",
+    "connections": "连接",
+    "organization": "组织",
+    "documents": "文档",
+    "projects": "项目",
+    "allProjects": "所有项目",
+    "backgroundJobs": "后台作业",
+    "loadingPage": "正在打开页面",
+    "tables": "表格",
+    "inbox": "收件箱",
+    "inboxCount": "{count, plural, =1 {1 项待处理} other {# 项待处理}}",
+    "desktopApp": "桌面应用",
+    "shortcuts": "快捷方式",
+    "mobileApp": "移动应用",
+    "consoleVersion": "控制台版本 {version}",
+    "updateAvailable": "版本 {version} 已发布",
+    "updateTitle": "有可用更新",
+    "updateDescription": "你正在使用 {current}。AgenticOS {latest} 已发布。",
+    "viewRelease": "查看发布信息",
+    "whatsNewTitle": "{version} 版本的新功能",
+    "whatsNewDescription": "当前版本的近期变更。",
+    "whatsNewDone": "知道了",
+    "monitoring": "监控",
+    "backgroundWork": "后台工作",
+    "subscriptions": "订阅",
+    "eventSources": "事件源",
+    "more": "更多",
+    "reports": "报告"
+  },
+  "navigation": {
+    "profile": "个人资料",
+    "settings": "设置"
+  },
+  "onboarding": {
+    "back": "返回",
+    "next": "下一步",
+    "coachClose": "关闭",
+    "steps": {
+      "knowledge-new": {
+        "title": "知识库"
+      },
+      "welcome": {
+        "title": "欢迎使用 AgenticOS"
+      },
+      "explore": {
+        "title": "探索"
+      },
+      "org-governance": {
+        "title": "预算和审批"
+      },
+      "workspace-background": {
+        "title": "后台工作"
+      },
+      "event-sources-header": {
+        "title": "事件源"
+      }
+    },
+    "chooseLanguage": "语言"
+  },
+  "organizations": {
+    "title": "组织"
+  },
+  "pages": {
+    "workflows": {
+      "title": "工作流",
+      "catalog": "工作流",
+      "filter": {
+        "published": "实时"
+      },
+      "visibility": {
+        "org": "组织",
+        "team": "团队"
+      },
+      "runStatus": {
+        "running": "运行中"
+      },
+      "nodeStatus": {
+        "running": "运行中",
+        "succeeded": "完成",
+        "starting": "正在启动"
+      },
+      "cancel": "取消",
+      "trigger": {
+        "chat": "聊天"
+      },
+      "copied": "已复制",
+      "webhookReadyDone": "完成",
+      "runFileDownload": "下载 {name}",
+      "startRunOptional": "可选",
+      "delete": "删除",
+      "deleteTitle": "要删除 {name} 吗？",
+      "alertCancel": "取消",
+      "alertSave": "保存",
+      "settings": "设置",
+      "importClose": "关闭",
+      "moreActions": "更多",
+      "statusLive": "实时",
+      "liveRunContinue": "继续"
+    },
+    "retention": {
+      "organizations": "组织",
+      "members": "成员",
+      "save": "保存",
+      "classes": {
+        "workspaces": "文档"
+      }
+    },
+    "memory": {
+      "claims": {
+        "cancel": "取消"
+      },
+      "browser": {
+        "type": {
+          "other": "记忆"
+        }
+      },
+      "library": {
+        "organization": "组织",
+        "close": "关闭",
+        "kind": {
+          "project": "项目"
+        }
+      }
+    },
+    "admin": {
+      "agents": "智能体",
+      "agents2": "智能体",
+      "conversations": "对话",
+      "members": "成员",
+      "organizations": "组织",
+      "organizations2": "组织",
+      "usersCard": "用户",
+      "accessModeLabel_open": "打开",
+      "kindAll": "所有组织",
+      "kindTeam": "团队",
+      "organization": "组织"
+    },
+    "agents": {
+      "agents": "智能体",
+      "channels": "频道",
+      "delete": "删除",
+      "delete2": "删除",
+      "knowledge": "知识",
+      "skills": "技能"
+    },
+    "channels": {
+      "cancel": "取消",
+      "channels": "频道",
+      "register": "注册",
+      "save": "保存",
+      "transcriptionEngine": "提供商",
+      "customerSearchButton": "搜索"
+    },
+    "kb": {
+      "connect": "连接",
+      "delete": "删除",
+      "deleteCollectionTitle": "要删除 {name} 吗？",
+      "documents": "文档",
+      "integrations": "集成",
+      "knowledgeBases": "知识库",
+      "openCollection": "打开 {name}",
+      "scopeOrg": "组织",
+      "search": "搜索",
+      "retryDocument": "重试"
+    },
+    "mcp-servers": {
+      "integrations": "集成"
+    },
+    "orgs": {
+      "members": "成员",
+      "membersCard": "成员",
+      "organizations": "组织",
+      "organizations2": "组织",
+      "roles": "角色",
+      "workspaces": "组织",
+      "tabAssistant": "AI 和服务"
+    },
+    "rag": {
+      "cancel": "取消",
+      "cancel2": "取消",
+      "cancel3": "取消",
+      "create": "创建",
+      "delete": "删除",
+      "delete2": "删除",
+      "documents": "文档",
+      "search": "搜索"
+    },
+    "root": {
+      "error": "错误",
+      "onboardingTitle": "开始使用"
+    },
+    "runs": {
+      "activity": "活动",
+      "activity2": "活动",
+      "providerColumn": "提供商",
+      "systemPrompt": "系统提示词",
+      "turnSystem": "系统",
+      "approvalDetails": "详细信息",
+      "sourceConversations": "对话"
+    },
+    "sandboxes": {
+      "sandboxes2": "沙箱",
+      "tabConnections": "连接",
+      "tabRunning": "运行中"
+    },
+    "settings": {
+      "cancel": "取消",
+      "cancel2": "取消",
+      "slashCommands": "斜杠命令",
+      "agentContext": {
+        "save": "保存"
+      }
+    },
+    "skills": {
+      "delete": "删除",
+      "section": {
+        "org": "组织"
+      },
+      "skills": "技能",
+      "skills2": "技能"
+    },
+    "vault": {
+      "vault": "保险库",
+      "connectedAccounts": {
+        "setup": {
+          "manageIntegrations": "集成"
+        }
+      }
+    },
+    "workspaces": {
+      "workspaces": "文档"
+    },
+    "context": {
+      "context": "上下文",
+      "delete": "删除"
+    },
+    "routines": {
+      "title": "例行任务"
+    },
+    "signIns": {
+      "cancel": "取消",
+      "title": "浏览器登录"
+    },
+    "backgroundJobs": {
+      "status": {
+        "running": "运行中"
+      },
+      "pools": {
+        "system": "系统",
+        "workflow": "工作流"
+      },
+      "retry": "重试",
+      "cancel": "取消",
+      "activity": "活动"
+    },
+    "tables": {
+      "title": "表格",
+      "catalog": "表格",
+      "visibility": {
+        "team": "团队",
+        "org": "组织"
+      },
+      "detail": {
+        "visibility": {
+          "team": "团队",
+          "org": "组织"
+        }
+      },
+      "views": {
+        "rename": "重命名",
+        "delete": "删除",
+        "cancel": "取消",
+        "save": "保存"
+      },
+      "newRecord": {
+        "cancel": "取消"
+      },
+      "archive": {
+        "title": "要归档 {name} 吗？"
+      },
+      "home": {
+        "scope": {
+          "organization": "组织",
+          "agents": "智能体",
+          "projects": "项目"
+        },
+        "belongs": {
+          "organization": "组织"
+        }
+      },
+      "record": {
+        "activity": {
+          "title": "活动"
+        },
+        "comments": {
+          "edit": "编辑",
+          "save": "保存",
+          "delete": "删除",
+          "dismiss": "关闭提示"
+        }
+      }
+    },
+    "adminApns": {
+      "cancel": "取消"
+    },
+    "adminUpdates": {
+      "available": "版本 {version} 已发布",
+      "cancel": "取消",
+      "methods": {
+        "desktop": {
+          "title": "桌面应用"
+        }
+      }
+    }
+  },
+  "profile": {
+    "title": "个人资料"
+  },
+  "rag": {
+    "back": "返回",
+    "cancel": "取消",
+    "continue": "继续",
+    "search": {
+      "button": "搜索",
+      "openFile": "打开 {name}"
+    }
+  },
+  "ragStatus": {
+    "done": "完成",
+    "running": "运行中"
+  },
+  "sandboxes": {
+    "cancel": "取消",
+    "connection": {
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "open": "打开",
+    "policy": {
+      "memory": "记忆"
+    },
+    "sessions": {
+      "activity": "活动",
+      "memory": "记忆"
+    },
+    "workspaces": {
+      "open": "打开",
+      "workspace": "工作区"
+    }
+  },
+  "settingsSaveBar": {
+    "save": "保存"
+  },
+  "settings": {
+    "cancel": "取消",
+    "create3": "创建",
+    "delete": "删除",
+    "delete2": "删除",
+    "edit": "编辑",
+    "retry": "重试",
+    "save2": "保存",
+    "commandCatalog": "斜杠命令"
+  },
+  "sharing": {
+    "groupsHeading": "群组",
+    "membersHeading": "成员"
+  },
+  "skills": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "close": "关闭",
+    "create": "创建",
+    "edit": "编辑",
+    "save": "保存",
+    "page": {
+      "skills": "技能",
+      "editSkill": "编辑",
+      "open": "打开",
+      "tabs": {
+        "agents": "智能体"
+      },
+      "changeVersion": {
+        "cancel": "取消"
+      },
+      "history": {
+        "sessions": {
+          "continue": "继续",
+          "open": "打开",
+          "result": {
+            "open": "打开"
+          }
+        }
+      },
+      "newFork": {
+        "cancel": "取消"
+      },
+      "deleteSkill": {
+        "title": "要删除 {name} 吗？",
+        "cancel": "取消",
+        "delete": "删除",
+        "back": "返回",
+        "button": "删除"
+      },
+      "returnFork": {
+        "done": "完成"
+      },
+      "testQuestions": {
+        "open": "打开 {name}"
+      },
+      "checks": {
+        "details": "详细信息",
+        "status": {
+          "running": "运行中",
+          "cancelled": "已停止"
+        }
+      }
+    },
+    "package": {
+      "cancel": "取消"
+    }
+  },
+  "teams": {
+    "organizationLabel": "组织",
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "copied": "已复制",
+    "copy": "复制",
+    "create2": "创建",
+    "done": "完成",
+    "voice": {
+      "provider": "提供商",
+      "language": "语言",
+      "cancel": "取消"
+    },
+    "publicLiveDataConfirm": "允许",
+    "proactive": {
+      "save": "保存"
+    },
+    "systemAgents": {
+      "save": "保存"
+    }
+  },
+  "theme": {
+    "system": "系统"
+  },
+  "ui": {
+    "cancel": "取消",
+    "close": "关闭",
+    "close2": "关闭",
+    "done": "完成",
+    "next": "下一步",
+    "runtimeYes": "是",
+    "runtimeNo": "否",
+    "continue": "继续"
+  },
+  "vault": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "visibilityOrg": "组织",
+    "visibilityTeam": "团队"
+  },
+  "context": {
+    "cancel": "取消",
+    "create": "创建",
+    "save": "保存",
+    "close": "关闭"
+  },
+  "triggers": {
+    "panelTitle": "例行任务",
+    "cancel": "取消",
+    "save": "保存",
+    "create": "创建",
+    "edit": "编辑",
+    "delete": "删除",
+    "activityTitle": "例行任务",
+    "copy": "复制",
+    "copied": "已复制",
+    "done": "完成",
+    "back": "返回",
+    "continue": "继续",
+    "chatModeLabel": "对话"
+  },
+  "desktop": {
+    "blobby": {
+      "lines": {
+        "byte": {
+          "1": "退出代码 0。"
+        }
+      }
+    },
+    "settings": {
+      "device": {
+        "live": "实时",
+        "unlinkCancel": "取消"
+      },
+      "services": {
+        "removeNamed": "移除 {name}"
+      },
+      "externalAgents": {
+        "removeNamed": "移除 {name}",
+        "account": {
+          "cancel": "取消"
+        },
+        "cliAccount": {
+          "cancel": "取消"
+        }
+      }
+    },
+    "quickAsk": {
+      "tabs": "对话"
+    },
+    "welcome": {
+      "next": "继续",
+      "loop": {
+        "test": "通知"
+      }
+    },
+    "readiness": {
+      "refresh": "重新检查",
+      "done": "继续",
+      "retry": "重试",
+      "items": {
+        "accessibility": "辅助功能",
+        "microphone": "麦克风",
+        "notifications": "通知"
+      },
+      "state": {
+        "checking": "正在检查…"
+      },
+      "connect": "连接"
+    }
+  },
+  "mobile": {
+    "pair": {
+      "cancel": "取消"
+    },
+    "setup": {
+      "notifications": "通知",
+      "checking": "正在检查…",
+      "retry": "重新检查",
+      "open": "打开",
+      "continue": "继续"
+    }
+  },
+  "capabilityChoices": {
+    "coding_agent": {
+      "runs_on": {
+        "this_computer": {
+          "label": "在这台电脑上"
+        }
+      }
+    }
+  },
+  "notifications": {
+    "dismissRow": "关闭提示"
+  },
+  "workflows": {
+    "publishCancel": "取消",
+    "category": {
+      "agent": "智能体",
+      "knowledge": "知识",
+      "tables": "表格",
+      "notification": "通知"
+    },
+    "inputFields": {
+      "remove": "移除 {name}"
+    },
+    "pickerSection": {
+      "more": "更多"
+    },
+    "pickerAppToConnect": "连接",
+    "nodeEditorDone": "完成",
+    "menuOpenSettings": "打开设置",
+    "quickLogSave": "保存",
+    "summaryDetails": "详细信息",
+    "family": {
+      "apps": "应用",
+      "error": "错误"
+    },
+    "stepPinSave": "保存",
+    "stepPinCancel": "取消",
+    "curlCancel": "取消",
+    "pythonRemoveAction": "移除 {name}",
+    "chatPanelRunning": "运行中",
+    "stepTabSettings": "设置",
+    "versionLive": "实时",
+    "pickerVersionLive": "实时",
+    "formPage": {
+      "submit_label": {
+        "placeholder": "提交"
+      }
+    },
+    "portalAccount": {
+      "connect": "连接",
+      "switchConfirm": "继续"
+    },
+    "evals": {
+      "remove": "移除 {name}",
+      "cancel": "取消"
+    },
+    "notificationChannels": "频道",
+    "quickLogError": "错误"
+  },
+  "artifacts": {
+    "title": "应用",
+    "liveBadge": "实时",
+    "linkPassword": "密码",
+    "consent": {
+      "cancel": "取消"
+    },
+    "changeOwner": {
+      "cancel": "取消",
+      "back": "返回",
+      "continue": "继续"
+    },
+    "review": {
+      "close": "关闭"
+    },
+    "publicData": {
+      "cancel": "取消"
+    },
+    "tasks": {
+      "status": {
+        "running": "运行中"
+      },
+      "removeChosen": "移除 {name}"
+    },
+    "agentRun": {
+      "status": {
+        "completed": "完成"
+      },
+      "close": "关闭",
+      "open": "打开",
+      "downloadNamed": "下载 {name}"
+    }
+  },
+  "tables": {
+    "cells": {
+      "true": "真",
+      "false": "假"
+    },
+    "create": {
+      "cancel": "取消"
+    },
+    "schema": {
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "calendar": {
+      "next": "下一步",
+      "retry": "重试",
+      "run": {
+        "save": "保存"
+      }
+    },
+    "timeline": {
+      "next": "下一步",
+      "retry": "重试"
+    },
+    "grid": {
+      "delete": "删除"
+    },
+    "filters": {
+      "title": "筛选"
+    },
+    "columnMenu": {
+      "rename": "重命名",
+      "cancel": "取消",
+      "save": "保存"
+    },
+    "import": {
+      "back": "返回",
+      "close": "关闭",
+      "strip": {
+        "details": "详细信息",
+        "dismiss": "关闭提示"
+      }
+    },
+    "markdown": {
+      "backToTemplates": "返回",
+      "editTemplate": "编辑 {name}",
+      "deleteTemplate": "删除 {name}",
+      "done": "完成"
+    },
+    "directives": {
+      "open": "打开"
+    },
+    "typeChange": {
+      "cancel": "取消"
+    },
+    "agentFill": {
+      "dialog": {
+        "save": "保存"
+      },
+      "review": {
+        "open": "打开"
+      }
+    }
+  },
+  "groups": {
+    "title": "群组",
+    "organizations": "组织",
+    "members": "成员",
+    "cancel": "取消",
+    "save": "保存",
+    "create": "创建",
+    "editNamed": "编辑 {name}",
+    "deleteTitle": "要删除 {name} 吗？",
+    "delete": "删除",
+    "departmentsTitle": "群组",
+    "resourceAgents": "智能体",
+    "resourceCollections": "知识库",
+    "resourceSkills": "技能",
+    "resourceContext": "上下文",
+    "resourceApps": "应用",
+    "membersHeader": "成员"
+  },
+  "directory": {
+    "organizations": "组织",
+    "members": "成员",
+    "badge": "目录",
+    "delete": "删除",
+    "cancel": "取消"
+  },
+  "apiKeys": {
+    "create": "创建",
+    "done": "完成"
+  },
+  "mcpOauth": {
+    "organization": "组织",
+    "allow": "允许"
+  },
+  "assistantWidget": {
+    "open": "打开 {name}",
+    "close": "关闭",
+    "history": "对话",
+    "untitled": "未命名对话"
+  },
+  "capabilityGuide": {
+    "artifacts": {
+      "name": "应用"
+    },
+    "context": {
+      "name": "上下文"
+    },
+    "memory_files": {
+      "name": "记忆"
+    },
+    "skills": {
+      "name": "技能"
+    },
+    "workflows": {
+      "name": "工作流"
+    }
+  },
+  "audience": {
+    "remove": "移除 {name}"
+  },
+  "capabilityConfig": {
+    "image_generation": {
+      "provider": {
+        "title": "提供商"
+      }
+    },
+    "text_to_speech": {
+      "provider": {
+        "title": "提供商"
+      }
+    },
+    "video_generation": {
+      "provider": {
+        "title": "提供商"
+      }
+    },
+    "gmail": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "google_calendar": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "google_drive": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "google_docs": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "google_sheets": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "google_slides": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "outlook_mail": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "outlook_calendar": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "microsoft_files": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "excel": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "teams": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "slack": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "imap_mail": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "word": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "odoo_contacts": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "odoo_crm": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "odoo_sales": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "odoo_accounting": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "odoo_inventory": {
+      "channels": {
+        "title": "对话"
+      }
+    },
+    "odoo_projects": {
+      "channels": {
+        "title": "对话"
+      }
+    }
+  },
+  "browse": {
+    "browserBack": "返回"
+  },
+  "remoteAgents": {
+    "title": "远程智能体",
+    "cancel": "取消",
+    "removeNamed": "移除 {name}",
+    "removeTitle": "要移除 {name} 吗？"
+  },
+  "projects": {
+    "title": "项目",
+    "details": "详细信息",
+    "cancel": "取消",
+    "create": "创建",
+    "save": "保存",
+    "columnChat": "聊天",
+    "columnAgents": "智能体",
+    "delete": "删除",
+    "deleteTitle": "要删除 {name} 吗？",
+    "apps": "应用",
+    "localFolder": {
+      "connecting": "正在连接…"
+    },
+    "fileManager": {
+      "rename": "重命名",
+      "delete": "删除",
+      "root": "项目文件",
+      "cancel": "取消",
+      "confirm": "确认",
+      "close": "关闭"
+    },
+    "sandbox": {
+      "grid": {
+        "computer": {
+          "code": "桌面应用"
+        }
+      }
+    },
+    "tracking": {
+      "cancel": "取消"
+    },
+    "resources": {
+      "kinds": {
+        "agent": "智能体",
+        "workflow": "工作流",
+        "app": "应用",
+        "table": "表格"
+      }
+    }
+  },
+  "appearance": {
+    "system": "系统"
+  },
+  "answerFormat": {
+    "removeField": "移除 {name}"
+  },
+  "watches": {
+    "connection": "账号",
+    "cancel": "取消",
+    "save": "保存"
+  },
+  "inbox": {
+    "title": "收件箱",
+    "filter": {
+      "done": "完成"
+    },
+    "source": {
+      "profile": "个人资料"
+    },
+    "questions": {
+      "retry": "重试"
+    }
+  },
+  "datasets": {
+    "scoring": {
+      "save": "保存",
+      "optional": "可选",
+      "status": {
+        "error": "错误"
+      },
+      "close": "关闭",
+      "cancel": "取消"
+    },
+    "title": "数据集",
+    "cancel": "取消",
+    "close": "关闭",
+    "create": "创建",
+    "dismiss": "关闭提示",
+    "edit": "编辑",
+    "saveDetails": "保存",
+    "delete": "删除",
+    "checkPlaceholder": {
+      "equals": "是"
+    },
+    "editCase": "编辑",
+    "keyDraft": {
+      "dismiss": "关闭提示"
+    },
+    "keyCoverage": {
+      "recheck": "重新检查"
+    },
+    "visibility": {
+      "team": "团队",
+      "org": "组织"
+    },
+    "settingsTab": "设置"
+  },
+  "knowledgeGaps": {
+    "statusOpen": "打开",
+    "dismiss": "关闭提示",
+    "cancel": "取消",
+    "saveContent": "保存"
+  },
+  "evals": {
+    "cancel": "取消",
+    "status": {
+      "running": "运行中",
+      "cancelled": "已停止"
+    },
+    "suites": {
+      "status": {
+        "running": "运行中",
+        "error": "错误"
+      },
+      "edit": "编辑",
+      "delete": "删除",
+      "form": {
+        "cancel": "取消",
+        "save": "保存"
+      }
+    },
+    "resultTabs": {
+      "performance": "详细信息"
+    }
+  },
+  "authoring": {
+    "suggestion": {
+      "cancel": "取消",
+      "edit": "编辑",
+      "dismiss": "关闭提示"
+    },
+    "field": {
+      "yes": "是",
+      "no": "否"
+    },
+    "improve": {
+      "cancel": "取消"
+    },
+    "check": {
+      "datasets": "数据集",
+      "cancel": "取消"
+    },
+    "rejected": {
+      "create": {
+        "cancel": "取消"
+      }
+    },
+    "tabs": {
+      "group": {
+        "settings": "设置"
+      }
+    }
+  },
+  "promotionGate": {
+    "state": {
+      "error": "错误"
+    }
+  },
+  "improvement": {
+    "status": {
+      "stopped": "已停止"
+    },
+    "stepState": {
+      "done": "完成",
+      "running": "运行中"
+    },
+    "attemptChanges": {
+      "cancel": "取消"
+    }
+  },
+  "unsaved": {
+    "save": "保存"
+  },
+  "outcomes": {
+    "resolve": "完成",
+    "open": "打开"
+  },
+  "discordRoles": {
+    "delete": "删除",
+    "cancel": "取消"
+  },
+  "wikiGraph": {
+    "groups": "群组"
+  },
+  "workspaceHome": {
+    "background": "后台工作"
+  },
+  "starterIcons": {
+    "search": "搜索"
+  },
+  "durableTasks": {
+    "cancel": "取消",
+    "next": "下一步",
+    "status": {
+      "done": "完成"
+    }
+  },
+  "codingAccounts": {
+    "apiKey": "API 密钥",
+    "connecting": "正在连接…",
+    "connect": "连接",
+    "disabled": "未启用"
+  },
+  "subscriptionAccounts": {
+    "connect": "连接",
+    "retry": "重试",
+    "tableProvider": "提供商"
+  },
+  "mirage": {
+    "account": "账号"
+  },
+  "start": {
+    "sidebarReminder": {
+      "title": "完成设置"
+    },
+    "administration": {
+      "workspace": "组织",
+      "deployment": "部署",
+      "continueSetup": "继续设置",
+      "retention": "数据保留"
+    },
+    "title": "完成你的第一个任务",
+    "returnTitle": "继续上次的进度",
+    "intro": "试用虚构的示例，或使用你自己的资料。需要时可以随时探索其他功能。",
+    "ready": "已有可用的智能体。请选择示例、查看资料，然后运行任务。",
+    "loadFailed": "无法检查你的组织",
+    "retry": "重试",
+    "noOrganization": "选择你的组织",
+    "noOrganizationHint": "你已登录，但账号尚未加入组织。请打开邀请或联系部署管理员。",
+    "organizations": "你的组织",
+    "agent": "由谁回复",
+    "tryExample": "试试这个任务",
+    "material": "资料和问题",
+    "run": "运行此任务",
+    "back": "返回入门页",
+    "connectTitle": "连接 AI 并准备第一个任务",
+    "prepare": "准备文本助手",
+    "preparing": "正在准备…",
+    "askOwner": "你的组织还需要一些设置",
+    "checkAgain": "重新检查",
+    "lastResult": "继续上次完成的聊天",
+    "tour": "探索应用",
+    "offerTitle": "从一个实用的任务开始",
+    "offerHint": "试试准备好的示例。你随时可以回来继续。",
+    "openStart": "开始使用",
+    "later": "稍后",
+    "extrasTitle": "接下来想做什么？",
+    "savedHint": "结果会保存在当前对话中。你可按需添加集成或定期任务。",
+    "files": "使用自己的文档",
+    "build": "构建智能体",
+    "connect": "连接你的账号",
+    "repeat": "设置定期任务",
+    "team": "为团队做好准备",
+    "previewMember": "检查同事的访问权限",
+    "previewChecking": "正在检查共享访问权限…",
+    "previewReady": "你们都能访问同一个已发布的智能体。",
+    "invite": "邀请同事",
+    "choiceNotSaved": "未能保存你的选择，请重试。",
+    "snooze": "隐藏 24 小时",
+    "guided": {
+      "back": "返回"
+    },
+    "experience": {
+      "phases": {
+        "workspace": "工作区"
+      },
+      "continue": "继续"
+    },
+    "preferences": {
+      "continue": "继续"
+    },
+    "scopes": {
+      "deployment": {
+        "short": "部署"
+      },
+      "organization": {
+        "short": "组织"
+      },
+      "continueShort": "继续"
+    },
+    "quick": {
+      "title": "设置 {app}",
+      "conversation": "设置对话",
+      "openApp": "打开应用",
+      "progress": "设置进度",
+      "progressValue": "第 {step} 步，共 {total} 步：{name}",
+      "keys": "按 1–{last} 选择",
+      "saveFailed": "无法保存（{reason}）。要重试吗？",
+      "steps": {
+        "language": "语言",
+        "task": "聊天",
+        "team": "团队"
+      },
+      "language": {
+        "hint": "控制台和智能体的回复会采用这一语言。你可以随时在设置中更改。",
+        "label": "语言"
+      },
+      "role": {
+        "label": "角色"
+      },
+      "ai": {
+        "key": "API 密钥"
+      },
+      "task": {
+        "preparing": "正在准备 AgenticOS…"
+      },
+      "chapters": {
+        "deployment": "部署",
+        "organization": "组织"
+      },
+      "mfa": {
+        "back": "返回"
+      },
+      "team": {
+        "continue": "继续"
+      },
+      "skipQuestion": "跳过此问题",
+      "hours": {
+        "back": "返回"
+      }
+    },
+    "member": {
+      "steps": {
+        "language": "语言",
+        "task": "聊天"
+      },
+      "ai": {
+        "continue": "继续"
+      }
+    }
+  },
+  "skillImprovement": {
+    "skills": "技能",
+    "agents": {
+      "openAgent": "打开 {name}"
+    },
+    "checkAgain": {
+      "goUnpriced": "重新检查"
+    },
+    "merge": {
+      "save": "保存"
+    }
+  },
+  "approvalGroups": {
+    "groups": "群组"
+  },
+  "workflowNodes": {
+    "port": {
+      "done": "完成",
+      "error": "错误",
+      "no": "否",
+      "yes": "是"
+    },
+    "field": {
+      "ai_rewrite": {
+        "config": {
+          "language": {
+            "title": "语言"
+          }
+        }
+      },
+      "error_raise": {
+        "config": {
+          "details": {
+            "title": "详细信息"
+          }
+        }
+      },
+      "human_approval": {
+        "input": {
+          "details": {
+            "title": "详细信息"
+          }
+        }
+      },
+      "notification_send": {
+        "config": {
+          "channels": {
+            "title": "频道"
+          }
+        }
+      },
+      "table_list": {
+        "input": {
+          "search": {
+            "title": "搜索"
+          }
+        }
+      },
+      "table_record_exists": {
+        "config": {
+          "filters": {
+            "title": "筛选"
+          }
+        }
+      },
+      "table_record_query": {
+        "config": {
+          "filters": {
+            "title": "筛选"
+          }
+        }
+      },
+      "teams_message_send": {
+        "input": {
+          "card_details": {
+            "title": "详细信息"
+          }
+        }
+      },
+      "teams_message_update": {
+        "input": {
+          "card_details": {
+            "title": "详细信息"
+          }
+        }
+      },
+      "trigger_table_record": {
+        "config": {
+          "filters": {
+            "title": "筛选"
+          }
+        }
+      },
+      "integration_excel_append_rows": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_excel_list_sheets": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_gmail_create_draft": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_gmail_list_labels": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_gmail_modify_labels": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_gmail_read_message": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_gmail_read_thread": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_gmail_search_threads": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_gmail_send_message": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_calendar_create_event": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_calendar_free_busy": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_calendar_list_events": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_calendar_update_event": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_docs_batch_update": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_docs_create": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_docs_read": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_drive_copy_file": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_drive_file_metadata": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_drive_read_file": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_drive_search_files": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_drive_upload_file": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_sheets_append_rows": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_sheets_batch_update": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_sheets_create": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_sheets_read": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_sheets_read_range": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_sheets_update_cells": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_slides_batch_update": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_slides_create": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_google_slides_read": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_imap_mail_read_message": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_imap_mail_search_messages": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_microsoft_files_list_children": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_microsoft_files_read_file": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_microsoft_files_read_metadata": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_microsoft_files_search_files": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_microsoft_files_upload_file": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_create_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_create_invoices": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_fields_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_fields_invoices": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_post_invoices": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_read_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_read_invoices": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_search_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_search_invoices": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_update_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_accounting_update_invoices": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_contacts_create_contacts": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_contacts_fields_contacts": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_contacts_read_contacts": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_contacts_search_contacts": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_contacts_update_contacts": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_crm_create_leads": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_crm_fields_leads": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_crm_read_leads": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_crm_search_leads": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_crm_update_leads": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_confirm_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_create_moves": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_create_products": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_create_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_moves": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_products": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_stock_levels": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_moves": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_products": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_stock_levels": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_reserve_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_moves": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_products": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_stock_levels": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_update_moves": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_update_products": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_update_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_inventory_validate_transfers": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_create_projects": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_create_tasks": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_fields_projects": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_fields_tasks": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_read_projects": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_read_tasks": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_search_projects": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_search_tasks": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_update_projects": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_projects_update_tasks": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_confirm_orders": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_create_order_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_create_orders": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_fields_order_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_fields_orders": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_read_order_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_read_orders": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_search_order_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_search_orders": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_update_order_lines": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_odoo_sales_update_orders": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_calendar_create_event": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_calendar_free_busy": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_calendar_list_events": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_calendar_update_event": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_mail_create_draft": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_mail_read_message": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_mail_search_messages": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_outlook_mail_send_mail": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_list_channels": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_list_users": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_lookup_user": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_my_mentions": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_open_dm": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_post_message": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_react": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_read_history": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_read_thread": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_slack_search_messages": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_teams_list_chats": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_teams_post_channel": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_teams_post_message": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_teams_read_channel": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_teams_read_messages": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_word_read_document": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      },
+      "integration_word_write_document": {
+        "config": {
+          "channels": {
+            "title": "对话"
+          }
+        }
+      }
+    }
+  },
+  "eventSources": {
+    "activity": "活动",
+    "title": "事件源",
+    "provider": "提供商",
+    "password": "密码",
+    "organization": "组织",
+    "cancel": "取消",
+    "save": "保存",
+    "retry": "重试",
+    "edit": "编辑",
+    "done": "完成"
+  },
+  "consoleExperience": {
+    "retry": "重试",
+    "presentation": {
+      "roles": {
+        "admin": "管理"
+      }
+    },
+    "catalogs": {
+      "remove": "移除 {name}"
+    }
+  },
+  "modelSources": {
+    "account": "账号"
+  },
+  "currencies": {
+    "retry": "重试"
+  },
+  "portability": {
+    "close": "关闭",
+    "back": "返回",
+    "projectFiles": "项目文件",
+    "groups": {
+      "agents": "智能体",
+      "workflows": "工作流",
+      "skills": "技能",
+      "context": "上下文",
+      "knowledge": "知识库"
+    }
+  },
+  "stepUp": {
+    "password": "密码",
+    "cancel": "取消",
+    "confirm": "确认"
+  },
+  "actingCredentials": {
+    "kind": {
+      "api_key": "API 密钥"
+    },
+    "cancel": "取消"
+  },
+  "preConfirmation": {
+    "done": "完成",
+    "kind": {
+      "organization": "组织"
+    },
+    "delete": "删除",
+    "deleteNamed": "要删除 {name} 吗？",
+    "cancel": "取消"
+  },
+  "moderation": {
+    "status": {
+      "open": "打开"
+    },
+    "dismiss": "关闭提示"
+  },
+  "settingsFold": {
+    "passwordTitle": "密码"
+  }
+}

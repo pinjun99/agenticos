@@ -64,6 +64,8 @@ export function getLocaleLabel(locale: Locale): string {
     uk: "Українська",
     // i18n-exempt: invariant native language autonym, as with the other language names.
     vi: "Tiếng Việt",
+    "zh-Hans": "简体中文",
+    "zh-Hant": "繁體中文",
   };
   return labels[locale];
 }
@@ -79,6 +81,8 @@ export function getLocaleFlag(locale: Locale): string {
     pt: "🇧🇷",
     uk: "🇺🇦",
     vi: "🇻🇳",
+    "zh-Hans": "简",
+    "zh-Hant": "繁",
   };
   return flags[locale];
 }

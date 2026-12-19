@@ -1,0 +1,2927 @@
+{
+  "sharedAttribution": {
+    "dismiss": "關閉"
+  },
+  "admin": {
+    "close": "關閉",
+    "cancel": "取消",
+    "conversations": "對話",
+    "copy": "複製",
+    "copyFailed": "複製失敗",
+    "delete": "刪除",
+    "users": "使用者"
+  },
+  "agents": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "capabilitySettingsTab": "設定",
+    "create": "建立",
+    "editSurface": "編輯 {name}",
+    "imageProvider": "供應商",
+    "moreActionsFor": "{name} 的更多操作",
+    "openAgentPage": "開啟 {name}",
+    "provider": "供應商",
+    "register": "註冊",
+    "removeDelegate": "移除 {name}",
+    "removeVariable": "移除 {name}",
+    "runRunning": "執行中",
+    "save4": "儲存",
+    "signingSecret": "簽章金鑰",
+    "skillsHeading": "技能",
+    "visibilityOrg": "組織",
+    "visibilityTeam": "團隊",
+    "workspace": "工作區",
+    "removePromptVariable": "移除 {name}",
+    "remoteDelegatesHeading": "遠端代理程式",
+    "voiceProvider": "供應商",
+    "voiceLanguage": "語言",
+    "speechProvider": "供應商",
+    "videoProvider": "供應商",
+    "systemChoice": {
+      "save": "儲存",
+      "cancel": "取消"
+    }
+  },
+  "auth": {
+    "mfa": {
+      "continue": "繼續",
+      "cancel": "取消",
+      "done": "完成"
+    },
+    "agreeToTerms": "建立帳號即表示你同意我們的<terms>服務條款</terms>和<privacy>隱私權政策</privacy>。",
+    "atLeast8Characters": "至少 8 個字元",
+    "backSign": "返回登入",
+    "checkYourInbox": "請查看收件匣",
+    "confirmPassword": "確認密碼",
+    "continueWithGithub": "使用 GitHub 繼續",
+    "continueWithGoogle": "使用 Google 繼續",
+    "continueWithProvider": "使用 {provider} 繼續",
+    "continueWithMicrosoft": "使用 Microsoft 繼續",
+    "createHeading": "建立帳號",
+    "createLead": "請使用公司電子郵件地址。接下來，你將建立或加入組織。",
+    "creatingAccount": "正在建立帳號…",
+    "dropYourEmailBelow": "我們會寄給你設定新密碼的連結。",
+    "email": "電子郵件地址",
+    "emailRequired": "請輸入電子郵件地址",
+    "forgotHeading": "重設密碼",
+    "forgotShort": "忘記密碼？",
+    "hasAccount": "已有帳號？",
+    "loggedOut": "已登出",
+    "loggingIn": "登入中…",
+    "login": "登入",
+    "loginFailedPleaseTry": "登入失敗，請再試一次。",
+    "loginTimedOut": "伺服器未及時回應。請檢查連線後再試一次。",
+    "n8Chars": "至少 8 個字元",
+    "n8Chars2": "至少 8 個字元",
+    "nameOptional": "姓名（選填）",
+    "namePlaceholder": "我們該怎麼稱呼你？",
+    "noAccount": "還沒有帳號？",
+    "or": "或",
+    "password": "密碼",
+    "passwordMismatch": "兩次輸入的密碼不一致",
+    "passwordMustBeAt": "密碼至少需要 8 個字元",
+    "passwordsDoNotMatch2": "兩次輸入的密碼不一致",
+    "passwordsDoNotMatch3": "兩次輸入的密碼不一致",
+    "pleaseEnterValidEmail": "請輸入有效的電子郵件地址",
+    "pleaseEnterValidEmail2": "請輸入有效的電子郵件地址",
+    "privacyPolicy": "隱私權政策",
+    "redirecting": "正在重新導向…",
+    "register": "註冊",
+    "registrationFailedPleaseTry": "註冊失敗，請再試一次。",
+    "repeatPassword": "再次輸入密碼",
+    "resetLinkSent": "如果 <strong>{email}</strong> 已註冊，你稍後會收到重設連結。連結將在 1 小時後失效。",
+    "resetPassword": {
+      "confirm": "確認"
+    },
+    "sendResetLink": "傳送重設連結",
+    "sending": "傳送中…",
+    "signInFailedRedirecting": "登入失敗，正在重新導向…",
+    "signInHeading": "登入",
+    "signInLead": "請使用公司電子郵件地址和密碼繼續。",
+    "signUpWithGithub": "使用 GitHub 註冊",
+    "signUpWithGoogle": "使用 Google 註冊",
+    "signUpWithProvider": "使用 {provider} 註冊",
+    "signUpWithMicrosoft": "使用 Microsoft 註冊",
+    "somethingWentWrongPlease": "發生錯誤，請再試一次。",
+    "workspace": "工作區。",
+    "signupInviteOnly": "此部署僅限受邀使用者註冊。請使用收到邀請的電子郵件地址註冊。",
+    "signupDomainsAllowed": "僅限使用 {domains} 的電子郵件地址在此註冊。",
+    "signupClosedHeading": "已關閉註冊",
+    "signupClosedBody": "{app} 暫停接受新帳號。請讓管理員邀請你。",
+    "signupClosedInvitedHeading": "登入以接受邀請",
+    "signupClosedInvitedBody": "{app} 暫停建立新帳號，只有現有帳號可以接受邀請。如果你已有帳號，請登入。否則，請聯絡邀請你的人，請管理員開放受邀者註冊。",
+    "signupWithInvitation": "你正透過邀請註冊，此部署的註冊限制不適用於你。",
+    "directorySignIn": "使用 {provider} 登入",
+    "directoryUsername": "{provider} 使用者名稱",
+    "useEmailInstead": "改用電子郵件地址和密碼",
+    "nativeLogoutFailed": "已登出，但應用程式無法清除本機存取權。",
+    "providerSignInOnly": "請透過組織的身分識別提供者登入。本機密碼和電子郵件登入連結均已停用。",
+    "providerSignInUnavailable": "沒有可用的身分識別提供者。請聯絡部署管理員。",
+    "chooseSignInMethod": "選擇其他登入方式",
+    "confirmEmailHeading": "確認你的<em>電子郵件地址</em>。",
+    "confirmEmailSent": "我們已將登入連結寄到 <strong>{email}</strong>。開啟連結即可確認地址並登入。",
+    "confirmEmailToContinue": "你的電子郵件地址尚未確認。請使用密碼登入，我們會將登入連結寄到該地址。開啟連結即可確認地址。"
+  },
+  "chat": {
+    "agentPicker": {
+      "workflows": "工作流程"
+    },
+    "cancel": "取消",
+    "close": "關閉",
+    "personalServices": {
+      "dismiss": "關閉提示",
+      "connect": "連線"
+    },
+    "connectAccount": {
+      "connect": "連線",
+      "continue": "繼續"
+    },
+    "controls": {
+      "projectExecution": {
+        "title": "專案檔案",
+        "checkAgain": "重新檢查"
+      }
+    },
+    "conversations": "對話",
+    "copy": {
+      "copy": "複製"
+    },
+    "delete": "刪除",
+    "edit": "編輯",
+    "files": {
+      "retry": "再試一次"
+    },
+    "input": {
+      "removeAttachment": "移除 {name}",
+      "closeSheet": "關閉"
+    },
+    "modelPicker": {
+      "provider": "供應商"
+    },
+    "openFile": "開啟 {name}",
+    "plan": {
+      "statusCompleted": "完成"
+    },
+    "rename": "重新命名",
+    "save": "儲存",
+    "shareDialog": {
+      "edit": "編輯"
+    },
+    "steps": {
+      "done": "完成",
+      "running": "執行中"
+    },
+    "title": "對話",
+    "tools": {
+      "errorResult": "錯誤",
+      "memoryResult": "記憶"
+    },
+    "usage": {
+      "context": "情境",
+      "label": "用量",
+      "workspace": "工作區"
+    },
+    "browserCommentCancel": "取消",
+    "browserLive": "即時",
+    "openPageNamed": "開啟 {name}",
+    "mentions": {
+      "kind": {
+        "collection": "知識庫",
+        "skill": "技能",
+        "project": "專案"
+      }
+    },
+    "workspace": {
+      "title": "工作區"
+    },
+    "visuals": {
+      "close": "關閉",
+      "save": "儲存",
+      "cancel": "取消",
+      "openApp": "開啟",
+      "followUpEdit": "編輯",
+      "followUpDismiss": "關閉提示"
+    },
+    "dictation": {
+      "dismiss": "關閉提示",
+      "retry": "再試一次"
+    },
+    "voice": {
+      "state": {
+        "connecting": "正在連線…"
+      },
+      "view": {
+        "live": "即時",
+        "dismiss": "關閉提示"
+      }
+    },
+    "suggestions": {
+      "take": {
+        "finding": "完成",
+        "personal": "知道了"
+      },
+      "open": "開啟"
+    },
+    "backgroundTasks": {
+      "status": {
+        "cancelled": "已停止"
+      }
+    },
+    "drafts": {
+      "edit": "編輯",
+      "cancel": "取消",
+      "save": "儲存"
+    },
+    "approvalRememberRetry": "再試一次",
+    "untitledFork": "未命名對話",
+    "accessRetry": "再試一次",
+    "workStatus": {
+      "done": "完成"
+    },
+    "presence": {
+      "heading": "代理程式",
+      "stopped": "已停止",
+      "place": {
+        "chat": "對話"
+      },
+      "state": {
+        "stopped": "已停止"
+      }
+    },
+    "moderation": {
+      "noteLabel": "詳細資料"
+    }
+  },
+  "common": {
+    "archiveNamedConfirm": "要封存 {name} 嗎？",
+    "chooseSection": "區段：{section}",
+    "back": "返回",
+    "cancel": "取消",
+    "close": "關閉",
+    "confirm": "確認",
+    "create": "建立",
+    "delete": "刪除",
+    "deleteNamed": "刪除 {name}",
+    "deleteNamedConfirm": "要刪除 {name} 嗎？",
+    "done": "完成",
+    "downloadNamed": "下載 {name}",
+    "edit": "編輯",
+    "editNamed": "編輯 {name}",
+    "error": "錯誤",
+    "language": "語言",
+    "live": "即時",
+    "loading": "載入中…",
+    "next": "下一步",
+    "no": "否",
+    "offline": "離線",
+    "openNamed": "開啟 {name}",
+    "rangeOfTotal": "第 {start, number}–{end, number} 項，共 {total, number} 項",
+    "removeNamed": "移除 {name}",
+    "removeNamedConfirm": "要移除 {name} 嗎？",
+    "rename": "重新命名",
+    "renameNamed": "重新命名 {name}",
+    "retry": "再試一次",
+    "save": "儲存",
+    "search": "搜尋",
+    "skipToContent": "跳至主要內容",
+    "submit": "送出",
+    "success": "成功",
+    "yes": "是",
+    "dismiss": "關閉提示",
+    "showMore": "展開",
+    "showLess": "收合",
+    "copy": "複製",
+    "copied": "已複製",
+    "filters": "篩選",
+    "filesRoot": "專案檔案",
+    "moreInformation": "更多資訊",
+    "details": "詳細資料",
+    "resourceActions": "{name} 的更多操作",
+    "copyFailed": "複製失敗"
+  },
+  "dashboard": {
+    "cancel": "取消",
+    "errors": {
+      "retry": "再試一次"
+    },
+    "sections": {
+      "deployment": "部署"
+    },
+    "widgets": {
+      "conversations": {
+        "continue": "繼續",
+        "untitled": "未命名對話"
+      },
+      "mcp-health": {
+        "title": "整合"
+      },
+      "members": {
+        "roles": {
+          "admin": "管理"
+        },
+        "title": "成員"
+      },
+      "platform": {
+        "agents": "代理程式",
+        "conversations": "對話",
+        "organizations": "組織",
+        "users": "使用者"
+      },
+      "sandbox-sessions": {
+        "sampleUsage": "記憶",
+        "showActivity": "活動"
+      },
+      "shared-with-you": {
+        "agents": "代理程式",
+        "skills": "技能"
+      },
+      "top-orgs": {
+        "agents": "代理程式",
+        "members": "成員",
+        "organization": "組織"
+      },
+      "event-sources": {
+        "title": "事件來源"
+      },
+      "routines": {
+        "title": "例行工作"
+      },
+      "channels": {
+        "title": "頻道"
+      },
+      "knowledge": {
+        "title": "知識",
+        "documents": "文件"
+      },
+      "notifications": {
+        "title": "通知"
+      },
+      "artifacts": {
+        "title": "應用程式"
+      },
+      "datasets": {
+        "title": "資料集"
+      },
+      "projects": {
+        "title": "專案"
+      },
+      "background-jobs": {
+        "title": "背景作業"
+      },
+      "tables": {
+        "title": "表格"
+      },
+      "workflows": {
+        "title": "工作流程"
+      },
+      "suggestions": {
+        "seeAll": "收件匣"
+      },
+      "improvements-waiting": {
+        "open": "開啟"
+      }
+    },
+    "edit": {
+      "groups": {
+        "sandboxes": "沙箱"
+      },
+      "cancel": "取消",
+      "save": "儲存"
+    },
+    "presets": {
+      "delete": "刪除 {name}"
+    },
+    "startChecklist": {
+      "title": "開始使用"
+    },
+    "views": {
+      "org": {
+        "label": "組織"
+      },
+      "deployment": {
+        "label": "部署"
+      }
+    },
+    "finishSetup": {
+      "title": "完成設定"
+    }
+  },
+  "files": {
+    "open": "開啟",
+    "openFile": "開啟 {name}",
+    "removeFile": "移除 {name}",
+    "presented": {
+      "inProject": "專案檔案"
+    }
+  },
+  "hosted": {
+    "removeAttachment": "移除 {name}",
+    "dictation": {
+      "dismiss": "關閉提示",
+      "retry": "再試一次"
+    },
+    "voice": {
+      "view": {
+        "dismiss": "關閉提示"
+      }
+    }
+  },
+  "invitations": {
+    "description": "你已收到加入組織的邀請。",
+    "redirecting": "正在重新導向至你的組織…",
+    "title": "團隊邀請"
+  },
+  "kb": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "create": "建立",
+    "edit": "編輯",
+    "removeNamed": "要移除 {name} 嗎？",
+    "reusableIntegrations": "整合",
+    "save": "儲存",
+    "register": "註冊",
+    "previewOpenSettings": "開啟設定",
+    "previewClose": "關閉",
+    "previewRemove": "移除 {name}"
+  },
+  "layout": {
+    "commandPalette": "指令面板",
+    "navigate": "導覽",
+    "noMatches": "沒有符合的項目。",
+    "open": "開啟",
+    "primary": "主要導覽",
+    "quickActions": "快速操作",
+    "searchJump": "搜尋或跳至…"
+  },
+  "legal": {
+    "back": "返回",
+    "close": "關閉",
+    "pl": {
+      "accountResponsibility": "Odpowiadasz za bezpieczeństwo swoich danych logowania oraz za działania wykonane na Twoim koncie. Powiadom nas na <mail>security@example.com</mail> jeśli podejrzewasz, że konto zostało skompromitowane.",
+      "aiOutputDisclaimer": "Output AI może zawierać nieścisłości. <strong>Nie polegaj na Usłudze dla porad w dziedzinach, gdzie błędy mają realne konsekwencje</strong> (medyczne, prawne, finansowe) bez niezależnej weryfikacji.",
+      "amaPrawoLubNarusza": "łamać prawo lub naruszać praw osób trzecich;",
+      "analityczne": "Analityczne",
+      "analyticsSession2": "analytics.session",
+      "authSession2": "auth.session",
+      "byObsUgiwaUtrzymywa": "by obsługiwać, utrzymywać i ulepszać Usługę;",
+      "byOdpowiadaNaZg": "by odpowiadać na zgłoszenia wsparcia;",
+      "byPrzetwarzaSubskrypcjeI": "by przetwarzać subskrypcje i zapobiegać oszustwom;",
+      "byWykrywaNaduYcia": "by wykrywać nadużycia i egzekwować nasz Regulamin.",
+      "byWysyEmaileTransakcyjne": "by wysyłać emaile transakcyjne (konto, płatności, alerty bezpieczeństwa);",
+      "cieKiRequestW": "- ścieżki requestów, czasy odpowiedzi, użycie funkcji, stack traces błędów.",
+      "contactQuestions": "Pytania? Napisz na <mail>legal@example.com</mail>. Odpowiadamy w ciągu pięciu dni roboczych dla korespondencji prawnej.",
+      "cookieConsent2": "cookie.consent",
+      "cookiesSeeOurPolicy": "<strong>Cookies</strong> - zobacz naszą <policy>Politykę Cookies</policy>.",
+      "cookiesStronTrzecich": "Cookies stron trzecich",
+      "czymJestPlikCookie": "Czym jest plik cookie?",
+      "daneDoPAtno": "Dane do płatności",
+      "daneKlienta": "Dane Klienta",
+      "daneKonta": "Dane konta",
+      "daneUYcia": "Dane użycia",
+      "daneUrzDzenia": "Dane urządzenia",
+      "funkcjonalne": "Funkcjonalne",
+      "gdyDoNasPiszesz": "- gdy do nas piszesz.",
+      "gdyKorzystaszZFunkcji": "Gdy korzystasz z funkcji AI, Twoje prompty i odpowiedni kontekst są wysyłane do skonfigurowanych dostawców modeli (np. OpenAI, Anthropic, Google) w celu przetwarzania. Wybieramy dostawców, którzy umownie zgadzają się nie używać Twoich danych do treningu.",
+      "generowaTreCiNielegalnych": "generować treści nielegalnych, szkodliwych dla nieletnich, oszukańczych lub wprowadzających w błąd;",
+      "hostujemyGWnieW": "Hostujemy głównie w UE. Tam, gdzie dane są przetwarzane poza Twoim krajem, opieramy się na standardowych klauzulach umownych lub równoważnych zabezpieczeniach.",
+      "imiEmailZhashowaneHas": "- imię, email, zhashowane hasło, opcjonalny avatar.",
+      "informacjeKtRePodajesz": "Informacje, które podajesz",
+      "informacjeZbieraneAutomatycznie": "Informacje zbierane automatycznie",
+      "jeLiKorzystaszZ": "Jeśli korzystasz z Usługi w imieniu organizacji, akceptujesz Regulamin w jej imieniu i potwierdzasz, że masz do tego upoważnienie.",
+      "jeLiWymagaTego": "jeśli wymaga tego prawo, ale walczymy gdzie możemy i powiadamiamy dotkniętych użytkowników gdzie jest to prawnie dozwolone.",
+      "jesteWCicielemTego": "Jesteś właścicielem tego, co wprowadzasz - promptów, dokumentów, treści rozmów („Dane Klienta”). Udzielasz nam ograniczonej licencji na hostowanie, przetwarzanie i wyświetlanie Danych Klienta wyłącznie w celu obsługi Usługi dla Ciebie.",
+      "kategorie": "Kategorie",
+      "kontakt": "Kontakt",
+      "korespondencjaZeWsparciem": "Korespondencja ze wsparciem",
+      "kredytyWygasajNaKo": "Kredyty wygasają na końcu każdego cyklu rozliczeniowego. Top-upy pay-as-you-go nie wygasają. Podatki są naliczane gdzie ma to zastosowanie.",
+      "kropka": "Kropka.",
+      "licznikWyWietleI": "- licznik wyświetleń i użycia funkcji.",
+      "locale2": "locale",
+      "maYPlikKt": "Mały plik, który Twoja przeglądarka przechowuje na urządzeniu gdy odwiedzasz stronę. Cookies pozwalają nam utrzymywać Cię zalogowanego, pamiętać preferencje i rozumieć jak używane są funkcje.",
+      "moEmyAktualizowaTen": "Możemy aktualizować ten Regulamin gdy Usługa ewoluuje. Materialne zmiany ogłosimy emailem lub w aplikacji co najmniej 30 dni przed wejściem w życie. Dalsze korzystanie po dacie wejścia w życie oznacza akceptację.",
+      "moEszPrzestaKorzysta": "Możesz przestać korzystać z Usługi w każdej chwili. Możemy zawiesić lub zakończyć Twój dostęp jeśli naruszysz Regulamin lub z powodów bezpieczeństwa. Sekcje, które powinny przetrwać wypowiedzenie (IP, wyłączenia odpowiedzialności, ograniczenia odpowiedzialności, rozstrzyganie sporów) przetrwają.",
+      "moEszTeBlokowa": "Możesz też blokować cookies w ustawieniach przeglądarki. Uwaga: blokowanie niezbędnych cookies zepsuje części Usługi (np. nie pozostaniesz zalogowany).",
+      "moEszZaakceptowaOdrzuci": "Możesz zaakceptować, odrzucić lub dostosować kategorie z bannera cookies pokazywanego przy pierwszej wizycie. Możesz zmienić wybór w każdej chwili z linku w stopce.",
+      "n10OgraniczenieOdpowiedzialnoCi": "10. Ograniczenie odpowiedzialności",
+      "n10Zmiany": "10. Zmiany",
+      "n11Kontakt": "11. Kontakt",
+      "n11ZmianyRegulaminu": "11. Zmiany Regulaminu",
+      "n12PrawoWCiwe": "12. Prawo właściwe",
+      "n13Kontakt": "13. Kontakt",
+      "n1CoZbieramy": "1. Co zbieramy",
+      "n1UsUga": "1. Usługa",
+      "n2PoCoTego": "2. Po co tego używamy",
+      "n2TwojeKonto": "2. Twoje konto",
+      "n3AkceptowalneUYcie": "3. Akceptowalne użycie",
+      "n3PrzetwarzanieAi": "3. Przetwarzanie AI",
+      "n4TwojeTreCi": "4. Twoje treści",
+      "n4UdostPnianieDanych": "4. Udostępnianie danych",
+      "n5Retencja": "5. Retencja",
+      "n5SubskrypcjeIP": "5. Subskrypcje i płatności",
+      "n6TwojePrawa": "6. Twoje prawa",
+      "n6UsUgiStron": "6. Usługi stron trzecich",
+      "n7TransferyMiDzynarodowe": "7. Transfery międzynarodowe",
+      "n7WAsnoIntelektualna": "7. Własność intelektualna",
+      "n8BezpieczeStwo": "8. Bezpieczeństwo",
+      "n8Wypowiedzenie": "8. Wypowiedzenie",
+      "n9Dzieci": "9. Dzieci",
+      "n9WyCzeniaOdpowiedzialno": "9. Wyłączenia odpowiedzialności",
+      "nabywcy": "Nabywcy",
+      "nieBDzieszKorzysta": "Nie będziesz korzystał z Usługi by:",
+      "nieTrenujemyAdnegoZ": "Nie trenujemy żadnego z naszych modeli na Twoich danych.",
+      "nieTrenujemyNaTwoich": "Nie trenujemy na Twoich Danych Klienta.",
+      "nieUstawiamyReklamowychCookies": "Nie ustawiamy reklamowych cookies. Niektóre osadzone treści (wideo, widgety płatności) mogą ustawiać cookies - podlegają one politykom swoich dostawców.",
+      "niezbDne": "Niezbędne",
+      "niniejszyRegulaminPodlegaPrawu": "Niniejszy Regulamin podlega prawu jurysdykcji, w której zarejestrowana jest jednostka operacyjna, z wyłączeniem norm kolizyjnych. Spory rozstrzygają sądy tej jurysdykcji, chyba że bezwzględnie obowiązujące prawo stanowi inaczej.",
+      "obsUgiwanePrzezNaszego": "- obsługiwane przez naszego processora płatności (Stripe). Nigdy nie widzimy numeru Twojej karty.",
+      "organom": "Organom",
+      "pamiTajTwojeWybory": "Pamiętają Twoje wybory by Usługa nie była powtarzalna. Opcjonalne.",
+      "planyPAtneOdnawiaj": "Plany płatne odnawiają się automatycznie do momentu anulowania. Opłaty są bezzwrotne, z wyjątkiem przypadków wymaganych prawem. Możesz anulować w każdej chwili - Twój plan pozostaje aktywny do końca bieżącego okresu rozliczeniowego.",
+      "pomagajNamZrozumieJak": "Pomagają nam zrozumieć jak używana jest Usługa, żebyśmy mogli ją ulepszać. Anonimizujemy adresy IP i nie udostępniamy ich stronom trzecim do reklamy.",
+      "powiadomimyCiWAplikacji": "Powiadomimy Cię w aplikacji lub mailem przed wejściem w życie jakichkolwiek istotnych zmian. Dalsze korzystanie po dacie wejścia w życie oznacza akceptację.",
+      "preferencjaJasnyCiemny": "- preferencja jasny/ciemny.",
+      "privacyExampleCom2": "privacy@example.com",
+      "privacyExampleCom6": "privacy@example.com",
+      "privacyIntro": "Niniejsza Polityka Prywatności wyjaśnia, jak {appName} („my”, „nas”) zbiera, używa, udostępnia i chroni informacje gdy korzystasz z Usługi.",
+      "promptyWgrywaneDokumentyRozmowy": "- prompty, wgrywane dokumenty, rozmowy z czatu, zawartość baz wiedzy.",
+      "przechowujemyDaneKlientaTak": "Przechowujemy Dane Klienta tak długo jak konto jest aktywne. Po usunięciu konta backupy są usuwane w ciągu 30 dni. Logi i metryki są przechowywane do 90 dni dla bezpieczeństwa i analizy operacyjnej.",
+      "przeglDarkaOsAdres": "- przeglądarka, OS, adres IP (do bezpieczeństwa i rate limitingu).",
+      "pytania": "Pytania:",
+      "pytaniaLubDania": "Pytania lub żądania:",
+      "reverseEngineerowaUsUgi": "reverse-engineerować Usługi w celu konkurowania z nami;",
+      "serviceDescription": "{appName} dostarcza oprogramowanie produktywności wspomagane AI - agentów do chatu, retrieval augmented generation (RAG) oraz powiązane narzędzia developerskie. Funkcje ewoluują na bieżąco; możemy je dodawać, zmieniać lub usuwać.",
+      "sondowaSkanowaLubTestowa": "sondować, skanować lub testować podatności Usługi bez wcześniejszej pisemnej zgody;",
+      "subProcessorom": "Sub-processorom",
+      "termsIntro": "Niniejszy Regulamin („Regulamin”) określa zasady dostępu i korzystania z {appName} („Usługa”). Zakładając konto, uzyskując dostęp do Usługi lub klikając „Zgadzam się”, akceptujesz ten Regulamin.",
+      "theme2": "theme",
+      "twojaOdpowiedNaBanner": "- Twoja odpowiedź na banner cookies.",
+      "twojaUwierzytelnionaSesjaHttponly": "- Twoja uwierzytelniona sesja (httpOnly).",
+      "twojeWybory": "Twoje wybory",
+      "uYwamyPlikW": "Używamy plików cookie i podobnych technologii (zbiorczo „cookies”) do obsługi Usługi i jej ulepszania. Ta strona wyjaśnia, czego używamy i jak to kontrolować.",
+      "uYwamyTlsTransit": "Używamy TLS in transit, AES-256 in rest, role-based access control oraz audit-logged akcji administracyjnych.",
+      "uYwanymDoObs": "używanym do obsługi Usługi (hosting, dostawcy modeli, processor płatności, dostawa email, monitoring błędów). Aktualna lista dostępna na życzenie.",
+      "udostPniamyDaneTylko": "Udostępniamy dane tylko:",
+      "usUgaJestDostarczana": "Usługa jest dostarczana „tak jak jest”. W maksymalnym zakresie dozwolonym prawem wyłączamy wszelkie gwarancje - wyrażone, dorozumiane, ustawowe - w tym merkantylność, przydatność do określonego celu i nienaruszalność.",
+      "usUgaNieJest": "Usługa nie jest skierowana do dzieci poniżej 16 roku życia. Świadomie nie zbieramy od nich informacji.",
+      "usUgaPolegaNa": "Usługa polega na dostawcach zewnętrznych (np. API modeli, procesorzy płatności). Korzystanie z tych funkcji podlega też regulaminom tych dostawców. Nie kontrolujemy ich i nie odpowiadamy za ich działania.",
+      "wPrzypadkuFuzjiLub": "w przypadku fuzji lub sprzedaży, z zachowaniem zobowiązań tej Polityki.",
+      "wZakresieDozwolonymPrawem": "W zakresie dozwolonym prawem nasza łączna odpowiedzialność za jakiekolwiek roszczenie wynikające lub związane z Usługą nie przekroczy większej z (a) kwoty, którą nam zapłaciłeś w ciągu 12 miesięcy przed roszczeniem lub (b) 100 USD. Żadna ze stron nie odpowiada za szkody pośrednie, przypadkowe, wynikowe lub karne.",
+      "wybranyJZyk": "- wybrany język.",
+      "wymaganeDoDziaAnia": "Wymagane do działania Usługi. Nie można ich wyłączyć. Przykłady: token sesji, token CSRF, preferowany motyw.",
+      "yourRightsDescription": "W zależności od miejsca zamieszkania, możesz mieć prawo do dostępu, sprostowania, usunięcia lub eksportu swoich danych osobowych, a także do sprzeciwu lub ograniczenia określonego przetwarzania. Napisz na <mail>privacy@example.com</mail> by je zrealizować. Odpowiadamy w ciągu 30 dni.",
+      "zachowujemyWszystkiePrawaDo": "Zachowujemy wszystkie prawa do Usługi, w tym oprogramowania, designu i znaków towarowych. Ty zachowujesz wszystkie prawa do swoich Danych Klienta i do output'u, który generujesz za pomocą Usługi, z zastrzeżeniem regulaminów dostawców modeli.",
+      "zakCaKorzystaniaZ": "zakłócać korzystania z Usługi przez innych klientów."
+    }
+  },
+  "mcp": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "connectAction": "連線",
+    "edit": "編輯",
+    "save": "儲存",
+    "settings": "設定"
+  },
+  "members": {
+    "title": "成員"
+  },
+  "explore": {
+    "title": "探索",
+    "agents": "代理程式",
+    "apps": "應用程式",
+    "open": "開啟"
+  },
+  "nav": {
+    "explore": "探索",
+    "accountActivity": "帳號活動",
+    "members": "成員",
+    "roles": "角色",
+    "directory": "目錄",
+    "budgetAndApprovals": "預算與核准",
+    "security": "安全性",
+    "dataRetention": "資料保留",
+    "aiAndServices": "AI 與服務",
+    "accountSecurity": "帳號與安全性",
+    "browserSignIns": "瀏覽器登入",
+    "searchUnavailable": "無法載入部分搜尋結果。",
+    "memory": "記憶",
+    "account": "帳號",
+    "activity": "活動",
+    "admin": "管理",
+    "adminOverview": "管理",
+    "agents": "代理程式",
+    "apiDocs": "API 文件",
+    "build": "建置與管理",
+    "channels": "頻道",
+    "chat": "對話",
+    "commandPalette": "指令面板",
+    "conversations": "對話",
+    "dashboard": "總覽",
+    "kb": "知識",
+    "knowledge": "知識",
+    "knowledgeBase": "知識庫",
+    "knowledgeBases": "知識庫",
+    "login": "登入",
+    "logout": "登出",
+    "mcpServers": "整合",
+    "navigate": "導覽",
+    "noMatches": "沒有符合的項目。",
+    "notifications": "通知",
+    "open": "開啟",
+    "organizations": "組織",
+    "overview": "總覽",
+    "primary": "主要導覽",
+    "profile": "個人資料",
+    "profileAndSettings": "個人資料與設定",
+    "quickActions": "快速操作",
+    "register": "註冊",
+    "remoteAgents": "遠端代理程式",
+    "sandboxes": "沙箱",
+    "search": "搜尋",
+    "searchJump": "搜尋或跳至…",
+    "settings": "設定",
+    "settingsSection": "設定",
+    "skills": "技能",
+    "slashCommands": "斜線指令",
+    "startNewChat": "開始新對話",
+    "system": "系統",
+    "team": "團隊",
+    "toggleMenu": "切換選單",
+    "openConversations": "開啟的對話",
+    "untitledConversation": "未命名對話",
+    "usage": "用量",
+    "users": "使用者",
+    "vault": "保險庫",
+    "workspace": "工作區",
+    "workspaces": "工作區",
+    "allOrganizations": "所有組織",
+    "context": "情境",
+    "deploymentSettings": "部署",
+    "routines": "例行工作",
+    "collapseSidebar": "收合側邊欄",
+    "expandSidebar": "展開側邊欄",
+    "workflows": "工作流程",
+    "artifacts": "應用程式",
+    "datasets": "資料集",
+    "assistant": "助理",
+    "groups": "群組",
+    "mcpClients": "MCP 用戶端",
+    "connections": "連線",
+    "organization": "組織",
+    "documents": "文件",
+    "projects": "專案",
+    "allProjects": "所有專案",
+    "backgroundJobs": "背景作業",
+    "loadingPage": "正在開啟頁面",
+    "tables": "表格",
+    "inbox": "收件匣",
+    "inboxCount": "{count, plural, =1 {1 項待處理} other {# 項待處理}}",
+    "desktopApp": "桌面應用程式",
+    "shortcuts": "捷徑",
+    "mobileApp": "行動應用程式",
+    "consoleVersion": "主控台版本 {version}",
+    "updateAvailable": "版本 {version} 已發布",
+    "updateTitle": "有可用更新",
+    "updateDescription": "你正在使用 {current}。AgenticOS {latest} 已發布。",
+    "viewRelease": "查看版本資訊",
+    "whatsNewTitle": "{version} 版本的新功能",
+    "whatsNewDescription": "目前版本的近期變更。",
+    "whatsNewDone": "知道了",
+    "monitoring": "監控",
+    "backgroundWork": "背景工作",
+    "subscriptions": "訂閱",
+    "eventSources": "事件來源",
+    "more": "更多",
+    "reports": "報告"
+  },
+  "navigation": {
+    "profile": "個人資料",
+    "settings": "設定"
+  },
+  "onboarding": {
+    "back": "返回",
+    "next": "下一步",
+    "coachClose": "關閉",
+    "steps": {
+      "knowledge-new": {
+        "title": "知識庫"
+      },
+      "welcome": {
+        "title": "歡迎使用 AgenticOS"
+      },
+      "explore": {
+        "title": "探索"
+      },
+      "org-governance": {
+        "title": "預算與核准"
+      },
+      "workspace-background": {
+        "title": "背景工作"
+      },
+      "event-sources-header": {
+        "title": "事件來源"
+      }
+    },
+    "chooseLanguage": "語言"
+  },
+  "organizations": {
+    "title": "組織"
+  },
+  "pages": {
+    "workflows": {
+      "title": "工作流程",
+      "catalog": "工作流程",
+      "filter": {
+        "published": "即時"
+      },
+      "visibility": {
+        "org": "組織",
+        "team": "團隊"
+      },
+      "runStatus": {
+        "running": "執行中"
+      },
+      "nodeStatus": {
+        "running": "執行中",
+        "succeeded": "完成",
+        "starting": "正在啟動"
+      },
+      "cancel": "取消",
+      "trigger": {
+        "chat": "對話"
+      },
+      "copied": "已複製",
+      "webhookReadyDone": "完成",
+      "runFileDownload": "下載 {name}",
+      "startRunOptional": "選用",
+      "delete": "刪除",
+      "deleteTitle": "要刪除 {name} 嗎？",
+      "alertCancel": "取消",
+      "alertSave": "儲存",
+      "settings": "設定",
+      "importClose": "關閉",
+      "moreActions": "更多",
+      "statusLive": "即時",
+      "liveRunContinue": "繼續"
+    },
+    "retention": {
+      "organizations": "組織",
+      "members": "成員",
+      "save": "儲存",
+      "classes": {
+        "workspaces": "文件"
+      }
+    },
+    "memory": {
+      "claims": {
+        "cancel": "取消"
+      },
+      "browser": {
+        "type": {
+          "other": "記憶"
+        }
+      },
+      "library": {
+        "organization": "組織",
+        "close": "關閉",
+        "kind": {
+          "project": "專案"
+        }
+      }
+    },
+    "admin": {
+      "agents": "代理程式",
+      "agents2": "代理程式",
+      "conversations": "對話",
+      "members": "成員",
+      "organizations": "組織",
+      "organizations2": "組織",
+      "usersCard": "使用者",
+      "accessModeLabel_open": "開啟",
+      "kindAll": "所有組織",
+      "kindTeam": "團隊",
+      "organization": "組織"
+    },
+    "agents": {
+      "agents": "代理程式",
+      "channels": "頻道",
+      "delete": "刪除",
+      "delete2": "刪除",
+      "knowledge": "知識",
+      "skills": "技能"
+    },
+    "channels": {
+      "cancel": "取消",
+      "channels": "頻道",
+      "register": "註冊",
+      "save": "儲存",
+      "transcriptionEngine": "供應商",
+      "customerSearchButton": "搜尋"
+    },
+    "kb": {
+      "connect": "連線",
+      "delete": "刪除",
+      "deleteCollectionTitle": "要刪除 {name} 嗎？",
+      "documents": "文件",
+      "integrations": "整合",
+      "knowledgeBases": "知識庫",
+      "openCollection": "開啟 {name}",
+      "scopeOrg": "組織",
+      "search": "搜尋",
+      "retryDocument": "再試一次"
+    },
+    "mcp-servers": {
+      "integrations": "整合"
+    },
+    "orgs": {
+      "members": "成員",
+      "membersCard": "成員",
+      "organizations": "組織",
+      "organizations2": "組織",
+      "roles": "角色",
+      "workspaces": "組織",
+      "tabAssistant": "AI 與服務"
+    },
+    "rag": {
+      "cancel": "取消",
+      "cancel2": "取消",
+      "cancel3": "取消",
+      "create": "建立",
+      "delete": "刪除",
+      "delete2": "刪除",
+      "documents": "文件",
+      "search": "搜尋"
+    },
+    "root": {
+      "error": "錯誤",
+      "onboardingTitle": "開始使用"
+    },
+    "runs": {
+      "activity": "活動",
+      "activity2": "活動",
+      "providerColumn": "供應商",
+      "systemPrompt": "系統提示詞",
+      "turnSystem": "系統",
+      "approvalDetails": "詳細資料",
+      "sourceConversations": "對話"
+    },
+    "sandboxes": {
+      "sandboxes2": "沙箱",
+      "tabConnections": "連線",
+      "tabRunning": "執行中"
+    },
+    "settings": {
+      "cancel": "取消",
+      "cancel2": "取消",
+      "slashCommands": "斜線指令",
+      "agentContext": {
+        "save": "儲存"
+      }
+    },
+    "skills": {
+      "delete": "刪除",
+      "section": {
+        "org": "組織"
+      },
+      "skills": "技能",
+      "skills2": "技能"
+    },
+    "vault": {
+      "vault": "保險庫",
+      "connectedAccounts": {
+        "setup": {
+          "manageIntegrations": "整合"
+        }
+      }
+    },
+    "workspaces": {
+      "workspaces": "文件"
+    },
+    "context": {
+      "context": "情境",
+      "delete": "刪除"
+    },
+    "routines": {
+      "title": "例行工作"
+    },
+    "signIns": {
+      "cancel": "取消",
+      "title": "瀏覽器登入"
+    },
+    "backgroundJobs": {
+      "status": {
+        "running": "執行中"
+      },
+      "pools": {
+        "system": "系統",
+        "workflow": "工作流程"
+      },
+      "retry": "再試一次",
+      "cancel": "取消",
+      "activity": "活動"
+    },
+    "tables": {
+      "title": "表格",
+      "catalog": "表格",
+      "visibility": {
+        "team": "團隊",
+        "org": "組織"
+      },
+      "detail": {
+        "visibility": {
+          "team": "團隊",
+          "org": "組織"
+        }
+      },
+      "views": {
+        "rename": "重新命名",
+        "delete": "刪除",
+        "cancel": "取消",
+        "save": "儲存"
+      },
+      "newRecord": {
+        "cancel": "取消"
+      },
+      "archive": {
+        "title": "要封存 {name} 嗎？"
+      },
+      "home": {
+        "scope": {
+          "organization": "組織",
+          "agents": "代理程式",
+          "projects": "專案"
+        },
+        "belongs": {
+          "organization": "組織"
+        }
+      },
+      "record": {
+        "activity": {
+          "title": "活動"
+        },
+        "comments": {
+          "edit": "編輯",
+          "save": "儲存",
+          "delete": "刪除",
+          "dismiss": "關閉提示"
+        }
+      }
+    },
+    "adminApns": {
+      "cancel": "取消"
+    },
+    "adminUpdates": {
+      "available": "版本 {version} 已發布",
+      "cancel": "取消",
+      "methods": {
+        "desktop": {
+          "title": "桌面應用程式"
+        }
+      }
+    }
+  },
+  "profile": {
+    "title": "個人資料"
+  },
+  "rag": {
+    "back": "返回",
+    "cancel": "取消",
+    "continue": "繼續",
+    "search": {
+      "button": "搜尋",
+      "openFile": "開啟 {name}"
+    }
+  },
+  "ragStatus": {
+    "done": "完成",
+    "running": "執行中"
+  },
+  "sandboxes": {
+    "cancel": "取消",
+    "connection": {
+      "cancel": "取消",
+      "save": "儲存"
+    },
+    "open": "開啟",
+    "policy": {
+      "memory": "記憶"
+    },
+    "sessions": {
+      "activity": "活動",
+      "memory": "記憶"
+    },
+    "workspaces": {
+      "open": "開啟",
+      "workspace": "工作區"
+    }
+  },
+  "settingsSaveBar": {
+    "save": "儲存"
+  },
+  "settings": {
+    "cancel": "取消",
+    "create3": "建立",
+    "delete": "刪除",
+    "delete2": "刪除",
+    "edit": "編輯",
+    "retry": "再試一次",
+    "save2": "儲存",
+    "commandCatalog": "斜線指令"
+  },
+  "sharing": {
+    "groupsHeading": "群組",
+    "membersHeading": "成員"
+  },
+  "skills": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "close": "關閉",
+    "create": "建立",
+    "edit": "編輯",
+    "save": "儲存",
+    "page": {
+      "skills": "技能",
+      "editSkill": "編輯",
+      "open": "開啟",
+      "tabs": {
+        "agents": "代理程式"
+      },
+      "changeVersion": {
+        "cancel": "取消"
+      },
+      "history": {
+        "sessions": {
+          "continue": "繼續",
+          "open": "開啟",
+          "result": {
+            "open": "開啟"
+          }
+        }
+      },
+      "newFork": {
+        "cancel": "取消"
+      },
+      "deleteSkill": {
+        "title": "要刪除 {name} 嗎？",
+        "cancel": "取消",
+        "delete": "刪除",
+        "back": "返回",
+        "button": "刪除"
+      },
+      "returnFork": {
+        "done": "完成"
+      },
+      "testQuestions": {
+        "open": "開啟 {name}"
+      },
+      "checks": {
+        "details": "詳細資料",
+        "status": {
+          "running": "執行中",
+          "cancelled": "已停止"
+        }
+      }
+    },
+    "package": {
+      "cancel": "取消"
+    }
+  },
+  "teams": {
+    "organizationLabel": "組織",
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "copied": "已複製",
+    "copy": "複製",
+    "create2": "建立",
+    "done": "完成",
+    "voice": {
+      "provider": "供應商",
+      "language": "語言",
+      "cancel": "取消"
+    },
+    "publicLiveDataConfirm": "允許",
+    "proactive": {
+      "save": "儲存"
+    },
+    "systemAgents": {
+      "save": "儲存"
+    }
+  },
+  "theme": {
+    "system": "系統"
+  },
+  "ui": {
+    "cancel": "取消",
+    "close": "關閉",
+    "close2": "關閉",
+    "done": "完成",
+    "next": "下一步",
+    "runtimeYes": "是",
+    "runtimeNo": "否",
+    "continue": "繼續"
+  },
+  "vault": {
+    "cancel": "取消",
+    "cancel2": "取消",
+    "cancel3": "取消",
+    "visibilityOrg": "組織",
+    "visibilityTeam": "團隊"
+  },
+  "context": {
+    "cancel": "取消",
+    "create": "建立",
+    "save": "儲存",
+    "close": "關閉"
+  },
+  "triggers": {
+    "panelTitle": "例行工作",
+    "cancel": "取消",
+    "save": "儲存",
+    "create": "建立",
+    "edit": "編輯",
+    "delete": "刪除",
+    "activityTitle": "例行工作",
+    "copy": "複製",
+    "copied": "已複製",
+    "done": "完成",
+    "back": "返回",
+    "continue": "繼續",
+    "chatModeLabel": "對話"
+  },
+  "desktop": {
+    "blobby": {
+      "lines": {
+        "byte": {
+          "1": "結束代碼 0。"
+        }
+      }
+    },
+    "settings": {
+      "device": {
+        "live": "即時",
+        "unlinkCancel": "取消"
+      },
+      "services": {
+        "removeNamed": "移除 {name}"
+      },
+      "externalAgents": {
+        "removeNamed": "移除 {name}",
+        "account": {
+          "cancel": "取消"
+        },
+        "cliAccount": {
+          "cancel": "取消"
+        }
+      }
+    },
+    "quickAsk": {
+      "tabs": "對話"
+    },
+    "welcome": {
+      "next": "繼續",
+      "loop": {
+        "test": "通知"
+      }
+    },
+    "readiness": {
+      "refresh": "重新檢查",
+      "done": "繼續",
+      "retry": "再試一次",
+      "items": {
+        "accessibility": "輔助使用",
+        "microphone": "麥克風",
+        "notifications": "通知"
+      },
+      "state": {
+        "checking": "正在檢查…"
+      },
+      "connect": "連線"
+    }
+  },
+  "mobile": {
+    "pair": {
+      "cancel": "取消"
+    },
+    "setup": {
+      "notifications": "通知",
+      "checking": "正在檢查…",
+      "retry": "重新檢查",
+      "open": "開啟",
+      "continue": "繼續"
+    }
+  },
+  "capabilityChoices": {
+    "coding_agent": {
+      "runs_on": {
+        "this_computer": {
+          "label": "在這部電腦上"
+        }
+      }
+    }
+  },
+  "notifications": {
+    "dismissRow": "關閉提示"
+  },
+  "workflows": {
+    "publishCancel": "取消",
+    "category": {
+      "agent": "代理程式",
+      "knowledge": "知識",
+      "tables": "表格",
+      "notification": "通知"
+    },
+    "inputFields": {
+      "remove": "移除 {name}"
+    },
+    "pickerSection": {
+      "more": "更多"
+    },
+    "pickerAppToConnect": "連線",
+    "nodeEditorDone": "完成",
+    "menuOpenSettings": "開啟設定",
+    "quickLogSave": "儲存",
+    "summaryDetails": "詳細資料",
+    "family": {
+      "apps": "應用程式",
+      "error": "錯誤"
+    },
+    "stepPinSave": "儲存",
+    "stepPinCancel": "取消",
+    "curlCancel": "取消",
+    "pythonRemoveAction": "移除 {name}",
+    "chatPanelRunning": "執行中",
+    "stepTabSettings": "設定",
+    "versionLive": "即時",
+    "pickerVersionLive": "即時",
+    "formPage": {
+      "submit_label": {
+        "placeholder": "送出"
+      }
+    },
+    "portalAccount": {
+      "connect": "連線",
+      "switchConfirm": "繼續"
+    },
+    "evals": {
+      "remove": "移除 {name}",
+      "cancel": "取消"
+    },
+    "notificationChannels": "頻道",
+    "quickLogError": "錯誤"
+  },
+  "artifacts": {
+    "title": "應用程式",
+    "liveBadge": "即時",
+    "linkPassword": "密碼",
+    "consent": {
+      "cancel": "取消"
+    },
+    "changeOwner": {
+      "cancel": "取消",
+      "back": "返回",
+      "continue": "繼續"
+    },
+    "review": {
+      "close": "關閉"
+    },
+    "publicData": {
+      "cancel": "取消"
+    },
+    "tasks": {
+      "status": {
+        "running": "執行中"
+      },
+      "removeChosen": "移除 {name}"
+    },
+    "agentRun": {
+      "status": {
+        "completed": "完成"
+      },
+      "close": "關閉",
+      "open": "開啟",
+      "downloadNamed": "下載 {name}"
+    }
+  },
+  "tables": {
+    "cells": {
+      "true": "真",
+      "false": "假"
+    },
+    "create": {
+      "cancel": "取消"
+    },
+    "schema": {
+      "cancel": "取消",
+      "save": "儲存"
+    },
+    "calendar": {
+      "next": "下一步",
+      "retry": "再試一次",
+      "run": {
+        "save": "儲存"
+      }
+    },
+    "timeline": {
+      "next": "下一步",
+      "retry": "再試一次"
+    },
+    "grid": {
+      "delete": "刪除"
+    },
+    "filters": {
+      "title": "篩選"
+    },
+    "columnMenu": {
+      "rename": "重新命名",
+      "cancel": "取消",
+      "save": "儲存"
+    },
+    "import": {
+      "back": "返回",
+      "close": "關閉",
+      "strip": {
+        "details": "詳細資料",
+        "dismiss": "關閉提示"
+      }
+    },
+    "markdown": {
+      "backToTemplates": "返回",
+      "editTemplate": "編輯 {name}",
+      "deleteTemplate": "刪除 {name}",
+      "done": "完成"
+    },
+    "directives": {
+      "open": "開啟"
+    },
+    "typeChange": {
+      "cancel": "取消"
+    },
+    "agentFill": {
+      "dialog": {
+        "save": "儲存"
+      },
+      "review": {
+        "open": "開啟"
+      }
+    }
+  },
+  "groups": {
+    "title": "群組",
+    "organizations": "組織",
+    "members": "成員",
+    "cancel": "取消",
+    "save": "儲存",
+    "create": "建立",
+    "editNamed": "編輯 {name}",
+    "deleteTitle": "要刪除 {name} 嗎？",
+    "delete": "刪除",
+    "departmentsTitle": "群組",
+    "resourceAgents": "代理程式",
+    "resourceCollections": "知識庫",
+    "resourceSkills": "技能",
+    "resourceContext": "情境",
+    "resourceApps": "應用程式",
+    "membersHeader": "成員"
+  },
+  "directory": {
+    "organizations": "組織",
+    "members": "成員",
+    "badge": "目錄",
+    "delete": "刪除",
+    "cancel": "取消"
+  },
+  "apiKeys": {
+    "create": "建立",
+    "done": "完成"
+  },
+  "mcpOauth": {
+    "organization": "組織",
+    "allow": "允許"
+  },
+  "assistantWidget": {
+    "open": "開啟 {name}",
+    "close": "關閉",
+    "history": "對話",
+    "untitled": "未命名對話"
+  },
+  "capabilityGuide": {
+    "artifacts": {
+      "name": "應用程式"
+    },
+    "context": {
+      "name": "情境"
+    },
+    "memory_files": {
+      "name": "記憶"
+    },
+    "skills": {
+      "name": "技能"
+    },
+    "workflows": {
+      "name": "工作流程"
+    }
+  },
+  "audience": {
+    "remove": "移除 {name}"
+  },
+  "capabilityConfig": {
+    "image_generation": {
+      "provider": {
+        "title": "供應商"
+      }
+    },
+    "text_to_speech": {
+      "provider": {
+        "title": "供應商"
+      }
+    },
+    "video_generation": {
+      "provider": {
+        "title": "供應商"
+      }
+    },
+    "gmail": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "google_calendar": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "google_drive": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "google_docs": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "google_sheets": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "google_slides": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "outlook_mail": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "outlook_calendar": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "microsoft_files": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "excel": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "teams": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "slack": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "imap_mail": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "word": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "odoo_contacts": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "odoo_crm": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "odoo_sales": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "odoo_accounting": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "odoo_inventory": {
+      "channels": {
+        "title": "對話"
+      }
+    },
+    "odoo_projects": {
+      "channels": {
+        "title": "對話"
+      }
+    }
+  },
+  "browse": {
+    "browserBack": "返回"
+  },
+  "remoteAgents": {
+    "title": "遠端代理程式",
+    "cancel": "取消",
+    "removeNamed": "移除 {name}",
+    "removeTitle": "要移除 {name} 嗎？"
+  },
+  "projects": {
+    "title": "專案",
+    "details": "詳細資料",
+    "cancel": "取消",
+    "create": "建立",
+    "save": "儲存",
+    "columnChat": "對話",
+    "columnAgents": "代理程式",
+    "delete": "刪除",
+    "deleteTitle": "要刪除 {name} 嗎？",
+    "apps": "應用程式",
+    "localFolder": {
+      "connecting": "正在連線…"
+    },
+    "fileManager": {
+      "rename": "重新命名",
+      "delete": "刪除",
+      "root": "專案檔案",
+      "cancel": "取消",
+      "confirm": "確認",
+      "close": "關閉"
+    },
+    "sandbox": {
+      "grid": {
+        "computer": {
+          "code": "桌面應用程式"
+        }
+      }
+    },
+    "tracking": {
+      "cancel": "取消"
+    },
+    "resources": {
+      "kinds": {
+        "agent": "代理程式",
+        "workflow": "工作流程",
+        "app": "應用程式",
+        "table": "表格"
+      }
+    }
+  },
+  "appearance": {
+    "system": "系統"
+  },
+  "answerFormat": {
+    "removeField": "移除 {name}"
+  },
+  "watches": {
+    "connection": "帳號",
+    "cancel": "取消",
+    "save": "儲存"
+  },
+  "inbox": {
+    "title": "收件匣",
+    "filter": {
+      "done": "完成"
+    },
+    "source": {
+      "profile": "個人資料"
+    },
+    "questions": {
+      "retry": "再試一次"
+    }
+  },
+  "datasets": {
+    "scoring": {
+      "save": "儲存",
+      "optional": "選用",
+      "status": {
+        "error": "錯誤"
+      },
+      "close": "關閉",
+      "cancel": "取消"
+    },
+    "title": "資料集",
+    "cancel": "取消",
+    "close": "關閉",
+    "create": "建立",
+    "dismiss": "關閉提示",
+    "edit": "編輯",
+    "saveDetails": "儲存",
+    "delete": "刪除",
+    "checkPlaceholder": {
+      "equals": "是"
+    },
+    "editCase": "編輯",
+    "keyDraft": {
+      "dismiss": "關閉提示"
+    },
+    "keyCoverage": {
+      "recheck": "重新檢查"
+    },
+    "visibility": {
+      "team": "團隊",
+      "org": "組織"
+    },
+    "settingsTab": "設定"
+  },
+  "knowledgeGaps": {
+    "statusOpen": "開啟",
+    "dismiss": "關閉提示",
+    "cancel": "取消",
+    "saveContent": "儲存"
+  },
+  "evals": {
+    "cancel": "取消",
+    "status": {
+      "running": "執行中",
+      "cancelled": "已停止"
+    },
+    "suites": {
+      "status": {
+        "running": "執行中",
+        "error": "錯誤"
+      },
+      "edit": "編輯",
+      "delete": "刪除",
+      "form": {
+        "cancel": "取消",
+        "save": "儲存"
+      }
+    },
+    "resultTabs": {
+      "performance": "詳細資料"
+    }
+  },
+  "authoring": {
+    "suggestion": {
+      "cancel": "取消",
+      "edit": "編輯",
+      "dismiss": "關閉提示"
+    },
+    "field": {
+      "yes": "是",
+      "no": "否"
+    },
+    "improve": {
+      "cancel": "取消"
+    },
+    "check": {
+      "datasets": "資料集",
+      "cancel": "取消"
+    },
+    "rejected": {
+      "create": {
+        "cancel": "取消"
+      }
+    },
+    "tabs": {
+      "group": {
+        "settings": "設定"
+      }
+    }
+  },
+  "promotionGate": {
+    "state": {
+      "error": "錯誤"
+    }
+  },
+  "improvement": {
+    "status": {
+      "stopped": "已停止"
+    },
+    "stepState": {
+      "done": "完成",
+      "running": "執行中"
+    },
+    "attemptChanges": {
+      "cancel": "取消"
+    }
+  },
+  "unsaved": {
+    "save": "儲存"
+  },
+  "outcomes": {
+    "resolve": "完成",
+    "open": "開啟"
+  },
+  "discordRoles": {
+    "delete": "刪除",
+    "cancel": "取消"
+  },
+  "wikiGraph": {
+    "groups": "群組"
+  },
+  "workspaceHome": {
+    "background": "背景工作"
+  },
+  "starterIcons": {
+    "search": "搜尋"
+  },
+  "durableTasks": {
+    "cancel": "取消",
+    "next": "下一步",
+    "status": {
+      "done": "完成"
+    }
+  },
+  "codingAccounts": {
+    "apiKey": "API 金鑰",
+    "connecting": "正在連線…",
+    "connect": "連線",
+    "disabled": "未啟用"
+  },
+  "subscriptionAccounts": {
+    "connect": "連線",
+    "retry": "再試一次",
+    "tableProvider": "供應商"
+  },
+  "mirage": {
+    "account": "帳號"
+  },
+  "start": {
+    "sidebarReminder": {
+      "title": "完成設定"
+    },
+    "administration": {
+      "workspace": "組織",
+      "deployment": "部署",
+      "continueSetup": "繼續設定",
+      "retention": "資料保留"
+    },
+    "title": "完成你的第一個工作",
+    "returnTitle": "從上次的進度繼續",
+    "intro": "試用虛構範例，或使用自己的資料。需要時可以隨時探索其他功能。",
+    "ready": "已有可用的代理程式。請選擇範例、查看資料，然後執行工作。",
+    "loadFailed": "無法檢查你的組織",
+    "retry": "再試一次",
+    "noOrganization": "選擇你的組織",
+    "noOrganizationHint": "你已登入，但帳號尚未加入組織。請開啟邀請或聯絡部署管理員。",
+    "organizations": "你的組織",
+    "agent": "由誰回覆",
+    "tryExample": "試試這個工作",
+    "material": "資料和問題",
+    "run": "執行這個工作",
+    "back": "返回開始使用頁面",
+    "connectTitle": "連接 AI 並準備第一個工作",
+    "prepare": "準備文字助理",
+    "preparing": "正在準備…",
+    "askOwner": "你的組織還需要完成一些設定",
+    "checkAgain": "重新檢查",
+    "lastResult": "繼續上次完成的對話",
+    "tour": "探索應用程式",
+    "offerTitle": "從實用的工作開始",
+    "offerHint": "試試準備好的範例。你可以隨時回來繼續。",
+    "openStart": "開始使用",
+    "later": "稍後",
+    "extrasTitle": "接下來想做什麼？",
+    "savedHint": "結果會儲存在目前的對話中。你可以視需要新增整合或週期性工作。",
+    "files": "使用自己的文件",
+    "build": "建置代理程式",
+    "connect": "連接你的帳號",
+    "repeat": "設定週期性工作",
+    "team": "為團隊做好準備",
+    "previewMember": "檢查同事的存取權",
+    "previewChecking": "正在檢查共用的存取權…",
+    "previewReady": "你們都能存取同一個已發布的代理程式。",
+    "invite": "邀請同事",
+    "choiceNotSaved": "無法儲存你的選擇，請再試一次。",
+    "snooze": "隱藏 24 小時",
+    "guided": {
+      "back": "返回"
+    },
+    "experience": {
+      "phases": {
+        "workspace": "工作區"
+      },
+      "continue": "繼續"
+    },
+    "preferences": {
+      "continue": "繼續"
+    },
+    "scopes": {
+      "deployment": {
+        "short": "部署"
+      },
+      "organization": {
+        "short": "組織"
+      },
+      "continueShort": "繼續"
+    },
+    "quick": {
+      "title": "設定 {app}",
+      "conversation": "設定對話",
+      "openApp": "開啟應用程式",
+      "progress": "設定進度",
+      "progressValue": "第 {step} 步，共 {total} 步：{name}",
+      "keys": "按 1–{last} 選擇",
+      "saveFailed": "無法儲存（{reason}）。要再試一次嗎？",
+      "steps": {
+        "language": "語言",
+        "task": "對話",
+        "team": "團隊"
+      },
+      "language": {
+        "hint": "主控台和代理程式的回覆會採用這個語言。你可以隨時在設定中變更。",
+        "label": "語言"
+      },
+      "role": {
+        "label": "角色"
+      },
+      "ai": {
+        "key": "API 金鑰"
+      },
+      "task": {
+        "preparing": "正在準備 AgenticOS…"
+      },
+      "chapters": {
+        "deployment": "部署",
+        "organization": "組織"
+      },
+      "mfa": {
+        "back": "返回"
+      },
+      "team": {
+        "continue": "繼續"
+      },
+      "skipQuestion": "跳過這個問題",
+      "hours": {
+        "back": "返回"
+      }
+    },
+    "member": {
+      "steps": {
+        "language": "語言",
+        "task": "對話"
+      },
+      "ai": {
+        "continue": "繼續"
+      }
+    }
+  },
+  "skillImprovement": {
+    "skills": "技能",
+    "agents": {
+      "openAgent": "開啟 {name}"
+    },
+    "checkAgain": {
+      "goUnpriced": "重新檢查"
+    },
+    "merge": {
+      "save": "儲存"
+    }
+  },
+  "approvalGroups": {
+    "groups": "群組"
+  },
+  "workflowNodes": {
+    "port": {
+      "done": "完成",
+      "error": "錯誤",
+      "no": "否",
+      "yes": "是"
+    },
+    "field": {
+      "ai_rewrite": {
+        "config": {
+          "language": {
+            "title": "語言"
+          }
+        }
+      },
+      "error_raise": {
+        "config": {
+          "details": {
+            "title": "詳細資料"
+          }
+        }
+      },
+      "human_approval": {
+        "input": {
+          "details": {
+            "title": "詳細資料"
+          }
+        }
+      },
+      "notification_send": {
+        "config": {
+          "channels": {
+            "title": "頻道"
+          }
+        }
+      },
+      "table_list": {
+        "input": {
+          "search": {
+            "title": "搜尋"
+          }
+        }
+      },
+      "table_record_exists": {
+        "config": {
+          "filters": {
+            "title": "篩選"
+          }
+        }
+      },
+      "table_record_query": {
+        "config": {
+          "filters": {
+            "title": "篩選"
+          }
+        }
+      },
+      "teams_message_send": {
+        "input": {
+          "card_details": {
+            "title": "詳細資料"
+          }
+        }
+      },
+      "teams_message_update": {
+        "input": {
+          "card_details": {
+            "title": "詳細資料"
+          }
+        }
+      },
+      "trigger_table_record": {
+        "config": {
+          "filters": {
+            "title": "篩選"
+          }
+        }
+      },
+      "integration_excel_append_rows": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_excel_list_sheets": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_gmail_create_draft": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_gmail_list_labels": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_gmail_modify_labels": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_gmail_read_message": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_gmail_read_thread": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_gmail_search_threads": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_gmail_send_message": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_calendar_create_event": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_calendar_free_busy": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_calendar_list_events": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_calendar_update_event": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_docs_batch_update": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_docs_create": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_docs_read": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_drive_copy_file": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_drive_file_metadata": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_drive_read_file": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_drive_search_files": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_drive_upload_file": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_sheets_append_rows": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_sheets_batch_update": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_sheets_create": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_sheets_read": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_sheets_read_range": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_sheets_update_cells": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_slides_batch_update": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_slides_create": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_google_slides_read": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_imap_mail_read_message": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_imap_mail_search_messages": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_microsoft_files_list_children": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_microsoft_files_read_file": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_microsoft_files_read_metadata": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_microsoft_files_search_files": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_microsoft_files_upload_file": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_create_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_create_invoices": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_fields_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_fields_invoices": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_post_invoices": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_read_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_read_invoices": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_search_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_search_invoices": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_update_invoice_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_accounting_update_invoices": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_contacts_create_contacts": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_contacts_fields_contacts": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_contacts_read_contacts": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_contacts_search_contacts": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_contacts_update_contacts": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_crm_create_leads": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_crm_fields_leads": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_crm_read_leads": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_crm_search_leads": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_crm_update_leads": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_confirm_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_create_moves": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_create_products": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_create_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_moves": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_products": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_stock_levels": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_fields_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_moves": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_products": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_stock_levels": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_read_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_reserve_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_moves": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_products": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_stock_levels": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_search_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_update_moves": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_update_products": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_update_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_inventory_validate_transfers": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_create_projects": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_create_tasks": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_fields_projects": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_fields_tasks": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_read_projects": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_read_tasks": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_search_projects": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_search_tasks": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_update_projects": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_projects_update_tasks": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_confirm_orders": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_create_order_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_create_orders": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_fields_order_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_fields_orders": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_read_order_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_read_orders": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_search_order_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_search_orders": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_update_order_lines": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_odoo_sales_update_orders": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_calendar_create_event": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_calendar_free_busy": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_calendar_list_events": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_calendar_update_event": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_mail_create_draft": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_mail_read_message": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_mail_search_messages": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_outlook_mail_send_mail": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_list_channels": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_list_users": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_lookup_user": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_my_mentions": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_open_dm": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_post_message": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_react": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_read_history": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_read_thread": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_slack_search_messages": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_teams_list_chats": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_teams_post_channel": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_teams_post_message": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_teams_read_channel": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_teams_read_messages": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_word_read_document": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      },
+      "integration_word_write_document": {
+        "config": {
+          "channels": {
+            "title": "對話"
+          }
+        }
+      }
+    }
+  },
+  "eventSources": {
+    "activity": "活動",
+    "title": "事件來源",
+    "provider": "供應商",
+    "password": "密碼",
+    "organization": "組織",
+    "cancel": "取消",
+    "save": "儲存",
+    "retry": "再試一次",
+    "edit": "編輯",
+    "done": "完成"
+  },
+  "consoleExperience": {
+    "retry": "再試一次",
+    "presentation": {
+      "roles": {
+        "admin": "管理"
+      }
+    },
+    "catalogs": {
+      "remove": "移除 {name}"
+    }
+  },
+  "modelSources": {
+    "account": "帳號"
+  },
+  "currencies": {
+    "retry": "再試一次"
+  },
+  "portability": {
+    "close": "關閉",
+    "back": "返回",
+    "projectFiles": "專案檔案",
+    "groups": {
+      "agents": "代理程式",
+      "workflows": "工作流程",
+      "skills": "技能",
+      "context": "情境",
+      "knowledge": "知識庫"
+    }
+  },
+  "stepUp": {
+    "password": "密碼",
+    "cancel": "取消",
+    "confirm": "確認"
+  },
+  "actingCredentials": {
+    "kind": {
+      "api_key": "API 金鑰"
+    },
+    "cancel": "取消"
+  },
+  "preConfirmation": {
+    "done": "完成",
+    "kind": {
+      "organization": "組織"
+    },
+    "delete": "刪除",
+    "deleteNamed": "要刪除 {name} 嗎？",
+    "cancel": "取消"
+  },
+  "moderation": {
+    "status": {
+      "open": "開啟"
+    },
+    "dismiss": "關閉提示"
+  },
+  "settingsFold": {
+    "passwordTitle": "密碼"
+  }
+}

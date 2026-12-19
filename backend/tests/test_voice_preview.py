@@ -116,6 +116,35 @@ async def test_dutch_console_has_a_dutch_preview(world):
     assert world.said == [PREVIEW_LINES["nl"]]
 
 
+async def test_chinese_previews_share_a_provider_language_but_cache_each_script(world):
+    service, redis = _service(world)
+    ctx = _ctx()
+
+    block = _block(provider="google", model="gemini-3.8-live", voice="Puck")
+
+    await service.preview(ctx, block, locale="zh-Hans")
+    await service.preview(ctx, block, locale="zh-Hant")
+    await service.preview(ctx, block, locale="zh-Hans")
+
+    assert world.said == [
+        "你好，这就是我的声音。有什么问题尽管问，我会用语音回答。",  # noqa: RUF001 - Chinese punctuation
+        "你好，這就是我的聲音。有什麼問題儘管問，我會用語音回答。",  # noqa: RUF001 - Chinese punctuation
+    ]
+    assert len(redis.store) == 2
+    settings = [
+        call.kwargs["settings"] for call in preview_module.build_realtime_model.call_args_list
+    ]
+    assert [setting["google_language_code"] for setting in settings] == ["zh", "zh"]
+
+
+async def test_an_explicit_voice_language_takes_precedence_over_the_chinese_console(world):
+    service, _ = _service(world)
+
+    await service.preview(_ctx(), _block(language="pl"), locale="zh-Hant")
+
+    assert world.said == [PREVIEW_LINES["pl"]]
+
+
 @pytest.mark.parametrize(
     "block",
     [

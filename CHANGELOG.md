@@ -19,6 +19,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Added
+
+- Simplified and Traditional Chinese for desktop setup and widgets, account
+  language, and selected console and chat messages. Untranslated console
+  messages use English. (#4249)
+
 ## [1.127.0] - 2026-12-18
 
 ### Security
