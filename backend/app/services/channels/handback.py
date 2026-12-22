@@ -161,6 +161,7 @@ def ensure_channel_adapters() -> None:
     """
     from app.services.channels.discord import DiscordAdapter
     from app.services.channels.email import EmailAdapter
+    from app.services.channels.feishu import feishu_adapter
     from app.services.channels.google_chat import google_chat_adapter
     from app.services.channels.imessage import ImessageAdapter
     from app.services.channels.matrix import MatrixAdapter
@@ -188,3 +189,4 @@ def ensure_channel_adapters() -> None:
     teams_adapter()
     whatsapp_adapter()
     google_chat_adapter()
+    feishu_adapter()

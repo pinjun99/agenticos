@@ -79,6 +79,9 @@ class ChannelBot(Base, TimestampMixin):
     # Connector token is checked against. NULL on other platforms.
     teams_app_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     teams_tenant_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    feishu_edition: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    feishu_app_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    feishu_tenant_key: Mapped[str | None] = mapped_column(String(128), nullable=True)
     # The token Mattermost gives a slash command when it is created, which every
     # `/agent` request carries (#2084). Sealed like the rest; Mattermost bots only.
     command_token_encrypted: Mapped[str | None] = mapped_column(String(1000), nullable=True)

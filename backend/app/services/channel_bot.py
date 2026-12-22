@@ -77,6 +77,7 @@ from app.services.channels import (
 from app.services.channels.base import IncomingMessage
 from app.services.channels.email import is_address
 from app.services.channels.exceptions import ChannelNotConfigured
+from app.services.channels.feishu_protocol import FeishuCredentials, FeishuRegistration
 from app.services.channels.google_chat_auth import GoogleChatCredentials
 from app.services.channels.identity_scope import canonical_matrix_server
 from app.services.channels.imessage import TAPBACK_REACTIONS
@@ -148,6 +149,8 @@ def unseal_bot_token(bot: ChannelBot) -> str:
             tenant_id=bot.teams_tenant_id or "",
             client_secret=token,
         ).encode()
+    if bot.platform == "feishu":
+        return FeishuRegistration.for_bot(bot, token).encode()
     if bot.platform == "google_chat":
         return GoogleChatCredentials.decode(token).encode(
             cache_scope=f"{bot.organization_id}:{bot.id}:{bot.authorization_generation}"
@@ -448,6 +451,9 @@ class ChannelBotService:
                 data.command_token, key_version=sealed.key_version
             ),
             transcribe_voice_notes=data.transcribe_voice_notes,
+            feishu_edition=data.feishu_edition,
+            feishu_app_id=data.feishu_app_id,
+            feishu_tenant_key=data.feishu_tenant_key,
             teams_app_id=data.teams_app_id,
             teams_tenant_id=data.teams_tenant_id,
             whatsapp_phone_number_id=data.whatsapp_phone_number_id,
@@ -667,6 +673,13 @@ class ChannelBotService:
         certificate URLs beside the private key; only the address and the key
         sign, so only those are sealed.
         """
+        if platform == "feishu":
+            try:
+                return FeishuCredentials.decode(token).encode()
+            except ValueError:
+                raise refused_field(
+                    "token", "Supply app_secret, verification_token and encrypt_key as JSON"
+                ) from None
         if platform != "google_chat":
             if len(token) > 500:
                 raise refused_field("token", "A bot token is at most 500 characters")
@@ -1376,6 +1389,12 @@ class ChannelBotService:
                 "Say true or false - a null pair is what inherits now",
             )
         self._check_whatsapp_update(bot, data)
+        if {"feishu_edition", "feishu_app_id", "feishu_tenant_key"} & data.model_fields_set:
+            raise refused_field("feishu_edition", "Feishu/Lark registration identifiers are immutable")
+        if bot.platform == "feishu" and (
+            data.webhook_mode is False or data.webhook_url is not None or data.webhook_secret is not None
+        ):
+            raise refused_field("webhook_mode", "Feishu/Lark uses its generated webhook endpoint")
         update_data = writable(data, over=ChannelBot)
         if "ack_reaction" in update_data:
             self._check_imessage_reaction(bot.platform, update_data["ack_reaction"])

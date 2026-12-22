@@ -176,7 +176,7 @@ async def queue_message(db: AsyncSession, bot: ChannelBot, incoming: IncomingMes
     native_scope = (
         f"{identity_scope(bot)['server_url']}:"
         if incoming.platform == "matrix"
-        else f"{incoming.platform_chat_id}:"
+        else "" if incoming.platform == "feishu" else f"{incoming.platform_chat_id}:"
     )
     key = (
         None

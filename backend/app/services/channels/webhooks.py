@@ -31,6 +31,7 @@ INBOUND_PATHS: dict[str, str] = {
     "slack": "/api/v1/slack/{bot_id}/events",
     "mattermost": "/api/v1/mattermost/{bot_id}/webhook",
     "teams": "/api/v1/teams/{bot_id}/messages",
+    "feishu": "/api/v1/feishu/{bot_id}/events",
     "google_chat": "/api/v1/google-chat/{bot_id}/events",
     "sms": "/api/v1/sms/{bot_id}/webhook",
     "email": "/api/v1/email/{bot_id}/inbound",

@@ -125,7 +125,8 @@ class ChannelBotCreate(BaseSchema):
         max_length=TOKEN_MAX_LENGTH,
         description=(
             "The bot's credential. At most 500 characters, except a Google Chat bot's, "
-            "which is its service account's JSON key."
+            "which is its service account's JSON key, or a Feishu/Lark bot's JSON "
+            "bundle with app_secret, verification_token and encrypt_key."
         ),
     )
     webhook_mode: bool = False
@@ -176,6 +177,9 @@ class ChannelBotCreate(BaseSchema):
             "request from it carries. Mattermost bots only; sealed, never returned."
         ),
     )
+    feishu_edition: Literal["feishu", "lark"] | None = None
+    feishu_app_id: str | None = Field(default=None, pattern=r"^cli_[A-Za-z0-9_-]{1,60}$")
+    feishu_tenant_key: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,128}$")
     teams_app_id: str | None = Field(
         default=None,
         pattern=TEAMS_ID_PATTERN,
@@ -367,6 +371,19 @@ class ChannelBotCreate(BaseSchema):
         return self
 
     @model_validator(mode="after")
+    def _feishu_registration(self) -> ChannelBotCreate:
+        identifiers = (self.feishu_edition, self.feishu_app_id, self.feishu_tenant_key)
+        if self.platform == "feishu":
+            if None in identifiers:
+                raise ValueError("Feishu and Lark require an edition, app ID and tenant key")
+            if self.webhook_url is not None or self.webhook_secret is not None:
+                raise ValueError("Use the generated Feishu/Lark endpoint and its credential bundle")
+            self.webhook_mode = True
+        elif any(value is not None for value in identifiers):
+            raise ValueError("Feishu registration fields require the feishu platform")
+        return self
+
+    @model_validator(mode="after")
     def _a_gateway_bot_has_no_webhook(self) -> ChannelBotCreate:
         """A Discord or Matrix bot is reached over its own connection, never a webhook (#2079, #2081)."""
         if self.platform in STREAM_ONLY and (self.webhook_mode or self.webhook_secret is not None):
@@ -445,6 +462,9 @@ class ChannelBotUpdate(BaseSchema):
     `transcribe_voice_notes: false`, which refuses an explicit null.
     """
 
+    feishu_edition: Literal["feishu", "lark"] | None = None
+    feishu_app_id: str | None = None
+    feishu_tenant_key: str | None = None
     name: str | None = Field(default=None, max_length=255)
     token: str | None = Field(default=None, min_length=10, max_length=TOKEN_MAX_LENGTH)
     webhook_mode: bool | None = None
@@ -560,6 +580,9 @@ class ChannelBotRead(BaseSchema):
     """Whether voice notes are transcribed here at all; off wins over every pair."""
     has_command_token: bool = False
     # Identifiers, not secrets: the console builds the Teams app package from them.
+    feishu_edition: Literal["feishu", "lark"] | None = None
+    feishu_app_id: str | None = None
+    feishu_tenant_key: str | None = None
     teams_app_id: str | None = None
     teams_tenant_id: str | None = None
     # The number and its account are identifiers; the verify token is a boolean.
@@ -598,7 +621,7 @@ class ChannelBotRead(BaseSchema):
         """
         return (
             inbound_webhook_url(self.platform, self.id)
-            if self.platform in ("teams", "google_chat", "sms", "email")
+            if self.platform in ("teams", "google_chat", "sms", "email", "feishu")
             else None
         )
 

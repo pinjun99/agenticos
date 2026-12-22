@@ -72,6 +72,7 @@ class ChannelPrompt(Base, TimestampMixin):
         PG_UUID(as_uuid=True), ForeignKey("agent_runs.id", ondelete="CASCADE"), nullable=False
     )
     platform_chat_id: Mapped[str] = mapped_column(Text, nullable=False)
+    native_message_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     kind: Mapped[str] = mapped_column(String(16), nullable=False)
     approval_id: Mapped[uuid.UUID | None] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("tool_approvals.id", ondelete="CASCADE"), nullable=True

@@ -22,6 +22,8 @@ class IdentityScope(TypedDict, total=False):
 
 def identity_scope(bot: ChannelBot) -> IdentityScope:
     """Repository selectors derived from a trusted bot row, never the sender."""
+    if bot.platform == "feishu":
+        return {"server_url": f"{bot.feishu_edition}:{bot.feishu_app_id}:{bot.feishu_tenant_key}"}
     if bot.platform != "matrix":
         return {}
     return {"server_url": canonical_matrix_server(bot.api_base_url)}
