@@ -1,5 +1,5 @@
 ---
-source_sha: "10977944fe0e"
+source_sha: "22f4d88387ae"
 ---
 
 # Poner un agent donde la gente ya está { #putting-an-agent-where-people-already-are }
@@ -1798,6 +1798,32 @@ Un chat de grupo es privado para quienes están en él, así que se aplican esta
 El registro de ejecuciones conserva cada respuesta en cualquier caso. Para que tu
 memoria y tus conexiones no lleguen a un chat compartido, desactiva **Run as me**: la
 rutina se ejecuta entonces como el agente, solo con el acceso del propio agente.
+
+## Feishu y Lark { #feishu }
+
+1. Crea una aplicación personalizada en la [consola de Feishu](https://open.feishu.cn/app)
+   o en la [consola de Lark](https://open.larksuite.com/app). Habilita el bot y
+   anota el ID de la aplicación y la clave de la organización que la instala.
+2. Concede permiso para recibir mensajes directos y menciones en grupos,
+   consultar la información básica del bot, enviar mensajes como bot y subir
+   y descargar archivos de mensajes (`im:resource`).
+3. En **Canales → Añadir canal**, elige **Feishu / Lark** y la edición
+   correspondiente. Indica el ID de la aplicación y la clave de la organización.
+   Pega un objeto JSON con `app_secret`, `verification_token` y `encrypt_key`.
+   AgenticOS guarda las credenciales en la bóveda.
+4. Copia el endpoint HTTP del bot guardado. En **Events & Callbacks**, úsalo
+   como URL para ambas suscripciones de webhook. Activa el cifrado y suscríbete
+   a `im.message.receive_v1` y `card.action.trigger`. Publica e instala la
+   aplicación y vincula un agente publicado al bot.
+5. Envía `/link` por mensaje directo y confirma en la consola. Añade el bot a
+   un grupo y menciónalo en tu mensaje. Las respuestas, los archivos y las
+   tarjetas de aprobación o de preguntas permanecen en el hilo original.
+
+En la terminal usa `channel-add-bot --platform feishu --feishu-edition feishu`
+(o `--feishu-edition lark`) con `--name`, `--feishu-app-id`,
+`--feishu-tenant-key` y `--token-file` con la ruta al archivo JSON protegido
+de credenciales. El comando imprime el endpoint para la consola de desarrollador.
+
 
 ## Google Chat { #google-chat }
 

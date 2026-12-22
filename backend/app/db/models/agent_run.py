@@ -159,6 +159,7 @@ CHANNEL_SURFACES = frozenset(
         RunSurface.DISCORD,
         RunSurface.MATRIX,
         RunSurface.GOOGLE_CHAT,
+        RunSurface.FEISHU,
         RunSurface.SMS,
         RunSurface.EMAIL,
         RunSurface.IMESSAGE,

@@ -1,5 +1,5 @@
 ---
-source_sha: "10977944fe0e"
+source_sha: "22f4d88387ae"
 ---
 
 # Einen Agent dorthin bringen, wo die Menschen schon sind { #putting-an-agent-where-people-already-are }
@@ -1885,6 +1885,32 @@ Das Run-Protokoll behält jede Antwort in jedem Fall. Um Ihr Gedächtnis und Ihr
 Verbindungen aus einem gemeinsamen Chat herauszuhalten, schalten Sie **Als ich
 ausführen** (Run as me) aus: Die Routine läuft dann als der Agent, nur mit dessen
 eigenem Zugriff.
+
+## Feishu und Lark { #feishu }
+
+1. Erstelle eine benutzerdefinierte App in der [Feishu-Konsole](https://open.feishu.cn/app)
+   oder der [Lark-Konsole](https://open.larksuite.com/app). Aktiviere den Bot und
+   notiere die App-ID und den Mandantenschlüssel der Organisation, die sie installiert.
+2. Erteile der App Berechtigungen für Direktnachrichten an den Bot und
+   Gruppennachrichten mit Erwähnung, für Bot-Statusinformationen, für das Senden
+   als Bot und für das Hoch- und Herunterladen von Nachrichtendateien (`im:resource`).
+3. Wähle unter **Kanäle → Kanal hinzufügen** **Feishu / Lark** und die passende
+   Edition. Gib App-ID und Mandantenschlüssel ein. Füge ein JSON-Objekt mit
+   `app_secret`, `verification_token` und `encrypt_key` ein. AgenticOS speichert
+   die Zugangsdaten im Tresor.
+4. Kopiere den HTTP-Endpunkt des gespeicherten Bots. Nutze ihn unter **Events &
+   Callbacks** für beide Webhook-Abonnements. Aktiviere die Verschlüsselung und
+   abonniere `im.message.receive_v1` und `card.action.trigger`. Veröffentliche
+   und installiere die App und verknüpfe einen veröffentlichten Agenten mit dem Bot.
+5. Sende `/link` per Direktnachricht und bestätige in der Konsole. Füge den Bot
+   zur Gruppe hinzu und erwähne ihn in deiner Nachricht. Antworten, Dateien und
+   Karten für Freigaben oder Fragen bleiben im ursprünglichen Thread.
+
+Im Terminal nutze `channel-add-bot --platform feishu --feishu-edition feishu`
+(oder `--feishu-edition lark`) mit `--name`, `--feishu-app-id`,
+`--feishu-tenant-key` und `--token-file` für eine geschützte JSON-Datei mit den
+Zugangsdaten. Der Befehl gibt den Endpunkt für die Entwicklerkonsole aus.
+
 
 ## Google Chat { #google-chat }
 

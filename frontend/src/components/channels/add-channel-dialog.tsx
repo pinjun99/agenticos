@@ -46,6 +46,7 @@ import type {
   AnswerStyle,
   ChannelBotCreate,
   ChannelPlatform,
+  FeishuEdition,
   InheritedSpeechToText,
 } from "@/types/channels";
 import { MentionPolicyFields } from "./mention-policy-fields";
@@ -60,6 +61,7 @@ const PLATFORMS: readonly ChannelPlatform[] = [
   "slack",
   "teams",
   "google_chat",
+  "feishu",
   "telegram",
   "sms",
   "email",
@@ -83,6 +85,7 @@ const PLATFORM_LABEL: Record<ChannelPlatform, string> = {
   matrix: "Matrix",
   // i18n-exempt: a product's own name, written the same in every language
   google_chat: "Google Chat",
+  feishu: "Feishu / Lark",
   // i18n-exempt: a product\'s own name, written the same in every language
   whatsapp: "WhatsApp",
 };
@@ -100,6 +103,7 @@ const TOKEN_HINT: Record<ChannelPlatform, string> = {
   discord: "botTokenHintDiscord",
   matrix: "botTokenHintMatrix",
   google_chat: "botTokenHintGoogleChat",
+  feishu: "feishuCredentialsHint",
   whatsapp: "botTokenHintWhatsapp",
 };
 
@@ -171,6 +175,9 @@ export function AddChannelDialog({
   const [slackWebhook, setSlackWebhook] = useState(true);
   const [teamsAppId, setTeamsAppId] = useState("");
   const [teamsTenantId, setTeamsTenantId] = useState("");
+  const [feishuEdition, setFeishuEdition] = useState<FeishuEdition>("feishu");
+  const [feishuAppId, setFeishuAppId] = useState("");
+  const [feishuTenantKey, setFeishuTenantKey] = useState("");
   const [whatsappPhoneNumberId, setWhatsappPhoneNumberId] = useState("");
   const [whatsappAccountId, setWhatsappAccountId] = useState("");
   const [whatsappVerifyToken, setWhatsappVerifyToken] = useState("");
@@ -210,6 +217,12 @@ export function AddChannelDialog({
   // A Teams bot cannot sign in, nor recognise a token meant for it, without both.
   const missingTeamsIds =
     platform === "teams" && !(GUID.test(teamsAppId.trim()) && GUID.test(teamsTenantId.trim()));
+  const missingFeishuIds =
+    platform === "feishu" &&
+    !(
+      /^cli_[A-Za-z0-9_-]{1,60}$/.test(feishuAppId.trim()) &&
+      /^[A-Za-z0-9_-]{1,128}$/.test(feishuTenantKey.trim())
+    );
   // A WhatsApp bot cannot send without its number, believe a webhook without the
   // app secret, or be subscribed by Meta without the verify token.
   const missingWhatsapp =
@@ -229,6 +242,7 @@ export function AddChannelDialog({
     token.trim().length >= MIN_TOKEN &&
     !missingServerUrl &&
     !missingTeamsIds &&
+    !missingFeishuIds &&
     !missingRelaySecret &&
     !missingWhatsapp &&
     !badReaction &&
@@ -246,6 +260,9 @@ export function AddChannelDialog({
     setSlackWebhook(true);
     setTeamsAppId("");
     setTeamsTenantId("");
+    setFeishuEdition("feishu");
+    setFeishuAppId("");
+    setFeishuTenantKey("");
     setWhatsappPhoneNumberId("");
     setWhatsappAccountId("");
     setWhatsappVerifyToken("");
@@ -268,6 +285,9 @@ export function AddChannelDialog({
     setAppToken("");
     setTeamsAppId("");
     setTeamsTenantId("");
+    setFeishuEdition("feishu");
+    setFeishuAppId("");
+    setFeishuTenantKey("");
     setWhatsappPhoneNumberId("");
     setWhatsappAccountId("");
     setWhatsappVerifyToken("");
@@ -314,6 +334,14 @@ export function AddChannelDialog({
         ...(platform === "teams"
           ? { teams_app_id: teamsAppId.trim(), teams_tenant_id: teamsTenantId.trim() }
           : {}),
+        ...(platform === "feishu"
+          ? {
+              feishu_edition: feishuEdition,
+              feishu_app_id: feishuAppId.trim(),
+              feishu_tenant_key: feishuTenantKey.trim(),
+              webhook_mode: true,
+            }
+          : {}),
         ...(platform === "whatsapp"
           ? {
               whatsapp_phone_number_id: whatsappPhoneNumberId.trim(),
@@ -358,6 +386,8 @@ export function AddChannelDialog({
             "speech_to_text_secret_id",
             "teams_app_id",
             "teams_tenant_id",
+            "feishu_app_id",
+            "feishu_tenant_key",
             "whatsapp_phone_number_id",
             "whatsapp_account_id",
             "whatsapp_verify_token",
@@ -489,7 +519,9 @@ export function AddChannelDialog({
                         ? "emailAddress"
                         : platform === "google_chat"
                           ? "googleChatServiceAccountKey"
-                          : "botToken",
+                          : platform === "feishu"
+                            ? "feishuCredentials"
+                            : "botToken",
                     )}
                     htmlFor="channel-token"
                     error={errors.token}
@@ -507,6 +539,53 @@ export function AddChannelDialog({
                     />
                   </FormField>
                 </div>
+
+                {platform === "feishu" && (
+                  <div className="space-y-5">
+                    <FormField label={t("feishuEdition")} htmlFor="channel-feishu-edition" required>
+                      <Select
+                        value={feishuEdition}
+                        onValueChange={(value) => {
+                          if (value === "feishu" || value === "lark") setFeishuEdition(value);
+                        }}
+                      >
+                        <SelectTrigger id="channel-feishu-edition">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="feishu">Feishu (open.feishu.cn)</SelectItem>
+                          <SelectItem value="lark">Lark (open.larksuite.com)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormField>
+                    <FormField
+                      label={t("feishuAppId")}
+                      htmlFor="channel-feishu-app-id"
+                      error={errors.feishu_app_id}
+                      required
+                    >
+                      <Input
+                        id="channel-feishu-app-id"
+                        value={feishuAppId}
+                        onChange={(event) => setFeishuAppId(event.target.value)}
+                        autoComplete="off"
+                      />
+                    </FormField>
+                    <FormField
+                      label={t("feishuTenantKey")}
+                      htmlFor="channel-feishu-tenant-key"
+                      error={errors.feishu_tenant_key}
+                      required
+                    >
+                      <Input
+                        id="channel-feishu-tenant-key"
+                        value={feishuTenantKey}
+                        onChange={(event) => setFeishuTenantKey(event.target.value)}
+                        autoComplete="off"
+                      />
+                    </FormField>
+                  </div>
+                )}
 
                 {platform === "matrix" && (
                   <FormField
@@ -752,7 +831,7 @@ export function AddChannelDialog({
                   </>
                 )}
 
-                {platform !== "whatsapp" && (
+                {platform !== "whatsapp" && platform !== "feishu" && (
                   <MentionPolicyFields
                     idPrefix="channel"
                     platform={platform}

@@ -23,6 +23,7 @@ export type ExposureSurface =
   | "discord"
   | "matrix"
   | "google_chat"
+  | "feishu"
   | "imessage"
   | "whatsapp";
 

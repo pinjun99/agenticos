@@ -173,6 +173,7 @@ def _read_bot_token(token: str | None, token_file: TextIO | None) -> str:
             "discord",
             "matrix",
             "google_chat",
+            "feishu",
             "sms",
             "email",
             "imessage",
@@ -243,6 +244,11 @@ def _read_bot_token(token: str | None, token_file: TextIO | None) -> str:
     default=None,
     help="The token Meta's webhook handshake presents; you choose it. WhatsApp only.",
 )
+@click.option(
+    "--feishu-edition", type=click.Choice(["feishu", "lark"]), help="Feishu/Lark edition."
+)
+@click.option("--feishu-app-id", help="Feishu/Lark custom app ID.")
+@click.option("--feishu-tenant-key", help="Feishu/Lark tenant key.")
 @_org_option
 def channel_add_bot(
     platform: str,
@@ -259,6 +265,9 @@ def channel_add_bot(
     whatsapp_phone_number_id: str | None,
     whatsapp_account_id: str | None,
     whatsapp_verify_token: str | None,
+    feishu_edition: Literal["feishu", "lark"] | None,
+    feishu_app_id: str | None,
+    feishu_tenant_key: str | None,
 ) -> None:
     """Encrypt the bot token and register the bot in the database.
 
@@ -285,6 +294,9 @@ def channel_add_bot(
                 whatsapp_phone_number_id=whatsapp_phone_number_id,
                 whatsapp_account_id=whatsapp_account_id,
                 whatsapp_verify_token=whatsapp_verify_token,
+                feishu_edition=feishu_edition,
+                feishu_app_id=feishu_app_id,
+                feishu_tenant_key=feishu_tenant_key,
             )
         except ValidationError:
             # Pydantic model errors can carry the full credential-bearing input.
@@ -300,7 +312,7 @@ def channel_add_bot(
         info(f"  Mode     : {mode}")
         if api_base_url:
             info(f"  Server   : {api_base_url}")
-        if webhook_secret or platform in ("teams", "google_chat", "whatsapp"):
+        if webhook_secret or platform in ("teams", "google_chat", "whatsapp", "feishu"):
             info(f"  Webhook  : {inbound_webhook_url(platform, bot.id)}")
 
     asyncio.run(_run())

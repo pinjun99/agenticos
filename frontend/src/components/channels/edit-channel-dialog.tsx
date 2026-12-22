@@ -57,6 +57,7 @@ const PLATFORM_LABEL: Record<ChannelPlatform, string> = {
   whatsapp: "WhatsApp",
   // i18n-exempt: a product's own name, written the same in every language
   google_chat: "Google Chat",
+  feishu: "Feishu / Lark",
 };
 
 const MAX_NAME = 255;
@@ -389,7 +390,9 @@ function BotEditForm({ bot, onOpenChange, onSubmit, isPending }: BotEditFormProp
               label={t("replaceBotToken")}
               htmlFor="edit-channel-token"
               error={errors.token ?? (shortToken ? t("tokenTooShort") : undefined)}
-              description={t("credentialStored")}
+              description={t(
+                bot.platform === "feishu" ? "feishuCredentialsHint" : "credentialStored",
+              )}
             >
               <Input
                 id="edit-channel-token"
@@ -495,7 +498,9 @@ function BotEditForm({ bot, onOpenChange, onSubmit, isPending }: BotEditFormProp
             />
           )}
           {bot.platform === "sms" && <SmsSetup bot={bot} />}
-          {bot.platform === "google_chat" && <GoogleChatSetup bot={bot} />}
+          {(bot.platform === "google_chat" || bot.platform === "feishu") && (
+            <MessagingEndpoint bot={bot} />
+          )}
           {bot.platform === "email" && (
             <EmailSetup
               bot={bot}
@@ -622,7 +627,7 @@ function BotEditForm({ bot, onOpenChange, onSubmit, isPending }: BotEditFormProp
               onChange={(discordGuilds) => setDraft((current) => ({ ...current, discordGuilds }))}
             />
           )}
-          {!whatsapp && (
+          {!whatsapp && bot.platform !== "feishu" && (
             <MentionPolicyFields
               idPrefix="edit-channel"
               platform={bot.platform}
@@ -785,17 +790,19 @@ function SmsSetup({ bot }: { bot: ChannelBot }) {
   );
 }
 
-/**
- * A Google Chat bot: its endpoint goes into the Chat app's configuration, both as
- * the HTTP endpoint URL and as the authentication audience Google signs each event for.
- */
-function GoogleChatSetup({ bot }: { bot: ChannelBot }) {
+/** The endpoint to paste into the app's event configuration. */
+function MessagingEndpoint({ bot }: { bot: ChannelBot }) {
   const t = useTranslations("pages.channels");
   if (!bot.messaging_endpoint) return null;
+  const isFeishu = bot.platform === "feishu";
   return (
     <div className="border-border space-y-1 rounded-lg border p-3">
       <p className="text-sm font-medium">{t("googleChatEndpoint")}</p>
-      <p className="text-muted-foreground text-xs">{t("googleChatEndpointHint")}</p>
+      <p className="text-muted-foreground text-xs">
+        {isFeishu
+          ? t("feishuEndpointHint", { edition: bot.feishu_edition === "lark" ? "Lark" : "Feishu" })
+          : t("googleChatEndpointHint")}
+      </p>
       <code className="bg-muted block rounded-md px-2 py-1.5 text-xs break-all">
         {bot.messaging_endpoint}
       </code>

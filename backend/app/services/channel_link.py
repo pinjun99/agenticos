@@ -129,14 +129,16 @@ class ChannelLinkService:
         propagate it would answer a bot with a 500 and the sender with silence.
         """
         scope: IdentityScope = {}
-        if incoming.platform == "matrix":
+        if incoming.platform in ("matrix", "feishu"):
             bot = await channel_bot_repo.get_for_inbound(self.db, UUID(incoming.bot_id))
-            if bot is None or bot.platform != "matrix":
+            if bot is None or bot.platform != incoming.platform:
                 raise NotFoundError(
-                    message="The Matrix bot is unavailable", details={"bot_id": incoming.bot_id}
+                    message="The channel bot is unavailable", details={"bot_id": incoming.bot_id}
                 )
             scope = identity_scope(bot)
-            if incoming.raw.get("server_url") != scope.get("server_url"):
+            if incoming.platform == "matrix" and incoming.raw.get("server_url") != scope.get(
+                "server_url"
+            ):
                 raise AuthorizationError(
                     message="The Matrix message does not belong to this homeserver"
                 )
@@ -184,7 +186,7 @@ class ChannelLinkService:
         )
         if request is not None and (
             request.confirmed_user_id not in (None, user_id)
-            or (request.platform == "matrix" and not request.server_url)
+            or (request.platform in ("matrix", "feishu") and not request.server_url)
         ):
             return None
         return request
@@ -297,7 +299,7 @@ class ChannelLinkService:
         # otherwise collide on the identity's unique key and 500 the confirm (#1113).
         # The upsert leaves an existing user_id alone, so the link is the update below.
         scope: IdentityScope = (
-            {"server_url": request.server_url} if request.platform == "matrix" else {}
+            {"server_url": request.server_url} if request.platform in ("matrix", "feishu") else {}
         )
         identity = await channel_identity_repo.get_or_create(
             self.db,

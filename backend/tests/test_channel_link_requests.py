@@ -1101,3 +1101,52 @@ async def test_a_matrix_link_requires_a_live_matrix_bot(platform):
         pytest.raises(NotFoundError),
     ):
         await ChannelLinkService(_db()).request(incoming)
+
+
+@pytest.mark.parametrize("edition", ["feishu", "lark"])
+async def test_feishu_link_uses_the_same_authority_for_request_confirmation_and_admission(
+    edition: str,
+):
+    bot = SimpleNamespace(
+        platform="feishu",
+        feishu_edition=edition,
+        feishu_app_id="cli_test",
+        feishu_tenant_key="tenant_test",
+    )
+    incoming = _incoming()
+    incoming.platform = "feishu"
+    user_id = uuid.uuid4()
+    identity = MagicMock(user_id=user_id, vouch_declined=False, vouched_username=None)
+    identities = AsyncMock(return_value=identity)
+    service = ChannelLinkService(_db())
+    with (
+        patch(
+            "app.services.channel_link.channel_bot_repo.get_for_inbound",
+            AsyncMock(return_value=bot),
+        ),
+        patch(
+            "app.services.channel_link.channel_link_request_repo.delete_for_identity", AsyncMock()
+        ),
+        patch(
+            "app.services.channel_link.channel_link_request_repo.create",
+            AsyncMock(side_effect=lambda _db, **fields: _request(**fields)),
+        ) as create,
+        patch(
+            "app.services.channel_link.channel_link_request_repo.delete_by_id",
+            AsyncMock(return_value=True),
+        ),
+        patch("app.services.channel_link.channel_identity_repo.get_or_create", identities),
+        patch("app.services.channel_link.message_rating_repo.adopt_channel_ratings", AsyncMock()),
+        patch("app.services.channels.router.member_locale", AsyncMock(return_value="en")),
+    ):
+        url = await service.request(incoming)
+        pending = _request(**create.await_args.kwargs)
+        with patch(
+            "app.services.channel_link.channel_link_request_repo.get_valid",
+            AsyncMock(return_value=pending),
+        ):
+            assert await service.confirm(url.rsplit("/", 1)[1], user_id) is pending
+        assert await ChannelMessageRouter()._resolve_identity(incoming, bot, service.db) is identity
+    scope = f"{edition}:cli_test:tenant_test"
+    assert pending.server_url == scope
+    assert [call.kwargs["server_url"] for call in identities.await_args_list] == [scope, scope]

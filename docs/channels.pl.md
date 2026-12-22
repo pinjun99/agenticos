@@ -1,5 +1,5 @@
 ---
-source_sha: "10977944fe0e"
+source_sha: "22f4d88387ae"
 ---
 
 # Postawić agenta tam, gdzie ludzie już są { #putting-an-agent-where-people-already-are }
@@ -1760,6 +1760,32 @@ Czat grupowy jest prywatny dla jego uczestników, więc obowiązują te zasady:
 Dziennik runów i tak zachowuje każdą odpowiedź. Aby Twoja pamięć i połączenia nie
 trafiały do wspólnego czatu, wyłącz **Uruchamiaj jako ja** (Run as me): rutyna działa
 wtedy jako agent, tylko z dostępem samego agenta.
+
+## Feishu i Lark { #feishu }
+
+1. Utwórz aplikację niestandardową w [konsoli Feishu](https://open.feishu.cn/app)
+   lub [konsoli Lark](https://open.larksuite.com/app). Włącz bota i zapisz
+   identyfikator aplikacji oraz klucz organizacji, która ją instaluje.
+2. Nadaj aplikacji uprawnienia do odbioru wiadomości prywatnych i wzmianek
+   grupowych, odczytu podstawowych danych bota, wysyłania wiadomości oraz
+   przesyłania i pobierania plików wiadomości (`im:resource`).
+3. W **Kanały → Dodaj kanał** wybierz **Feishu / Lark** i odpowiednią edycję.
+   Wpisz identyfikator aplikacji i klucz organizacji. Wklej obiekt JSON z polami
+   `app_secret`, `verification_token` i `encrypt_key`. AgenticOS przechowuje go
+   w sejfie.
+4. Skopiuj adres HTTP zapisanego bota. W sekcji **Events & Callbacks** użyj go
+   w obu subskrypcjach webhooków. Włącz szyfrowanie i zasubskrybuj
+   `im.message.receive_v1` i `card.action.trigger`. Opublikuj i zainstaluj
+   aplikację, a potem przypisz botowi opublikowanego agenta.
+5. Wyślij `/link` w rozmowie prywatnej i potwierdź w konsoli. Dodaj bota do
+   grupy i oznacz go w wiadomości. Odpowiedzi, pliki i karty zatwierdzeń lub
+   pytań pozostają w wątku.
+
+W terminalu użyj `channel-add-bot --platform feishu --feishu-edition feishu`
+(lub `--feishu-edition lark`) z opcjami `--name`, `--feishu-app-id`,
+`--feishu-tenant-key` i `--token-file` wskazującym chroniony plik JSON
+z danymi uwierzytelniającymi. Polecenie wypisze adres dla konsoli deweloperskiej.
+
 
 ## Google Chat { #google-chat }
 

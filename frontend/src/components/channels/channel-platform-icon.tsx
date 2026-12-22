@@ -18,6 +18,7 @@ const MARKS = {
   matrix: brandMark("matrix"),
   whatsapp: brandMark("whatsapp"),
   google_chat: brandMark("googlechat"),
+  feishu: MessageSquare,
 } as const;
 
 /**

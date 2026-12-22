@@ -21,7 +21,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from app.db.models.agent_run import RunSurface
+from app.db.models.agent_run import CHANNEL_SURFACES, RunSurface
 from app.services.channels.mentions import _SURFACES
 
 pytestmark = pytest.mark.anyio
@@ -55,6 +55,7 @@ class TestEveryMemberIsAssignedBySomething:
             "discord",
             "matrix",
             "google_chat",
+            "feishu",
             "schedule",
             "eval",
             "workflow",
@@ -89,12 +90,15 @@ class TestEveryMemberIsAssignedBySomething:
             "discord",
             "matrix",
             "google_chat",
+            "feishu",
             "sms",
             "email",
             "imessage",
             "whatsapp",
         }
         assert _SURFACES["mattermost"] is RunSurface.MATTERMOST
+        assert _SURFACES["feishu"] is RunSurface.FEISHU
+        assert RunSurface.FEISHU in CHANNEL_SURFACES
 
 
 def _one_session() -> Any:

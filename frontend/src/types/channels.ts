@@ -13,10 +13,13 @@ export type ChannelPlatform =
   | "discord"
   | "matrix"
   | "google_chat"
+  | "feishu"
   | "sms"
   | "email"
   | "imessage"
   | "whatsapp";
+
+export type FeishuEdition = "feishu" | "lark";
 
 /** How a streamed answer shows its tool calls: one row each, or one plan (#2084). */
 export type StepDisplay = "timeline" | "plan";
@@ -147,6 +150,9 @@ export interface ChannelBot extends AnswerStyle {
    */
   teams_app_id?: string | null;
   teams_tenant_id?: string | null;
+  feishu_edition?: FeishuEdition | null;
+  feishu_app_id?: string | null;
+  feishu_tenant_key?: string | null;
   /** Teams only: the messaging endpoint to paste into the Azure Bot resource. */
   messaging_endpoint?: string | null;
   /**
@@ -279,6 +285,9 @@ export interface ChannelBotCreate {
   teams_app_id?: string;
   /** Teams only, and required there: the tenant the single-tenant bot is registered in. */
   teams_tenant_id?: string;
+  feishu_edition?: FeishuEdition;
+  feishu_app_id?: string;
+  feishu_tenant_key?: string;
   /** WhatsApp only, and required there: the business phone number's Cloud API id. */
   whatsapp_phone_number_id?: string;
   /** WhatsApp only, and required there: the WhatsApp Business Account that owns it. */

@@ -254,13 +254,14 @@ async def test_no_session_is_open_while_the_adapter_sends() -> None:
 
 async def test_ensuring_adapters_registers_each_platform_once_and_starts_nothing() -> None:
     from app.services.channels.discord import DiscordAdapter
+    from app.services.channels.feishu import FeishuAdapter
     from app.services.channels.mattermost import MattermostAdapter
     from app.services.channels.slack import SlackAdapter
     from app.services.channels.teams import TeamsAdapter
     from app.services.channels.telegram import TelegramAdapter
     from app.services.channels.whatsapp import WhatsAppAdapter
 
-    platforms = ["slack", "telegram", "mattermost", "discord", "teams", "whatsapp"]
+    platforms = ["slack", "telegram", "mattermost", "discord", "teams", "whatsapp", "feishu"]
     with patch.dict(_adapters, {}, clear=True):
         started = [
             patch.object(cls, name, AsyncMock())
@@ -271,6 +272,7 @@ async def test_ensuring_adapters_registers_each_platform_once_and_starts_nothing
                 DiscordAdapter,
                 TeamsAdapter,
                 WhatsAppAdapter,
+                FeishuAdapter,
             )
             for name in ("start_polling", "stop_polling")
             if hasattr(cls, name)

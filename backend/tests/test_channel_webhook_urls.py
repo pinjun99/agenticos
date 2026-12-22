@@ -96,3 +96,49 @@ def test_a_trailing_slash_on_the_base_does_not_double_up(monkeypatch: pytest.Mon
     monkeypatch.setattr(settings, "PUBLIC_BASE_URL", "https://api.example.com/")
     url = inbound_webhook_url("telegram", uuid.uuid4())
     assert url.startswith("https://api.example.com/api/v1/")
+
+
+@pytest.mark.parametrize("edition", ["feishu", "lark"])
+def test_feishu_cli_registers_the_selected_edition_and_prints_its_endpoint(monkeypatch, edition):
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from click.testing import CliRunner
+
+    bot_id = uuid.uuid4()
+    create = AsyncMock(return_value=SimpleNamespace(id=bot_id))
+
+    @asynccontextmanager
+    async def service(_org):
+        yield SimpleNamespace(create=create)
+
+    monkeypatch.setattr("app.commands.channel._channel_service", service)
+    bundle = '{"app_secret":"fixture","verification_token":"verify","encrypt_key":"key"}'
+    result = CliRunner().invoke(
+        channel_add_bot,
+        [
+            "--platform",
+            "feishu",
+            "--feishu-edition",
+            edition,
+            "--name",
+            "Helper",
+            "--feishu-app-id",
+            "cli_fixture",
+            "--feishu-tenant-key",
+            "tenant_fixture",
+            "--token-file",
+            "-",
+        ],
+        input=bundle,
+    )
+    assert result.exit_code == 0, result.output
+    [data] = create.await_args.args
+    assert (data.feishu_edition, data.feishu_app_id, data.feishu_tenant_key) == (
+        edition,
+        "cli_fixture",
+        "tenant_fixture",
+    )
+    assert data.webhook_mode
+    assert inbound_webhook_url("feishu", bot_id) in result.output

@@ -138,3 +138,56 @@ describe("editing a Google Chat bot", () => {
     expect(screen.queryByText("HTTP endpoint URL")).not.toBeInTheDocument();
   });
 });
+
+describe("registering a Feishu or Lark bot", () => {
+  it("requires the app and tenant IDs and submits the registration", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<AddChannelDialog open onOpenChange={vi.fn()} onSubmit={onSubmit} isPending={false} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Feishu / Lark" }));
+    const credentials = JSON.stringify({
+      app_secret: "test-app",
+      verification_token: "test-verification",
+      encrypt_key: "test-encryption",
+    });
+    type("Name", "Helper");
+    type("App credentials (JSON)", credentials);
+    type("App ID", "cli_fixture");
+    const register = screen.getByRole("button", { name: "Register" });
+    expect(register).toBeDisabled();
+    type("Tenant key", "fixture-tenant");
+    expect(screen.getByRole("combobox", { name: /Edition/ })).toHaveTextContent("Feishu");
+
+    fireEvent.click(register);
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          platform: "feishu",
+          feishu_edition: "feishu",
+          feishu_app_id: "cli_fixture",
+          feishu_tenant_key: "fixture-tenant",
+          webhook_mode: true,
+          token: credentials,
+        }),
+      ),
+    );
+  });
+
+  it("shows the subscription endpoint for a Lark registration", () => {
+    const endpoint = "https://agenticos.acme.com/api/v1/feishu/b1/events";
+    render(
+      <EditChannelDialog
+        bot={googleChatBot({
+          platform: "feishu",
+          feishu_edition: "lark",
+          messaging_endpoint: endpoint,
+        })}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn()}
+        isPending={false}
+      />,
+    );
+    expect(screen.getByText(endpoint)).toBeVisible();
+    expect(screen.getByText(/In the Lark developer console/)).toBeVisible();
+  });
+});

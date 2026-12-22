@@ -19,6 +19,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Added
+
+- Connect a Feishu or Lark custom-app bot for direct messages, group mentions,
+  files, and approval and question cards. Replies and continuations stay in
+  the originating thread. See [Feishu and Lark](docs/channels.md#feishu).
+
 ## [1.131.0] - 2026-12-21
 
 ### Added

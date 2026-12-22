@@ -328,6 +328,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[LifespanState]:
     from app.services.channels.mattermost import MattermostAdapter
     from app.services.channels.slack import SlackAdapter
     from app.services.channels.email import EmailAdapter
+    from app.services.channels.feishu import FeishuAdapter
     from app.services.channels.google_chat import GoogleChatAdapter
     from app.services.channels.imessage import ImessageAdapter
     from app.services.channels.sms import SmsAdapter
@@ -363,6 +364,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[LifespanState]:
     # Google Chat posts every event to the app's endpoint; nothing to open.
     _google_chat_adapter = GoogleChatAdapter()
     register_adapter(_google_chat_adapter)
+    _feishu_adapter = FeishuAdapter()
+    register_adapter(_feishu_adapter)
 
     # SMS arrives only by webhook and holds no connection to open (#2082).
     sms_prompts.configure(redis_client)
@@ -459,6 +462,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[LifespanState]:
         _slack_adapter,
         _teams_adapter,
         _google_chat_adapter,
+        _feishu_adapter,
         _sms_adapter,
         _email_adapter,
         _imessage_adapter,

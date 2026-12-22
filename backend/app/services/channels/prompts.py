@@ -40,6 +40,7 @@ from app.db.models.channel_bot import ChannelBot
 from app.db.models.channel_prompt import APPROVAL, FOLLOW_UP, QUESTION, ChannelPrompt
 from app.repositories import (
     agent_run_repo,
+    background_job,
     channel_bot_repo,
     channel_identity_repo,
     channel_prompt_repo,
@@ -565,20 +566,16 @@ class ChannelPrompts:
         if ctx is None:
             await say(LINK_FIRST)
             return
-        if prompt.multi_select and choice is not None and choice < len(prompt.choices):
-            try:
-                picked = await self._toggle(ctx, prompt, choice)
-            except AppException as exc:
-                await self._close_if_decided_elsewhere(ctx, prompt)
-                await say(exc.message)
+        # The claimed prompt row serializes duplicate callbacks in the receiving
+        # transaction. Retain the delivery key after the job has run as well.
+        delivery_key = None
+        if press.platform == "feishu" and press.delivery_id:
+            delivery_key = f"feishu-press:{bot.id}:{prompt.id}:{press.delivery_id}"
+            if await background_job.get_by_idempotency_key(
+                self.db, organization_id=bot.organization_id, idempotency_key=delivery_key
+            ):
                 return
-            if adapter.buttons_outlive_a_press:
-                await say(_picked_so_far(picked))
-            else:
-                await adapter.send_prompt(
-                    token,
-                    self._message(bot, prompt, _picked_so_far(picked), skippable=True),
-                )
+        elif await self._take_pick(bot, prompt, adapter, token, ctx, choice):
             return
         if in_chat_queue:
             await self._take_press(bot, prompt, press, choice, ctx=ctx, token=token)
@@ -606,8 +603,12 @@ class ChannelPrompts:
             concurrency_key=conversation_queue(bot.id, prompt.platform_chat_id),
             # One waiting press per person and prompt: pressing again while it
             # waits adds nothing, so repeated presses cannot pile up in the chat.
-            dedupe_key=f"channel-press:{prompt.id}:{press.platform_user_id}",
+            # Feishu identifies each click. Distinct picks must keep their order.
+            dedupe_key=None
+            if delivery_key
+            else f"channel-press:{prompt.id}:{press.platform_user_id}",
             dedupe_active=True,
+            idempotency_key=delivery_key,
         )
 
     async def continue_press(self, job: ChannelPress) -> None:
@@ -653,7 +654,37 @@ class ChannelPrompts:
         if ctx is None:
             await _sayer(adapter, token, bot, prompt.platform_chat_id)(LINK_FIRST)
             return
+        if press.platform == "feishu" and await self._take_pick(
+            bot, prompt, adapter, token, ctx, choice
+        ):
+            return
         await self._take_press(bot, prompt, press, choice, ctx=ctx, token=token)
+
+    async def _take_pick(
+        self,
+        bot: ChannelBot,
+        prompt: ChannelPrompt,
+        adapter: ChannelAdapter,
+        token: str,
+        ctx: AuthContext,
+        choice: int | None,
+    ) -> bool:
+        if not prompt.multi_select or choice is None or choice >= len(prompt.choices):
+            return False
+        say = _sayer(adapter, token, bot, prompt.platform_chat_id)
+        try:
+            picked = await self._toggle(ctx, prompt, choice)
+        except AppException as exc:
+            await self._close_if_decided_elsewhere(ctx, prompt)
+            await say(exc.message)
+        else:
+            if adapter.buttons_outlive_a_press:
+                await say(_picked_so_far(picked))
+            else:
+                await adapter.send_prompt(
+                    token, self._message(bot, prompt, _picked_so_far(picked), skippable=True)
+                )
+        return True
 
     async def _take_press(
         self,

@@ -1724,6 +1724,32 @@ The run log keeps every answer either way. To keep your own memory and connectio
 out of a shared chat, turn off **Run as me**: the routine then runs as the agent,
 with only the agent's own access.
 
+## Feishu and Lark { #feishu }
+
+1. Create a custom app in the [Feishu developer console](https://open.feishu.cn/app)
+   or the [Lark developer console](https://open.larksuite.com/app). Enable its bot
+   capability. Note the app ID and the tenant key of the organization installing it.
+2. Grant the app permissions to read DMs sent to the bot, receive group messages
+   that mention it, read the bot's basic information, send messages as the bot,
+   and upload and download message resources (`im:resource`).
+3. In **Channels → Add channel**, select **Feishu / Lark** and the matching edition.
+   Enter the app ID and tenant key. Paste a JSON credential bundle with
+   `app_secret`, `verification_token`, and `encrypt_key` from the developer
+   console. AgenticOS stores the bundle in the vault.
+4. Open the saved bot and copy its HTTP endpoint. In **Events & Callbacks**,
+   use it as the request URL for both webhook subscriptions. Enable encrypted
+   delivery and subscribe to `im.message.receive_v1` and `card.action.trigger`.
+   Publish and install the app, then bind one published agent to the bot.
+5. Send `/link` in a DM and confirm in the console. In a group, add the bot and
+   mention it in your message. Group replies, files, and approval or question
+   cards stay in the originating thread.
+
+For terminal setup, use `channel-add-bot --platform feishu --feishu-edition feishu`
+(or `--feishu-edition lark`), plus `--name`, `--feishu-app-id`,
+`--feishu-tenant-key` and `--token-file` pointing to a protected JSON credential
+file. The command prints the endpoint to paste into the developer console.
+
+
 ## Google Chat { #google-chat }
 
 Register a standalone Chat app in a Google Cloud project with a Google Workspace
