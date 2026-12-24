@@ -189,44 +189,138 @@ class TestItCancelsAndReportsAndNothingElse:
 
 
 class TestApprovedDeploy:
-    def test_approved_commit_is_deployed_under_the_host_lock(
+    def test_legacy_ssh_secret_cannot_enable_the_locked_workflow(
         self, deploy: dict[str, Any], tmp_path: Path
     ) -> None:
-        if shutil.which("flock") is None:
-            pytest.skip("flock is not installed")
-
         steps = deploy["jobs"]["deploy"]["steps"]
-        script = next(step["run"] for step in steps if step.get("name") == "Deploy")
-        ssh = tmp_path / "ssh"
-        ssh.write_text('#!/bin/bash\nexec bash -c "${!#}"\n')
-        ssh.chmod(0o755)
-        scripts = tmp_path / "scripts"
-        scripts.mkdir()
-        (scripts / "deploy.sh").write_text(
-            '[ "$APP_DIR" = /test/app ] && [ "$1" = abcdef123 ] || exit 1\n'
-            'if flock --nonblock "$HOME/.agenticos-deploy.lock" true; then exit 1; fi\n'
-        )
-
+        authorize = next(step for step in steps if step.get("name") == "Authorize")
+        assert authorize["env"]["DEPLOY_SSH_KEY"] == "${{ secrets.DEPLOY_LOCKED_SSH_KEY }}"
         result = subprocess.run(
-            ["/bin/bash", "-c", script],
-            cwd=tmp_path,
-            env={
-                **os.environ,
-                "PATH": f"{tmp_path}:{os.environ['PATH']}",
-                "HOME": str(tmp_path),
-                "DEPLOY_HOST": "test",
-                "DEPLOY_USER": "test",
-                "APP_DIR": "/test/app",
-                "SHA": "abcdef123",
-                "GITHUB_RUN_ID": "104",
-                "GITHUB_RUN_ATTEMPT": "1",
-            },
+            ["/bin/bash", "-c", authorize["run"]],
+            env={**os.environ, "HOME": str(tmp_path), "DEPLOY_SSH_KEY": ""},
             capture_output=True,
             text=True,
             timeout=10,
         )
+        assert result.returncode != 0
+        assert "Complete the locked deploy SSH key cutover" in result.stderr
+        assert not (tmp_path / ".ssh").exists()
+
+    def test_release_deploys_and_public_checks_share_the_host_lock(
+        self, deploy: dict[str, Any], tmp_path: Path
+    ) -> None:
+        flock = shutil.which("flock")
+        git_path = shutil.which("git")
+        if flock is None or git_path is None:
+            pytest.skip("flock and git are required")
+
+        steps = deploy["jobs"]["deploy"]["steps"]
+        script = next(step["run"] for step in steps if step.get("name") == "Deploy")
+        binaries = tmp_path / "bin"
+        binaries.mkdir()
+        check_lock = 'if flock --nonblock "$HOME/.agenticos-deploy.lock" true; then exit 1; fi\n'
+        for name, body in {
+            "ssh": '#!/bin/bash\ncd "$HOME" || exit 1\nIN_SSH=1 exec bash -c "${!#}"\n',
+            "curl": (
+                '#!/bin/bash\n[ -z "${IN_SSH:-}" ] || exit 1\n'
+                + check_lock
+                + 'printf "%s\\n" "${!#}" >> "$HOME/probes"\n'
+                '[[ "${!#}" != https://unreachable.test ]] || exit 22\n'
+                'echo \'{"status":"ok"}\'\n'
+            ),
+            "df": "#!/bin/bash\nprintf 'Filesystem Total Used Available\nstore 99999999 0 10485760\n'\n",
+            "docker": (
+                "#!/bin/bash\n" + check_lock + 'printf "%s\\n" "$*" >> "$HOME/docker-calls"\n'
+                'case "$1 $2" in\n'
+                '  "info --format") echo /docker-store ;;\n'
+                '  "inspect -f") echo healthy ;;\n'
+                '  "image inspect") echo test-image ;;\n'
+                '  "compose --env-file") [[ " $* " != *" ps "* ]] || echo test-container ;;\n'
+                "esac\n"
+            ),
+        }.items():
+            executable = binaries / name
+            executable.write_text(body)
+            executable.chmod(0o755)
+
+        origin = tmp_path / "origin"
+        origin.mkdir()
+
+        def git(directory: Path, *args: str) -> str:
+            return subprocess.check_output(
+                [git_path, "-C", str(directory), *args], text=True, timeout=10
+            ).strip()
+
+        git(origin, "init", "-q")
+        git(origin, "config", "user.name", "Deploy test")
+        git(origin, "config", "user.email", "deploy@example.test")
+        git(origin, "commit", "--allow-empty", "-qm", "older release")
+        older = git(origin, "rev-parse", "HEAD")
+        app = tmp_path / "app"
+        git(tmp_path, "clone", "-q", str(origin), str(app))
+        git(origin, "commit", "--allow-empty", "-qm", "newer release")
+        newer = git(origin, "rev-parse", "HEAD")
+        (app / "backend").mkdir()
+        (app / "backend/.env").write_text("SUBSCRIPTION_GATEWAY_TOKEN=\n")
+        docker_calls = tmp_path / "docker-calls"
+        probes = tmp_path / "probes"
+
+        def run(
+            sha: str, run_id: str, *, forward_only: str = "true", site: str = "https://site.test"
+        ) -> subprocess.CompletedProcess[str]:
+            result = subprocess.run(
+                ["/bin/bash", "-c", script],
+                cwd=REPO_ROOT,
+                env={
+                    **os.environ,
+                    "PATH": f"{binaries}:{os.environ['PATH']}",
+                    "HOME": str(tmp_path),
+                    "DEPLOY_HOST": "test",
+                    "DEPLOY_USER": "test",
+                    "APP_DIR": str(app),
+                    "SHA": sha,
+                    "GITHUB_RUN_ID": run_id,
+                    "GITHUB_RUN_ATTEMPT": "1",
+                    "FORWARD_ONLY": forward_only,
+                    "API_URL": "https://api.test",
+                    "SITE_URL": site,
+                },
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            assert not (tmp_path / f".agenticos-deploy.{run_id}.1.sh").exists()
+            return result
+
+        result = run(newer, "104")
         assert result.returncode == 0, result.stderr
-        assert not (tmp_path / ".agenticos-deploy.104.1.sh").exists()
+        assert probes.read_text().splitlines() == [
+            "https://api.test/api/v1/health/ready",
+            "https://site.test",
+        ]
+
+        deployed_calls = docker_calls.read_text()
+        result = run(older, "103")
+        assert result.returncode != 0
+        assert "Refusing release" in result.stderr
+        assert git(app, "rev-parse", "HEAD") == newer
+        assert docker_calls.read_text() == deployed_calls
+        assert len(probes.read_text().splitlines()) == 2
+
+        # A failed probe still fails the job and releases the lock.
+        result = run(newer, "105", site="https://unreachable.test")
+        assert result.returncode != 0
+        assert probes.read_text().splitlines()[-1] == "https://unreachable.test"
+        subprocess.run(
+            [flock, "--nonblock", str(tmp_path / ".agenticos-deploy.lock"), "true"],
+            check=True,
+            timeout=10,
+        )
+
+        # A manual dispatch can still deliberately roll back.
+        result = run(older, "106", forward_only="false")
+        assert result.returncode == 0, result.stderr
+        assert git(app, "rev-parse", "HEAD") == older
 
     def test_the_ssh_session_keeps_itself_alive(self, deploy: dict[str, Any]) -> None:
         """`deploy.sh` waits up to twenty minutes for a merge's images and prints

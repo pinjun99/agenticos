@@ -381,6 +381,15 @@ if [ -n "$(env_value SANDBOXD_TOKEN)" ]; then
   export DOCKER_GID
 fi
 
+say "Fetching $SHA"
+git fetch --prune --quiet origin
+# The GitHub workflow checks this under the host lock. A manual dispatch can
+# opt into rollback.
+if [[ "${FORWARD_ONLY:-false}" == true ]] && ! git merge-base --is-ancestor HEAD "$SHA"; then
+  echo "Refusing release $SHA: it does not contain the current checkout. Dispatch with allow_rollback=true to roll back." >&2
+  exit 1
+fi
+
 # Subscription accounts are on by default: a host whose `backend/.env` does not
 # name SUBSCRIPTION_GATEWAY_TOKEN gets one generated, once, and keeps it -
 # changing it would only make the API and the gateway disagree until both
@@ -418,8 +427,6 @@ esac
 say "Remembering the last healthy release images"
 PREVIOUS_RELEASE_IMAGES=$(remember_release_images "$APP_DIR")
 
-say "Fetching $SHA"
-git fetch --prune --quiet origin
 git checkout --quiet --detach "$SHA"
 git --no-pager log --oneline -1
 

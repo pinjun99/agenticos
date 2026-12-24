@@ -1,5 +1,5 @@
 ---
-source_sha: "38fec3d4173c"
+source_sha: "4e63fc3a94cc"
 ---
 
 # Auf einem Server deployen { #deploy-to-a-server }
@@ -772,9 +772,29 @@ Einmal einrichten:
 4. Die Secrets unten hinzufügen.
 
 Jedes Release kann unabhängig auf die Produktionsfreigabe warten. Nach
-der Freigabe wartet der Lauf mit `flock` auf dem Produktionshost bis zu
-30 Minuten darauf, dass ein anderer GitHub-Deploy abgeschlossen ist.
-Installieren Sie `flock` auf dem Host, bevor Sie diesen Workflow verwenden.
+der Freigabe wartet der Lauf bis zu 30 Minuten auf die Sperre auf dem
+Produktionshost. Er hält sie, bis der Runner die öffentliche API und die
+Website geprüft hat. Installieren Sie `flock` auf dem Host. Der Workflow
+weist Commits zurück, die den aktuellen Commit auf dem Host nicht enthalten.
+Setzen Sie bei einem manuellen Start `allow_rollback=true`, um einen älteren
+Commit zu deployen.
+
+!!! warning "Wechseln Sie den SSH-Schlüssel vor der Umstellung"
+
+    Pausieren Sie Freigaben und brechen Sie alle wartenden Deploy-Läufe ab,
+    auch die in der Warteschlange. Warten Sie, bis ein aktiver Deploy fertig
+    ist, und entfernen Sie den alten öffentlichen Schlüssel aus
+    `authorized_keys` auf dem Host. Prüfen Sie, ob die SSH-Sitzungen und
+    Deploy-Prozesse der alten Läufe beendet sind. Löschen Sie das alte
+    GitHub-Secret `DEPLOY_SSH_KEY`. Installieren Sie einen neuen Schlüssel
+    und speichern Sie ihn vor der nächsten Freigabe als
+    `DEPLOY_LOCKED_SSH_KEY` in der Environment `production`.
+
+    Bei einer Wiederholung verwendet GitHub die ursprüngliche
+    Workflow-Version. Der Entzug des alten Schlüssels sperrt ihr den
+    Hostzugang. Für eine neue Freigabe eines älteren Releases starten Sie
+    den Workflow vom aktualisierten `main` aus und übergeben den Release-Tag
+    als `ref`.
 
 !!! warning "Brechen Sie einen Deploy ab, den Sie nicht freigeben wollen"
 
@@ -792,7 +812,7 @@ Installieren Sie `flock` auf dem Host, bevor Sie diesen Workflow verwenden.
 |---|---|
 | `DEPLOY_HOST` | Die Adresse des Hosts |
 | `DEPLOY_USER` | Das Konto, dem der Checkout gehört |
-| `DEPLOY_SSH_KEY` | Ein privater Schlüssel, dessen öffentliche Hälfte in den `authorized_keys` dieses Kontos liegt |
+| `DEPLOY_LOCKED_SSH_KEY` | Ein privater Schlüssel, dessen öffentliche Hälfte in den `authorized_keys` dieses Kontos liegt |
 | `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan your-host`, ausgeführt von einem Ort, dem Sie vertrauen |
 
 Erzeugen Sie den Schlüssel dafür und für nichts sonst:
@@ -801,7 +821,7 @@ Erzeugen Sie den Schlüssel dafür und für nichts sonst:
 ssh-keygen -t ed25519 -N '' -C 'github-actions-deploy' -f deploy_key
 ssh-copy-id -f -i deploy_key.pub you@your-host
 ssh-keyscan your-host                    # → DEPLOY_KNOWN_HOSTS
-cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it locally
+cat deploy_key                           # → DEPLOY_LOCKED_SSH_KEY, danach lokal löschen
 ```
 
 !!! note "Der Host-Key ist ein Secret und kein `ssh-keyscan` zur Deploy-Zeit"
@@ -810,9 +830,8 @@ cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it lo
     genau das ist es, was ein Host-Key verhindern soll. Scannen Sie einmal, von einem
     Ort, dem Sie vertrauen, und speichern Sie die Antwort.
 
-Es erscheint dann ein Lauf mit **Review deployments**; ihn freizugeben startet den
-Job. `workflow_dispatch` führt denselben Job gegen eine von Ihnen benannte Ref
-aus, so wird ein Rollback gemacht, und er durchläuft dieselbe Freigabe.
+Öffnen Sie **Review deployments**, um den Deploy freizugeben. Ein manueller
+Start braucht dieselbe Freigabe für die angegebene Ref.
 
 ## Backups { #backups }
 
@@ -851,7 +870,7 @@ Vorbeigehen niemand liest.
 
 | | Wie |
 |---|---|
-| **Code** | Den vorherigen Commit deployen: `workflow_dispatch` mit seinem SHA, oder `scripts/deploy.sh`. Die Images liegen noch in der Registry, das ist also ein Pull und kein Build. Ein Commit ohne `sha-<short>`-Images - älter als `images.yml`, oder sein Lauf ging verloren - wird zuerst mit `gh workflow run images.yml --ref main -f sha=<commit>` veröffentlicht; der Deploy nennt dieses Kommando, wenn er das Warten aufgibt |
+| **Code** | Den vorherigen Commit deployen: `workflow_dispatch` mit seinem SHA und `allow_rollback=true` oder `scripts/deploy.sh`. Die Images liegen noch in der Registry, das ist also ein Pull und kein Build. Ein Commit ohne `sha-<short>`-Images - älter als `images.yml`, oder sein Lauf ging verloren - wird zuerst mit `gh workflow run images.yml --ref main -f sha=<commit>` veröffentlicht; der Deploy nennt dieses Kommando, wenn er das Warten aufgibt |
 | **Schema** | `agenticos db downgrade --revision=-1`, dann den passenden Code deployen |
 | **Daten** | Den Dump per `pg_restore` einspielen, dann die Migration prüfen, die der Code erwartet |
 | **Sandbox-Dienst** | Kommt mit dem Code zurück: Die Compose-Dateien des vorherigen Releases nennen dessen `sandboxd`, also von diesem Tag deployen, wie es `scripts/deploy.sh` tut. Aufbewahrte Workspaces und Browser-Profile bleiben in `SANDBOX_WORKSPACE_ROOT`. Ein Host mit dem Updater folgt dessen [Betriebsanleitung](https://github.com/vstorm-co/agenticos/tree/main/deploy/updater#returning-to-the-previous-sandboxd) |

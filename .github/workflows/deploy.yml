@@ -19,6 +19,10 @@ on:
         description: "Commit or tag to deploy (default: the branch this is run from)"
         required: false
         type: string
+      allow_rollback:
+        description: "Allow deploying a commit older than the production checkout"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -93,9 +97,12 @@ jobs:
       # thing a host key exists to stop.
       - name: Authorize
         env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # Revoke the legacy key on the host before enabling this key.
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_LOCKED_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
+          set -e
+          test -n "$DEPLOY_SSH_KEY" || { echo "::error::Complete the locked deploy SSH key cutover first" >&2; exit 1; }
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
@@ -114,6 +121,9 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           APP_DIR: ${{ vars.APP_DIR || '/opt/agenticos' }}
           SHA: ${{ needs.resolve.outputs.sha }}
+          FORWARD_ONLY: ${{ github.event_name != 'workflow_dispatch' || !inputs.allow_rollback }}
+          API_URL: ${{ vars.API_URL }}
+          SITE_URL: ${{ vars.SITE_URL }}
         run: |
           set -euo pipefail
           # Keepalives, because the script can sit silent for twenty minutes
@@ -126,19 +136,26 @@ jobs:
           # unanswered run cannot hold up later releases (#4355).
           REMOTE=".agenticos-deploy.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}.sh"
           ssh "cat > '$REMOTE'" < scripts/deploy.sh
-          ssh "trap 'rm -f \"\$HOME/$REMOTE\"' EXIT
-            APP_DIR='$APP_DIR' flock --verbose --wait 1800 \"\$HOME/.agenticos-deploy.lock\" bash \"\$HOME/$REMOTE\" '$SHA'"
-
-      # The deploy script already waits for both containers to report healthy on
-      # the host. This asks the same question from outside, which is the half it
-      # cannot answer: that DNS, the proxy and the certificate are all still
-      # doing their job. A green deploy and an unreachable site is exactly the
-      # combination nobody goes looking for.
-      - name: Reach it from the internet
-        env:
-          API_URL: ${{ vars.API_URL }}
-          SITE_URL: ${{ vars.SITE_URL }}
-        run: |
-          set -e
-          curl -fsS --max-time 20 "$API_URL/api/v1/health/ready" | tee /dev/stderr | grep -q '"status"'
-          curl -fsS --max-time 20 -o /dev/null -w 'site: %{http_code}\n' "$SITE_URL"
+          # Keep the SSH session and its lock open while the runner checks DNS,
+          # TLS and the public proxy. Only the readiness signal goes to stdout.
+          coproc DEPLOY_SESSION {
+            ssh "set -eu
+              trap 'rm -f \"\$HOME/$REMOTE\"' EXIT
+              exec 9>\"\$HOME/.agenticos-deploy.lock\"
+              flock --verbose --wait 1800 9 >&2
+              APP_DIR='$APP_DIR' FORWARD_ONLY='$FORWARD_ONLY' bash \"\$HOME/$REMOTE\" '$SHA' </dev/null >&2
+              echo ready
+              timeout 60 bash -c 'read -r verdict && [ \"\$verdict\" = ok ]'"
+          }
+          session_pid=$!
+          if [[ -z ${DEPLOY_SESSION[0]:-} ]] || ! read -r ready <&"${DEPLOY_SESSION[0]}" || [[ "$ready" != ready ]]; then
+            wait "$session_pid" || exit $?
+            exit 1
+          fi
+          verdict=failed
+          if curl -fsS --max-time 20 "$API_URL/api/v1/health/ready" | grep '"status"' >&2 &&
+             curl -fsS --max-time 20 -o /dev/null -w 'site: %{http_code}\n' "$SITE_URL"; then
+            verdict=ok
+          fi
+          printf '%s\n' "$verdict" >&"${DEPLOY_SESSION[1]}"
+          wait "$session_pid"

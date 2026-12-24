@@ -1,5 +1,5 @@
 ---
-source_sha: "38fec3d4173c"
+source_sha: "4e63fc3a94cc"
 ---
 
 # Wdrożenie na serwer { #deploy-to-a-server }
@@ -721,9 +721,25 @@ Skonfiguruj to raz:
 4. Dodaj sekrety wymienione niżej.
 
 Każde wydanie może niezależnie czekać na zatwierdzenie wdrożenia na produkcję.
-Po zatwierdzeniu uruchomienie używa `flock` na hoście produkcyjnym i czeka
-do 30 minut na zakończenie innego wdrożenia z GitHuba. Zainstaluj `flock`
-na hoście przed użyciem tego przepływu pracy.
+Po zatwierdzeniu uruchomienie czeka do 30 minut na blokadę hosta produkcyjnego.
+Trzyma ją, dopóki runner nie sprawdzi publicznego API i witryny. Zainstaluj
+`flock` na hoście. Przepływ odrzuca commity, które nie zawierają bieżącego
+commita na hoście. Aby wdrożyć starszy commit, ustaw `allow_rollback=true`
+przy ręcznym uruchomieniu.
+
+!!! warning "Wymień klucz SSH przed włączeniem blokady wdrożeń"
+
+    Wstrzymaj zatwierdzanie i anuluj wszystkie oczekujące wdrożenia, także te
+    w kolejce. Poczekaj na zakończenie aktywnego wdrożenia, a następnie usuń
+    stary klucz publiczny z `authorized_keys` na hoście. Sprawdź, czy sesje SSH
+    i procesy wdrożeniowe ze starych uruchomień zakończyły się. Usuń stary
+    sekret GitHuba `DEPLOY_SSH_KEY`. Zainstaluj nowy klucz i zapisz go jako
+    `DEPLOY_LOCKED_SSH_KEY` w środowisku `production` przed wznowieniem zatwierdzania.
+
+    GitHub przy ponownym uruchomieniu używa pierwotnej wersji przepływu.
+    Usunięcie starego klucza blokuje jej dostęp do hosta. Aby ponownie poprosić
+    o zatwierdzenie starszego wydania, uruchom przepływ ze zaktualizowanej
+    gałęzi `main` i podaj tag wydania jako `ref`.
 
 !!! warning "Anuluj wdrożenie, którego nie zamierzasz zatwierdzić"
 
@@ -741,7 +757,7 @@ na hoście przed użyciem tego przepływu pracy.
 |---|---|
 | `DEPLOY_HOST` | Adres hosta |
 | `DEPLOY_USER` | Konto, do którego należy checkout |
-| `DEPLOY_SSH_KEY` | Klucz prywatny, którego połowa publiczna jest w `authorized_keys` tego konta |
+| `DEPLOY_LOCKED_SSH_KEY` | Klucz prywatny, którego połowa publiczna jest w `authorized_keys` tego konta |
 | `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan your-host`, uruchomione skądś, komu ufasz |
 
 Wygeneruj klucz do tego i do niczego więcej:
@@ -750,7 +766,7 @@ Wygeneruj klucz do tego i do niczego więcej:
 ssh-keygen -t ed25519 -N '' -C 'github-actions-deploy' -f deploy_key
 ssh-copy-id -f -i deploy_key.pub you@your-host
 ssh-keyscan your-host                    # → DEPLOY_KNOWN_HOSTS
-cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it locally
+cat deploy_key                           # → DEPLOY_LOCKED_SSH_KEY, następnie usuń go lokalnie
 ```
 
 !!! note "Klucz hosta jest sekretem, a nie `ssh-keyscan` w czasie wdrożenia"
@@ -759,10 +775,8 @@ cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it lo
     dokładnie temu, czemu klucz hosta ma zapobiegać. Zeskanuj raz, skądś, komu
     ufasz, i zapisz odpowiedź.
 
-Pojawia się wtedy uruchomienie z **Review deployments**; zatwierdzenie go
-uruchamia job. `workflow_dispatch` uruchamia ten sam job wobec wskazanego przez
-ciebie refa, i tak właśnie robi się rollback, a przechodzi on przez to samo
-zatwierdzenie.
+Otwórz **Review deployments**, aby zatwierdzić wdrożenie. Ręczne
+uruchomienie wymaga tego samego zatwierdzenia dla wskazanego refa.
 
 ## Kopie zapasowe { #backups }
 
@@ -799,7 +813,7 @@ drodze.
 
 | | Jak |
 |---|---|
-| **Kod** | Wdróż poprzedni commit: `workflow_dispatch` z jego sha albo `scripts/deploy.sh`. Obrazy wciąż są w rejestrze, więc to pobranie, a nie budowanie. Commit bez obrazów `sha-<short>` - starszy niż `images.yml` albo taki, którego uruchomienie zaginęło - publikuje się najpierw przez `gh workflow run images.yml --ref main -f sha=<commit>`; wdrożenie nazywa tę komendę, kiedy przestaje czekać |
+| **Kod** | Wdróż poprzedni commit: `workflow_dispatch` z jego SHA i opcją `allow_rollback=true` albo `scripts/deploy.sh`. Obrazy wciąż są w rejestrze, więc to pobranie, a nie budowanie. Commit bez obrazów `sha-<short>` - starszy niż `images.yml` albo taki, którego uruchomienie zaginęło - publikuje się najpierw przez `gh workflow run images.yml --ref main -f sha=<commit>`; wdrożenie nazywa tę komendę, kiedy przestaje czekać |
 | **Schemat** | `agenticos db downgrade --revision=-1`, a potem wdróż kod, który do niego pasuje |
 | **Dane** | `pg_restore` ze zrzutu, a potem sprawdź migrację, której oczekuje kod |
 | **Usługa sandboxa** | Wraca razem z kodem: pliki compose poprzedniego wydania wskazują jego `sandboxd`, więc wdrażaj z tego tagu, tak jak robi to `scripts/deploy.sh`. Zachowane workspace'y i profile Browser zostają w `SANDBOX_WORKSPACE_ROOT`. Host z aktualizatorem postępuje według [przewodnika operatora](https://github.com/vstorm-co/agenticos/tree/main/deploy/updater#returning-to-the-previous-sandboxd) |

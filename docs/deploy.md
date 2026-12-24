@@ -705,9 +705,23 @@ Set it up once:
 4. Add the secrets below.
 
 Each release can reach production approval independently. Once approved, a
-run uses `flock` on the production host to wait up to 30 minutes for any
-other GitHub deploy to finish. Install `flock` on the host before using this
-workflow.
+run waits up to 30 minutes for the production host lock. It holds the lock
+through the runner's public API and site checks. Install `flock` on the host.
+The workflow refuses commits that do not contain the current checkout.
+Set `allow_rollback=true` on a manual dispatch to deploy an older commit.
+
+!!! warning "Cut over the production SSH key before enabling locked deploys"
+
+    Pause approvals and cancel all waiting or queued Deploy runs. Let any
+    active deploy finish, then remove the old public key from the host's
+    `authorized_keys`. Confirm any SSH sessions or deploy processes from old
+    runs have ended. Delete the old `DEPLOY_SSH_KEY` GitHub secret. Install a
+    fresh key and save it as `DEPLOY_LOCKED_SSH_KEY` in the `production`
+    environment before resuming approvals.
+
+    GitHub reruns use the original workflow revision. Revoking the old key
+    blocks those revisions at the host. For a fresh approval of an older
+    release, dispatch from the updated `main` and pass the release tag as `ref`.
 
 !!! warning "Cancel a deploy you do not intend to approve"
 
@@ -724,7 +738,7 @@ workflow.
 |---|---|
 | `DEPLOY_HOST` | The host's address |
 | `DEPLOY_USER` | The account the checkout belongs to |
-| `DEPLOY_SSH_KEY` | A private key whose public half is in that account's `authorized_keys` |
+| `DEPLOY_LOCKED_SSH_KEY` | A private key whose public half is in that account's `authorized_keys` |
 | `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan your-host`, run from somewhere you trust |
 
 Generate the key for this and nothing else:
@@ -733,7 +747,7 @@ Generate the key for this and nothing else:
 ssh-keygen -t ed25519 -N '' -C 'github-actions-deploy' -f deploy_key
 ssh-copy-id -f -i deploy_key.pub you@your-host
 ssh-keyscan your-host                    # → DEPLOY_KNOWN_HOSTS
-cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it locally
+cat deploy_key                           # → DEPLOY_LOCKED_SSH_KEY, then delete it locally
 ```
 
 !!! note "The host key is a secret rather than a `ssh-keyscan` at deploy time"
@@ -742,9 +756,8 @@ cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it lo
     thing a host key exists to prevent. Scan once, from somewhere you trust, and
     store the answer.
 
-A run then appears with **Review deployments**; approving it starts the job.
-`workflow_dispatch` runs the same job against a ref you name, which is how a
-rollback is done, and it passes through the same approval.
+Open **Review deployments** to approve the job. A manual dispatch uses the
+same approval for the ref you name.
 
 ## Backups
 
@@ -780,7 +793,7 @@ otherwise get an empty file and an error nobody reads on the way past.
 
 | | How |
 |---|---|
-| **Code** | Deploy the previous commit: `workflow_dispatch` with its sha, or `scripts/deploy.sh`. The images are still in the registry, so this is a pull, not a build. A commit with no `sha-<short>` images - older than `images.yml`, or its run lost - is published first with `gh workflow run images.yml --ref main -f sha=<commit>`; the deploy names that command when it gives up waiting |
+| **Code** | Deploy the previous commit: `workflow_dispatch` with its SHA and `allow_rollback=true`, or `scripts/deploy.sh`. The images are still in the registry, so this is a pull, not a build. A commit with no `sha-<short>` images - older than `images.yml`, or its run lost - is published first with `gh workflow run images.yml --ref main -f sha=<commit>`; the deploy names that command when it gives up waiting |
 | **Schema** | `agenticos db downgrade --revision=-1`, then deploy the code that matches |
 | **Data** | `pg_restore` the dump, then check the migration the code expects |
 | **Sandbox service** | Comes back with the code: the previous release's compose files name its `sandboxd`, so deploy from that tag, as `scripts/deploy.sh` does. Retained workspaces and Browser profiles stay in `SANDBOX_WORKSPACE_ROOT`. A host using the updater follows its [operator guide](https://github.com/vstorm-co/agenticos/tree/main/deploy/updater#returning-to-the-previous-sandboxd) |

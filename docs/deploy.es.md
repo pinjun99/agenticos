@@ -1,5 +1,5 @@
 ---
-source_sha: "38fec3d4173c"
+source_sha: "4e63fc3a94cc"
 ---
 
 # Despliega en un servidor { #deploy-to-a-server }
@@ -750,9 +750,26 @@ Configúralo una vez:
 4. Añade los secretos de abajo.
 
 Cada versión puede esperar la aprobación para producción de forma
-independiente. Una vez aprobada, la ejecución usa `flock` en el host de
-producción para esperar hasta 30 minutos a que termine otro despliegue
-desde GitHub. Instala `flock` en el host antes de usar este flujo de trabajo.
+independiente. Una vez aprobada, la ejecución espera hasta 30 minutos para
+obtener el bloqueo del host de producción. Lo mantiene hasta que el runner
+comprueba la API y el sitio públicos. Instala `flock` en el host. El flujo
+rechaza los commits que no contienen el commit actual del host. Para
+desplegar un commit anterior, usa `allow_rollback=true` en una ejecución manual.
+
+!!! warning "Cambia la clave SSH antes de activar el bloqueo de despliegues"
+
+    Pausa las aprobaciones y cancela todos los despliegues pendientes, incluidos
+    los que están en cola. Deja que termine cualquier despliegue activo y retira
+    la clave pública anterior de `authorized_keys` en el host. Comprueba que
+    hayan terminado las sesiones SSH y los procesos de despliegue anteriores.
+    Elimina el secreto de GitHub `DEPLOY_SSH_KEY`. Instala una clave nueva y
+    guárdala como `DEPLOY_LOCKED_SSH_KEY` en el entorno `production` antes de
+    reanudar las aprobaciones.
+
+    Al repetir una ejecución, GitHub usa la versión original del flujo.
+    Revocar la clave anterior bloquea su acceso al host. Para solicitar una
+    nueva aprobación de una versión anterior, ejecuta el flujo desde
+    `main` actualizado y pasa la etiqueta de la versión como `ref`.
 
 !!! warning "Cancela un despliegue que no vayas a aprobar"
 
@@ -770,7 +787,7 @@ desde GitHub. Instala `flock` en el host antes de usar este flujo de trabajo.
 |---|---|
 | `DEPLOY_HOST` | La dirección del host |
 | `DEPLOY_USER` | La cuenta a la que pertenece el checkout |
-| `DEPLOY_SSH_KEY` | Una clave privada cuya mitad pública está en el `authorized_keys` de esa cuenta |
+| `DEPLOY_LOCKED_SSH_KEY` | Una clave privada cuya mitad pública está en el `authorized_keys` de esa cuenta |
 | `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan your-host`, ejecutado desde algún sitio de confianza |
 
 Genera la clave para esto y para nada más:
@@ -779,7 +796,7 @@ Genera la clave para esto y para nada más:
 ssh-keygen -t ed25519 -N '' -C 'github-actions-deploy' -f deploy_key
 ssh-copy-id -f -i deploy_key.pub you@your-host
 ssh-keyscan your-host                    # → DEPLOY_KNOWN_HOSTS
-cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it locally
+cat deploy_key                           # → DEPLOY_LOCKED_SSH_KEY, después elimínala en local
 ```
 
 !!! note "La clave del host es un secreto en vez de un `ssh-keyscan` en el momento del despliegue"
@@ -788,9 +805,8 @@ cat deploy_key                           # → DEPLOY_SSH_KEY, then delete it lo
     esa dirección, que es justo lo que una clave de host existe para evitar.
     Escanea una vez, desde un sitio de confianza, y guarda la respuesta.
 
-Entonces aparece una ejecución con **Review deployments**; aprobarla arranca el
-job. `workflow_dispatch` ejecuta el mismo job contra una ref que tú indiques, que
-es como se hace una vuelta atrás, y pasa por la misma aprobación.
+Abre **Review deployments** para aprobar el despliegue. Una ejecución manual
+requiere la misma aprobación para la ref que indiques.
 
 ## Copias de seguridad { #backups }
 
@@ -829,7 +845,7 @@ al pasar.
 
 | | Cómo |
 |---|---|
-| **Código** | Despliega el commit anterior: `workflow_dispatch` con su sha, o `scripts/deploy.sh`. Las imágenes siguen en el registro, así que esto es una descarga y no una construcción. Un commit sin imágenes `sha-<short>` - más antiguo que `images.yml`, o con su ejecución perdida - se publica primero con `gh workflow run images.yml --ref main -f sha=<commit>`; el despliegue nombra ese comando cuando se rinde de esperar |
+| **Código** | Despliega el commit anterior: `workflow_dispatch` con su SHA y `allow_rollback=true`, o `scripts/deploy.sh`. Las imágenes siguen en el registro, así que esto es una descarga y no una construcción. Un commit sin imágenes `sha-<short>` - más antiguo que `images.yml`, o con su ejecución perdida - se publica primero con `gh workflow run images.yml --ref main -f sha=<commit>`; el despliegue nombra ese comando cuando se rinde de esperar |
 | **Esquema** | `agenticos db downgrade --revision=-1`, y después despliega el código que le corresponde |
 | **Datos** | `pg_restore` del volcado, y después comprueba la migración que el código espera |
 | **Servicio de sandbox** | Vuelve con el código: los archivos compose de la release anterior nombran su `sandboxd`, así que despliega desde esa etiqueta, como hace `scripts/deploy.sh`. Los workspaces y perfiles de Browser conservados se quedan en `SANDBOX_WORKSPACE_ROOT`. Un host con el actualizador sigue su [guía del operador](https://github.com/vstorm-co/agenticos/tree/main/deploy/updater#returning-to-the-previous-sandboxd) |
