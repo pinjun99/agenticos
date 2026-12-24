@@ -14,6 +14,9 @@ properties below are the ones whose loss would put it back where it started -
 joining the group it watches, or being able to approve what it found.
 """
 
+import json
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -117,6 +120,73 @@ class TestItCancelsAndReportsAndNothingElse:
         script = watcher["jobs"]["queue"]["steps"][0]["with"]["script"]
         assert "Date.parse(run.updated_at)" in script
         assert "Date.parse(run.created_at)" not in script
+
+    def test_cancelled_run_report_uses_its_last_update(self) -> None:
+        node = shutil.which("node")
+        if node is None:
+            pytest.skip("node is not installed")
+
+        script: str = _workflow("deploy-queue.yml")["jobs"]["queue"]["steps"][0]["with"]["script"]
+        harness = """
+            process.env.STALE_AFTER_HOURS = "12";
+            Date.now = () => Date.parse("2026-12-23T12:00:00Z");
+
+            const stale = {
+                id: 101,
+                status: "waiting",
+                created_at: "2026-12-20T00:00:00Z",
+                updated_at: "2026-12-22T18:00:00Z",
+                head_sha: "abcdef123",
+                html_url: "https://github.com/example/agenticos/actions/runs/101",
+            };
+            const recent = { ...stale, id: 102, updated_at: "2026-12-23T10:00:00Z" };
+            const cancelled = [];
+            let report = "";
+            const github = {
+                rest: {
+                    actions: {
+                        listWorkflowRuns: async ({ status }) => ({
+                            data: { workflow_runs: status === "waiting" ? [stale, recent] : [] },
+                        }),
+                        getWorkflowRun: async ({ run_id }) => ({
+                            data: [stale, recent].find((run) => run.id === run_id),
+                        }),
+                        cancelWorkflowRun: async ({ run_id }) => { cancelled.push(run_id); },
+                    },
+                    repos: {
+                        getLatestRelease: async () => ({ data: { tag_name: "v1.132.0" } }),
+                    },
+                    issues: {
+                        listForRepo: async () => ({ data: [] }),
+                        createLabel: async () => {},
+                        create: async ({ body }) => { report = body; },
+                    },
+                },
+            };
+            const context = {
+                repo: { owner: "example", repo: "agenticos" },
+                serverUrl: "https://github.com",
+                runId: 103,
+            };
+            const core = { info: () => {}, warning: () => {} };
+        """
+        result = subprocess.run(
+            [node, "--input-type=commonjs", "-"],
+            input=f"{harness}\n(async () => {{\n{script}\n}})()"
+            ".then(() => console.log(JSON.stringify([cancelled, report])));",
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        assert result.returncode == 0, result.stderr
+        cancelled: list[int]
+        report: str
+        cancelled, report = json.loads(result.stdout)
+        assert cancelled == [101]
+        assert (
+            "- [`abcdef1`](https://github.com/example/agenticos/actions/runs/101)"
+            " - last updated at 2026-12-22T18:00:00Z"
+        ) in report.splitlines()
 
     def test_drift_is_measured_against_a_release_rather_than_a_dispatch(
         self, watcher: dict[str, Any]

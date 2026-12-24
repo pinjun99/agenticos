@@ -169,7 +169,7 @@ jobs:
               'Cancelled here, so the next release reaches the gate:',
               '',
               ...cancelled.map(
-                (r) => `- [\`${r.head_sha.slice(0, 7)}\`](${r.html_url}) - waiting since ${r.created_at}`,
+                (r) => `- [\`${r.head_sha.slice(0, 7)}\`](${r.html_url}) - last updated at ${r.updated_at}`,
               ),
               '',
               behind === null

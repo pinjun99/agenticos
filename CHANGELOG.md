@@ -19,6 +19,10 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Fixed
+
+- Deploy queue reports show the update time used to decide when a run is stale.
+
 ## [1.132.0] - 2026-12-23
 
 ### Added
