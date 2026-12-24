@@ -1,5 +1,5 @@
 ---
-source_sha: "bc9888ca51e9"
+source_sha: "38fec3d4173c"
 ---
 
 # Wdrożenie na serwer { #deploy-to-a-server }
@@ -720,34 +720,22 @@ Skonfiguruj to raz:
    checkout nie jest w `/opt/agenticos`.
 4. Dodaj sekrety wymienione niżej.
 
+Każde wydanie może niezależnie czekać na zatwierdzenie wdrożenia na produkcję.
+Po zatwierdzeniu uruchomienie używa `flock` na hoście produkcyjnym i czeka
+do 30 minut na zakończenie innego wdrożenia z GitHuba. Zainstaluj `flock`
+na hoście przed użyciem tego przepływu pracy.
+
 !!! warning "Anuluj wdrożenie, którego nie zamierzasz zatwierdzić"
 
-    Każde uruchomienie dzieli grupę współbieżności `deploy-production`, a
-    uruchomienie siedzące przy bramce zatwierdzenia ją trzyma. Nie wygasa samo z
-    siebie — GitHub anuluje takie, na które nie zareagowano, po 30 dniach — więc
-    dopóki ktoś go nie zatwierdzi albo nie anuluje, późniejsze wydania'e stoją w
-    kolejce za decyzją, której nikt nie podejmie, a serwer dalej uruchamia to, co
-    zostało wdrożone ostatnio.
+    Co sześć godzin `deploy-queue.yml` anuluje uruchomienia oczekujące dłużej
+    niż dwanaście godzin na zatwierdzenie. Zgłasza anulowane uruchomienia
+    i podaje, o ile commitów najnowsze stabilne wydanie wyprzedza ostatnie
+    pomyślnie wdrożone wydanie. Uruchom go ręcznie poleceniem
+    `gh workflow run deploy-queue.yml`.
 
-    Więc wdrożenie, przeciw któremu się zdecydowałeś, anulujesz, a nie zostawiasz.
-    Jedno zostawione w oczekiwaniu na nieaktualny commit zablokowało tutaj trzy
-    późniejsze uruchomienia, zanim ktokolwiek zauważył kolejkę, a nie uruchomienia.
-
-    `deploy-queue.yml` jest tym, co dzieje się, kiedy mimo wszystko zostanie
-    zostawione: co sześć godzin anuluje uruchomienie Deploy czekające na
-    zatwierdzenie dłużej niż dwanaście i zakłada zgłoszenie z nazwą tego
-    uruchomienia oraz z tym, ile commitów dzieli najnowsze stabilne wydanie od ostatniego udanego
-    wdrożenia. Niczego nie zatwierdza i niczego nie wdraża — opróżnia kolejkę, żeby
-    następne opublikowane wydanie dotarło do bramki, i mówi, że to zrobił. Ręcznie uruchamiasz je
-    przez `gh workflow run deploy-queue.yml`.
-
-!!! danger "Zatwierdzanie z kolejki środowiska zatwierdza **najstarsze** uruchomienie"
-
-    Czyli to nieaktualne. Późne zatwierdzenie wydane tam wdraża commit z chwili,
-    w której kolejka się zakleszczyła, a nie ten dopiero co wypchnięty — tak właśnie
-    na ten serwer trafił commit sprzed dwóch tygodni. Zatwierdzaj ze strony
-    uruchomienia dla commita, o który ci chodzi, albo zacznij nowe przez
-    `gh workflow run deploy.yml --ref main -f ref=v1.34.3` i zatwierdź je.
+    Zatwierdzaj wdrożenie na stronie uruchomienia dla commita, który chcesz
+    wdrożyć. Aby poprosić o ponowne zatwierdzenie, uruchom
+    `gh workflow run deploy.yml --ref main -f ref=v1.34.3` i zatwierdź to uruchomienie.
 
 | Sekret | Co |
 |---|---|

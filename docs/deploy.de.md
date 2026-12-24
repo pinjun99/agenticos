@@ -1,5 +1,5 @@
 ---
-source_sha: "bc9888ca51e9"
+source_sha: "38fec3d4173c"
 ---
 
 # Auf einem Server deployen { #deploy-to-a-server }
@@ -771,33 +771,22 @@ Einmal einrichten:
    falls der Checkout nicht unter `/opt/agenticos` liegt.
 4. Die Secrets unten hinzufügen.
 
+Jedes Release kann unabhängig auf die Produktionsfreigabe warten. Nach
+der Freigabe wartet der Lauf mit `flock` auf dem Produktionshost bis zu
+30 Minuten darauf, dass ein anderer GitHub-Deploy abgeschlossen ist.
+Installieren Sie `flock` auf dem Host, bevor Sie diesen Workflow verwenden.
+
 !!! warning "Brechen Sie einen Deploy ab, den Sie nicht freigeben wollen"
 
-    Jeder Lauf teilt sich die Concurrency-Gruppe `deploy-production`, und ein Lauf,
-    der am Freigabe-Tor sitzt, hält sie. Er läuft nicht von selbst ab — GitHub bricht
-    einen unbearbeiteten nach 30 Tagen ab — bis also jemand ihn freigibt oder
-    abbricht, stauen sich spätere Releases hinter einer Entscheidung, die niemand
-    treffen wird, und der Server betreibt weiter das, was zuletzt deployt wurde.
+    Alle sechs Stunden bricht `deploy-queue.yml` Läufe ab, die länger als
+    zwölf Stunden auf eine Freigabe warten. Der Workflow meldet die
+    abgebrochenen Läufe und gibt an, wie viele Commits das neueste stabile
+    Release dem zuletzt erfolgreich deployten Release voraus ist. Starten
+    Sie ihn manuell mit `gh workflow run deploy-queue.yml`.
 
-    Ein Deploy, gegen den Sie sich entschieden haben, wird also abgebrochen und nicht
-    stehen gelassen. Einer, der auf einem überholten Commit wartete, hat hier drei
-    spätere Läufe blockiert, bevor jemand die Warteschlange statt der Läufe bemerkte.
-
-    `deploy-queue.yml` ist das, was passiert, wenn er trotzdem stehen bleibt: alle
-    sechs Stunden bricht es einen Deploy-Lauf ab, der länger als zwölf auf eine
-    Freigabe gewartet hat, und legt ein Issue an, das den Lauf benennt und sagt,
-    wie weit das neueste stabile Release vom letzten erfolgreichen Deploy abgedriftet ist. Es gibt
-    nichts frei und deployt nichts — es leert die Warteschlange, damit das nächste
-    veröffentlichte Release das Tor erreicht, und sagt, dass es das getan hat. Von Hand mit
-    `gh workflow run deploy-queue.yml`.
-
-!!! danger "Eine Freigabe aus der Warteschlange der Environment gibt den **ältesten** Lauf frei"
-
-    Also den veralteten. Eine späte Freigabe dort deployt den Commit von dem
-    Moment, in dem die Warteschlange stecken blieb, und nicht den gerade
-    gepushten — so kam ein zwei Wochen alter Commit auf diesen Server. Geben Sie
-    von der Seite des Laufs frei, den Sie meinen, oder starten Sie mit
-    `gh workflow run deploy.yml --ref main -f ref=v1.34.3` einen neuen und geben Sie den frei.
+    Erteilen Sie die Freigabe auf der Laufseite des Commits, den Sie
+    deployen wollen. Für eine neue Freigabe starten Sie
+    `gh workflow run deploy.yml --ref main -f ref=v1.34.3` und geben diesen Lauf frei.
 
 | Secret | Was |
 |---|---|

@@ -21,6 +21,7 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- Published releases reach production approval independently. Approved deploys use a host lock to run one at a time.
 - Deploy queue reports show the update time used to decide when a run is stale.
 
 ## [1.132.0] - 2026-12-23

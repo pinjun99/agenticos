@@ -1,5 +1,5 @@
 ---
-source_sha: "bc9888ca51e9"
+source_sha: "38fec3d4173c"
 ---
 
 # Despliega en un servidor { #deploy-to-a-server }
@@ -749,34 +749,22 @@ Configúralo una vez:
    checkout no está en `/opt/agenticos`.
 4. Añade los secretos de abajo.
 
+Cada versión puede esperar la aprobación para producción de forma
+independiente. Una vez aprobada, la ejecución usa `flock` en el host de
+producción para esperar hasta 30 minutos a que termine otro despliegue
+desde GitHub. Instala `flock` en el host antes de usar este flujo de trabajo.
+
 !!! warning "Cancela un despliegue que no vayas a aprobar"
 
-    Todas las ejecuciones comparten el grupo de concurrencia `deploy-production`,
-    y una ejecución parada en la barrera de aprobación lo retiene. No caduca por
-    sí sola — GitHub cancela una sin atender después de 30 días — así que hasta
-    que alguien la apruebe o la cancele, los releases posteriores hacen cola detrás
-    de una decisión que nadie va a tomar, y el servidor sigue ejecutando lo
-    último que se desplegó.
+    Cada seis horas, `deploy-queue.yml` cancela las ejecuciones que llevan
+    más de doce horas esperando aprobación. Informa de las ejecuciones
+    canceladas y de cuántos commits separan la última versión estable de
+    la última versión desplegada correctamente. Ejecútalo manualmente con
+    `gh workflow run deploy-queue.yml`.
 
-    Así que un despliegue que has decidido no hacer se cancela, no se deja. Uno
-    dejado esperando sobre un commit ya superado bloqueó aquí tres ejecuciones
-    posteriores antes de que nadie se fijara en la cola en vez de en las
-    ejecuciones.
-
-    `deploy-queue.yml` es lo que ocurre cuando se deja de todos modos: cada seis
-    horas cancela una ejecución de Deploy que lleve más de doce esperando una
-    aprobación, y abre una incidencia que nombra esa ejecución y dice cuánto se ha
-    alejado el último release estable del último despliegue correcto. No aprueba nada ni despliega
-    nada — vacía la cola para que el siguiente release publicado llegue a la barrera, y dice
-    que lo ha hecho. A mano, con `gh workflow run deploy-queue.yml`.
-
-!!! danger "Aprobar desde la cola del entorno aprueba la ejecución **más antigua**"
-
-    Es decir, la obsoleta. Una aprobación tardía dada ahí despliega el commit del
-    momento en que la cola se atascó, no el que se acaba de empujar — así llegó a
-    este servidor un commit de hace dos semanas. Aprueba desde la página de la
-    ejecución del commit que quieres, o arranca una nueva con
-    `gh workflow run deploy.yml --ref main -f ref=v1.34.3` y aprueba esa.
+    Aprueba desde la página de la ejecución del commit que quieras desplegar.
+    Para pedir una nueva aprobación, ejecuta
+    `gh workflow run deploy.yml --ref main -f ref=v1.34.3` y aprueba esa ejecución.
 
 | Secreto | Qué |
 |---|---|

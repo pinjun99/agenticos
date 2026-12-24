@@ -1,20 +1,7 @@
-"""A blocked deploy queue has to be noticed by something that is not a person.
-
-`deploy.yml` serializes on `deploy-production` and never cancels a run in
-flight, which is right: half a deploy is a stack whose API has been rebuilt and
-whose migrations have not. The cost is that a run parked at the `production`
-environment's approval gate counts as in flight and holds that group, so every
-later run sits `pending` with no jobs and is cancelled by the next one. Thirteen
-days of merges went that way with no failed run, no notification and a
-production host a fortnight behind `main` (#1832).
-
-`deploy-queue.yml` is the mechanism that breaks the silence. What it must not
-become is another thing that deploys: it cancels and it reports, and the
-properties below are the ones whose loss would put it back where it started -
-joining the group it watches, or being able to approve what it found.
-"""
+"""Production approvals are independent and approved deploys share a host lock."""
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -50,19 +37,15 @@ def triggers(watcher: dict[str, Any]) -> dict[str, Any]:
     return block
 
 
-class TestTheQueueIsWatchedFromOutsideIt:
-    def test_the_watcher_does_not_join_the_group_it_watches(
-        self, watcher: dict[str, Any], deploy: dict[str, Any]
-    ) -> None:
-        """Sharing the group would make the watcher queue behind the run it exists
-        to cancel, which is the deadlock it was written to break."""
-        assert deploy["concurrency"]["group"] == "deploy-production"
-        assert watcher["concurrency"]["group"] != deploy["concurrency"]["group"]
+class TestDeployApproval:
+    def test_each_release_can_reach_production_approval(self, deploy: dict[str, Any]) -> None:
+        assert "concurrency" not in deploy
+        assert all("concurrency" not in job for job in deploy["jobs"].values())
+        assert deploy["jobs"]["deploy"]["environment"]["name"] == "production"
+        assert deploy["jobs"]["deploy"]["needs"] == "resolve"
 
-    def test_the_deploy_still_refuses_to_cancel_one_in_flight(self, deploy: dict[str, Any]) -> None:
-        """The serialization is correct and is not what #1832 asks to change."""
-        assert deploy["concurrency"]["cancel-in-progress"] is False
 
+class TestTheWatcherRunsIndependently:
     def test_the_watcher_is_not_superseded_mid_sequence(self, watcher: dict[str, Any]) -> None:
         """It cancels a deploy and then reports that it did; a second
         invocation superseding it between the two would leave the cancellation
@@ -93,8 +76,6 @@ class TestItCancelsAndReportsAndNothingElse:
     def test_it_acts_only_on_a_run_that_is_waiting_for_an_approval(
         self, watcher: dict[str, Any]
     ) -> None:
-        """`queued` and `pending` are the runs *behind* the block: they hold
-        nothing, have no jobs, and clear themselves once the group is free."""
         script = watcher["jobs"]["queue"]["steps"][0]["with"]["script"]
         assert "runsOf('waiting')" in script
         assert "cancelWorkflowRun" in script
@@ -103,9 +84,7 @@ class TestItCancelsAndReportsAndNothingElse:
         assert "createWorkflowDispatch" not in script
 
     def test_it_re_reads_the_run_before_cancelling_it(self, watcher: dict[str, Any]) -> None:
-        """A reviewer answering the gate between the listing and the cancel has
-        started a deploy, and cancelling a run that is changing a server is what
-        `deploy.yml`'s own `cancel-in-progress: false` exists to prevent."""
+        """A reviewer can approve the deploy between the list and get requests."""
         script = watcher["jobs"]["queue"]["steps"][0]["with"]["script"]
         assert "getWorkflowRun" in script
         assert "current.status !== 'waiting'" in script
@@ -113,10 +92,7 @@ class TestItCancelsAndReportsAndNothingElse:
     def test_staleness_is_measured_from_the_gate_not_from_the_merge(
         self, watcher: dict[str, Any]
     ) -> None:
-        """A run queued behind the blocker was created whenever it was merged
-        and only reached the gate when the block cleared - so measured from
-        creation, draining a long-blocked queue would cancel the freed run on
-        the next check."""
+        """Time spent resolving the commit should not count against the reviewer."""
         script = watcher["jobs"]["queue"]["steps"][0]["with"]["script"]
         assert "Date.parse(run.updated_at)" in script
         assert "Date.parse(run.created_at)" not in script
@@ -212,7 +188,46 @@ class TestItCancelsAndReportsAndNothingElse:
         assert "${{" not in step["with"]["script"]
 
 
-class TestTheDeployConnectionOutlivesTheWait:
+class TestApprovedDeploy:
+    def test_approved_commit_is_deployed_under_the_host_lock(
+        self, deploy: dict[str, Any], tmp_path: Path
+    ) -> None:
+        if shutil.which("flock") is None:
+            pytest.skip("flock is not installed")
+
+        steps = deploy["jobs"]["deploy"]["steps"]
+        script = next(step["run"] for step in steps if step.get("name") == "Deploy")
+        ssh = tmp_path / "ssh"
+        ssh.write_text('#!/bin/bash\nexec bash -c "${!#}"\n')
+        ssh.chmod(0o755)
+        scripts = tmp_path / "scripts"
+        scripts.mkdir()
+        (scripts / "deploy.sh").write_text(
+            '[ "$APP_DIR" = /test/app ] && [ "$1" = abcdef123 ] || exit 1\n'
+            'if flock --nonblock "$HOME/.agenticos-deploy.lock" true; then exit 1; fi\n'
+        )
+
+        result = subprocess.run(
+            ["/bin/bash", "-c", script],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "PATH": f"{tmp_path}:{os.environ['PATH']}",
+                "HOME": str(tmp_path),
+                "DEPLOY_HOST": "test",
+                "DEPLOY_USER": "test",
+                "APP_DIR": "/test/app",
+                "SHA": "abcdef123",
+                "GITHUB_RUN_ID": "104",
+                "GITHUB_RUN_ATTEMPT": "1",
+            },
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        assert result.returncode == 0, result.stderr
+        assert not (tmp_path / ".agenticos-deploy.104.1.sh").exists()
+
     def test_the_ssh_session_keeps_itself_alive(self, deploy: dict[str, Any]) -> None:
         """`deploy.sh` waits up to twenty minutes for a merge's images and prints
         nothing meanwhile; an idle session was dropped four minutes in and failed

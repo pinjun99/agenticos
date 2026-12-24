@@ -704,32 +704,21 @@ Set it up once:
    checkout is not at `/opt/agenticos`.
 4. Add the secrets below.
 
+Each release can reach production approval independently. Once approved, a
+run uses `flock` on the production host to wait up to 30 minutes for any
+other GitHub deploy to finish. Install `flock` on the host before using this
+workflow.
+
 !!! warning "Cancel a deploy you do not intend to approve"
 
-    Every run shares the `deploy-production` concurrency group, and a run sitting
-    at the approval gate holds it. It does not expire on its own — GitHub cancels
-    an unactioned one after 30 days — so until somebody approves or cancels it,
-    later releases queue behind a decision nobody is going to make, and the server
-    keeps running whatever was deployed last.
+    Every six hours, `deploy-queue.yml` cancels requests that have been waiting
+    for approval for more than twelve hours. It reports the cancelled runs and
+    how far the latest stable release is ahead of the last successful release
+    deploy. Run the watcher by hand with `gh workflow run deploy-queue.yml`.
 
-    So a deploy you have decided against is cancelled, not left. One left waiting
-    on a superseded commit blocked three later runs here before anybody noticed
-    the queue rather than the runs.
-
-    `deploy-queue.yml` is what happens when it is left anyway: every six hours it
-    cancels a Deploy run that has waited more than twelve for an approval, and
-    opens an issue naming the run and how far the latest stable release has advanced from the last
-    successful deploy. It approves nothing and deploys nothing — it drains the
-    queue so the next published release reaches the gate, and says that it did. Run it by
-    hand with `gh workflow run deploy-queue.yml`.
-
-!!! danger "Approving from the environment's queue approves the **oldest** run"
-
-    Which is the stale one. A late approval given there deploys the commit from
-    whenever the queue jammed, not the commit that was just pushed — that is how
-    a fortnight-old commit reached this server. Approve from the run page of the
-    commit you mean, or start a fresh one with
-    `gh workflow run deploy.yml --ref main -f ref=v1.34.3` and approve that.
+    Approve from the run page for the commit you mean to deploy. To request
+    a fresh approval, run `gh workflow run deploy.yml --ref main -f ref=v1.34.3`
+    and approve that run.
 
 | Secret | What |
 |---|---|
