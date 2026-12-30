@@ -400,10 +400,12 @@ async def test_held_desktop_frames_arrive_faster_and_pointer_moves_reach_the_scr
     assert stream.runtime.perform.await_args.args[1].type == "move"
 
 
-async def test_slow_desktop_coalesces_motion_before_click_and_give_back(clock_case, monkeypatch):
+async def test_slow_desktop_coalesces_motion_during_drag_and_preserves_discrete_input(
+    clock_case, monkeypatch
+):
     case, clock = clock_case
     first_move = anyio.Event()
-    click_received = anyio.Event()
+    end_received = anyio.Event()
     released = anyio.Event()
     applied: list[tuple[str, float | None]] = []
 
@@ -411,7 +413,7 @@ async def test_slow_desktop_coalesces_motion_before_click_and_give_back(clock_ca
         applied.append((command.type, command.x))
         if command.x == 1:
             first_move.set()
-            await click_received.wait()
+            await end_received.wait()
 
     async def send(raw):
         frame = json.loads(raw)
@@ -421,9 +423,11 @@ async def test_slow_desktop_coalesces_motion_before_click_and_give_back(clock_ca
     messages = iter(
         [
             {"type": "take_over"},
+            {"type": "drag_start", "x": 0, "y": 1},
             {"type": "move", "x": 1, "y": 1},
             *({"type": "move", "x": x, "y": 1} for x in range(2, 20)),
-            {"type": "click", "x": 20, "y": 1},
+            {"type": "drag_end", "x": 20, "y": 1},
+            {"type": "click", "x": 21, "y": 1},
             {"type": "give_back"},
         ]
     )
@@ -435,8 +439,8 @@ async def test_slow_desktop_coalesces_motion_before_click_and_give_back(clock_ca
             raise WebSocketDisconnect()
         if message.get("x") == 2:
             await first_move.wait()
-        if message["type"] == "click":
-            click_received.set()
+        if message["type"] == "drag_end":
+            end_received.set()
         return json.dumps(message)
 
     monkeypatch.setattr(stream.runtime, "perform", AsyncMock(side_effect=perform))
@@ -445,7 +449,13 @@ async def test_slow_desktop_coalesces_motion_before_click_and_give_back(clock_ca
     with anyio.fail_after(2):
         await run(case)
 
-    assert applied == [("move", 1), ("move", 19), ("click", 20)]
+    assert applied == [
+        ("drag_start", 0),
+        ("move", 1),
+        ("move", 19),
+        ("drag_end", 20),
+        ("click", 21),
+    ]
     assert clock.driver.closed == 1
 
 

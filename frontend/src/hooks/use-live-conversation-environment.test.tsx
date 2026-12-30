@@ -147,6 +147,28 @@ it("keeps the actual page and current driver independent of an agent run", () =>
   expect(socket.sendMessage).toHaveBeenCalledWith({ type: "click", x: 1, y: 1 });
 });
 
+it("preserves live drag support from a desktop takeover", () => {
+  const desktop = { ...environment, kind: "desktop" as const };
+  const { result } = renderHook(() => useLiveConversationEnvironment("chat", desktop, true));
+  act(() => {
+    emit({ type: "environment_state", data: { ...desktop, control: "human" } });
+    opened();
+    emit({
+      type: "browser_event",
+      data: {
+        kind: "browser_held",
+        call_id: desktop.id,
+        step: 2,
+        by_user_id: "actor",
+        desktop_input: "live_drag",
+      },
+    });
+  });
+  expect(result.current.browse?.desktopInput).toBe("live_drag");
+  act(() => result.current.send({ type: "drag_start", x: 10, y: 12 }));
+  expect(socket.sendMessage).toHaveBeenCalledWith({ type: "drag_start", x: 10, y: 12 });
+});
+
 it.each([
   "not json",
   JSON.stringify({ type: "browser_event", data: { ...picture().data, call_id: "another" } }),

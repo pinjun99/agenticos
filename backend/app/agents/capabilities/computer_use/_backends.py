@@ -241,6 +241,9 @@ class E2BComputer:
     async def perform(self, action: NativeAction) -> None:
         await self._desktop.perform(action)
 
+    async def drag_button(self, pressed: bool) -> None:
+        await self._desktop.drag_button(pressed)
+
     async def apps(self) -> list[App]:
         return await self._desktop.apps()
 
@@ -383,6 +386,11 @@ class SandboxComputer(SandboxDesktop):
 
     def __init__(self, workspace: Workspace) -> None:
         super().__init__(_DesktopWorkspace(workspace))
+
+    async def drag_button(self, pressed: bool) -> None:
+        await self._run(
+            ["xdotool", "mousedown" if pressed else "mouseup", "1"], "set the drag button"
+        )
 
 
 async def open_sandbox_desktop(

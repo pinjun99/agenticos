@@ -144,6 +144,28 @@ it("moves the desktop pointer with the mouse while it is held, without waiting f
   expect(onCommand).toHaveBeenCalledWith({ type: "move", x: 20, y: 20 });
 });
 
+it("keeps hover in the scaled preview when the desktop uses the same physical pointer", () => {
+  const onCommand = vi.fn();
+  render(
+    <LiveViewport
+      browse={browse({ desktopInput: "local" })}
+      surface="desktop"
+      holding
+      onCommand={onCommand}
+    />,
+  );
+  drawnAtHalfSize();
+  const image = screen.getByRole("img");
+  const point = { pointerId: 1, clientX: 110, clientY: 60, button: 0 };
+
+  fireEvent.pointerMove(image, point);
+  expect(screen.getByTestId("desktop-cursor")).toHaveStyle({ visibility: "visible" });
+  expect(onCommand).not.toHaveBeenCalled();
+  fireEvent.pointerDown(image, point);
+  fireEvent.pointerUp(image, point);
+  expect(onCommand.mock.calls).toEqual([[{ type: "click", x: 20, y: 20 }]]);
+});
+
 it("does not send pointer movement while watching a desktop, or while holding a browser", () => {
   const watching = vi.fn();
   const { unmount } = render(
@@ -255,19 +277,63 @@ describe("held desktop pointer throttling", () => {
     expect(onCommand).toHaveBeenLastCalledWith({ type: "move", x: 20, y: 20 });
   });
 
-  it("tracks a held drag visually and sends one native drag ending at the edge", () => {
+  it("starts a live drag and sends motion before pointer-up", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
     const onCommand = vi.fn();
-    render(<LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />);
+    render(
+      <LiveViewport
+        browse={browse({ desktopInput: "live_drag" })}
+        surface="desktop"
+        holding
+        onCommand={onCommand}
+      />,
+    );
     drawnAtHalfSize();
     const image = screen.getByRole("img");
     fireEvent.pointerDown(image, { pointerId: 1, clientX: 110, clientY: 60, button: 0 });
-    fireEvent.pointerMove(image, { pointerId: 1, clientX: 640, clientY: 80, buttons: 1 });
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 111, clientY: 61, buttons: 1 });
     expect(onCommand).not.toHaveBeenCalled();
-    expect(screen.getByTestId("desktop-cursor")).toHaveStyle({ left: "100%" });
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 130, clientY: 80, buttons: 1 });
+    expect(onCommand.mock.calls).toEqual([
+      [{ type: "drag_start", x: 20, y: 20 }],
+      [{ type: "move", x: 60, y: 60 }],
+    ]);
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 140, clientY: 80, buttons: 1 });
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 150, clientY: 80, buttons: 1 });
+    vi.advanceTimersByTime(40);
+    expect(onCommand).toHaveBeenLastCalledWith({ type: "move", x: 100, y: 60 });
 
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 640, clientY: 80, buttons: 1 });
+    expect(screen.getByTestId("desktop-cursor")).toHaveStyle({ left: "100%" });
     fireEvent.pointerUp(image, { pointerId: 1, clientX: 640, clientY: 80, button: 0 });
     fireEvent.click(image, { clientX: 640, clientY: 80 });
-    expect(onCommand.mock.calls).toEqual([[{ type: "drag", x: 20, y: 20, to_x: 1023, to_y: 60 }]]);
+    vi.advanceTimersByTime(40);
+    expect(onCommand).toHaveBeenCalledTimes(4);
+    expect(onCommand).toHaveBeenLastCalledWith({ type: "drag_end", x: 1023, y: 60 });
+  });
+
+  it("releases an active live drag on pointer cancellation", () => {
+    const onCommand = vi.fn();
+    render(
+      <LiveViewport
+        browse={browse({ desktopInput: "live_drag" })}
+        surface="desktop"
+        holding
+        onCommand={onCommand}
+      />,
+    );
+    drawnAtHalfSize();
+    const image = screen.getByRole("img");
+    fireEvent.pointerDown(image, { pointerId: 1, clientX: 110, clientY: 60, button: 0 });
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 130, clientY: 80, buttons: 1 });
+    fireEvent.pointerCancel(image, { pointerId: 1 });
+    fireEvent.pointerUp(image, { pointerId: 1, clientX: 130, clientY: 80, button: 0 });
+    expect(onCommand.mock.calls).toEqual([
+      [{ type: "drag_start", x: 20, y: 20 }],
+      [{ type: "move", x: 60, y: 60 }],
+      [{ type: "drag_end" }],
+    ]);
   });
 
   it("discards a cancelled drag and resumes ordinary hover", () => {

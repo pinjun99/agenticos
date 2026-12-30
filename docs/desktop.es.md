@@ -1,5 +1,5 @@
 ---
-source_sha: "4957e41955b9"
+source_sha: "17dbf1b8c21a"
 ---
 
 # La app de escritorio { #the-desktop-app }
@@ -514,10 +514,13 @@ por defecto - es esta pantalla; `local` no pide otra cosa.
 
 Cada escritorio en el que trabaja un run, este incluido, se muestra en vivo en el
 chat y en la vista en vivo del run, donde **Tomar el control** te lo pasa entre los
-pasos del agent y **Devolver** se lo devuelve. Mientras lo tienes, el puntero sigue
-el ratón sin esperar un clic, para que el hover y el siguiente clic caigan donde
-señalas. La vista en vivo de la pantalla de este ordenador es solo tuya, quien sea
-que pueda ver runs.
+pasos del agent y **Devolver** se lo devuelve. Al mover el ratón en la vista
+previa de tu propia pantalla, solo se mueve el puntero de la vista previa. Haz
+clic en la vista previa para hacer clic en ese punto de la pantalla. Para
+mover el puntero y arrastrar en tiempo real, usa el ratón directamente en el
+escritorio. En la vista previa de un escritorio aislado puedes ver el arrastre
+mientras mantienes pulsado el botón. Solo tú puedes ver la pantalla de este
+ordenador en directo.
 
 ## Iniciar sesión { #signing-in }
 

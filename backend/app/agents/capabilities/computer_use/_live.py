@@ -18,7 +18,7 @@ from collections.abc import Awaitable, Callable
 
 import anyio
 
-from app.agents.browser_events import BrowserCommand, BrowserControl, BrowserEvent
+from app.agents.browser_events import BrowserCommand, BrowserControl, BrowserEvent, DesktopInputMode
 from app.agents.capabilities.computer_use._actions import (
     Click,
     Drag,
@@ -29,7 +29,14 @@ from app.agents.capabilities.computer_use._actions import (
     TypeText,
     to_native,
 )
-from app.agents.capabilities.computer_use._backends import Computer, ComputerError, NativeAction
+from app.agents.capabilities.computer_use._backends import (
+    Computer,
+    ComputerError,
+    E2BComputer,
+    LocalComputer,
+    NativeAction,
+    SandboxComputer,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -105,6 +112,66 @@ def person_action(command: BrowserCommand, screen: Screen) -> NativeAction | Non
     return None
 
 
+class DesktopInput:
+    """Translate viewer commands and own any button held across commands."""
+
+    def __init__(self, computer: Computer) -> None:
+        self.computer = computer
+        self.dragging = False
+
+    @property
+    def mode(self) -> DesktopInputMode | None:
+        if isinstance(self.computer, LocalComputer):
+            return "local"
+        if isinstance(self.computer, (SandboxComputer, E2BComputer)):
+            return "live_drag"
+        return None
+
+    async def perform(self, command: BrowserCommand, screen: Screen) -> bool:
+        computer = self.computer
+        if command.type == "move" and isinstance(computer, LocalComputer):
+            # The viewer's mouse may be the physical pointer on this screen.
+            return True
+        if command.type in ("drag_start", "drag_end"):
+            if not isinstance(computer, (SandboxComputer, E2BComputer)):
+                return False
+            point = _picture_point(command.x, command.y, screen)
+            if command.type == "drag_start":
+                if point is None or self.dragging:
+                    return False
+                await computer.perform(to_native(Move(x=point[0], y=point[1]), screen))
+                # A cancelled or failed RPC may still have pressed the button.
+                self.dragging = True
+                try:
+                    await computer.drag_button(True)
+                except ComputerError:
+                    await self.release()
+                    raise
+            elif self.dragging:
+                try:
+                    if point is not None:
+                        await computer.perform(to_native(Move(x=point[0], y=point[1]), screen))
+                finally:
+                    await self.release()
+            return True
+        action = person_action(command, screen)
+        if action is None:
+            return False
+        await computer.perform(action)
+        return True
+
+    async def release(self) -> None:
+        computer = self.computer
+        if self.dragging and isinstance(computer, (SandboxComputer, E2BComputer)):
+            with anyio.move_on_after(5, shield=True):
+                try:
+                    await computer.drag_button(False)
+                except ComputerError as exc:
+                    logger.warning("computer_use_drag_release_failed: %s", exc)
+                else:
+                    self.dragging = False
+
+
 async def take_over_waiting(control: BrowserControl | None) -> BrowserCommand | None:
     """The take-over that arrived since the last call, if one did; other input is dropped."""
     if control is None:
@@ -131,62 +198,67 @@ async def held(
     not land on a screen somebody else is holding.
     """
     by_user_id = command.by_user_id
+    desktop_input = DesktopInput(computer)
     await emit(
         BrowserEvent(
-            kind="browser_held", call_id=call_id, step=step, by=command.by, by_user_id=by_user_id
+            kind="browser_held",
+            call_id=call_id,
+            step=step,
+            by=command.by,
+            by_user_id=by_user_id,
+            desktop_input=desktop_input.mode,
         )
     )
     _, screen = await look()
-    with anyio.move_on_after(HOLD_LIMIT):
-        while True:
-            received = await control.wait(FRAME_EVERY)
-            pending: list[BrowserCommand | None] = [received]
-            # Pointer motion arrives faster than a screenshot. Keep the latest
-            # point, then any click or key that followed it, so the cursor does
-            # not trail a queue of stale moves.
-            if received is not None and received.type == "move":
-                while True:
-                    queued = await control.poll()
-                    if queued is None:
-                        break
-                    if by_user_id is not None and queued.by_user_id != by_user_id:
+    try:
+        with anyio.move_on_after(HOLD_LIMIT):
+            while True:
+                received = await control.wait(FRAME_EVERY)
+                pending: list[BrowserCommand | None] = [received]
+                # Pointer motion arrives faster than a screenshot. Keep the latest
+                # point, then any click or key that followed it, so the cursor does
+                # not trail a queue of stale moves.
+                if received is not None and received.type == "move":
+                    while True:
+                        queued = await control.poll()
+                        if queued is None:
+                            break
+                        if by_user_id is not None and queued.by_user_id != by_user_id:
+                            continue
+                        if queued.type == "move":
+                            pending[0] = queued
+                        else:
+                            pending.append(queued)
+                            break
+                released = False
+                for item in pending:
+                    if item is None:
                         continue
-                    if queued.type == "move":
-                        pending[0] = queued
-                    else:
-                        pending.append(queued)
+                    if by_user_id is not None and item.by_user_id != by_user_id:
+                        continue
+                    if item.type == "give_back":
+                        released = True
                         break
-            released = False
-            for item in pending:
-                if item is None:
-                    continue
-                if by_user_id is not None and item.by_user_id != by_user_id:
-                    continue
-                if item.type == "give_back":
-                    released = True
-                    break
-                action = person_action(item, screen)
-                if action is not None:
                     try:
-                        await computer.perform(action)
+                        await desktop_input.perform(item, screen)
                     except ComputerError as exc:
-                        # The person sees the next picture either way; one refused
-                        # click is not a reason to take the desktop from them.
                         logger.warning("computer_use_person_input_failed: %s", exc)
-            if released:
-                break
-            try:
-                image, screen = await look()
-            except ComputerError as exc:
-                logger.warning("computer_use_held_frame_failed: %s", exc)
-                continue
-            await emit(
-                BrowserEvent(
-                    kind="browser_frame",
-                    call_id=call_id,
-                    step=step,
-                    title=computer.label,
-                    image=f"data:image/jpeg;base64,{base64.b64encode(image).decode()}",
+                if released:
+                    break
+                try:
+                    image, screen = await look()
+                except ComputerError as exc:
+                    logger.warning("computer_use_held_frame_failed: %s", exc)
+                    continue
+                await emit(
+                    BrowserEvent(
+                        kind="browser_frame",
+                        call_id=call_id,
+                        step=step,
+                        title=computer.label,
+                        image=f"data:image/jpeg;base64,{base64.b64encode(image).decode()}",
+                    )
                 )
-            )
+    finally:
+        await desktop_input.release()
     await emit(BrowserEvent(kind="browser_released", call_id=call_id, step=step))

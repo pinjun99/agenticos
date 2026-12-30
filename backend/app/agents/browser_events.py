@@ -46,6 +46,8 @@ answer rather than a crash. `exhausted` hit the step ceiling. `failed` is the
 browser or the endpoint, not the page.
 """
 
+DesktopInputMode = Literal["local", "live_drag"]
+
 
 class BrowserEvent(BaseModel):
     """One thing that happened inside a browse, as a surface reads it.
@@ -109,6 +111,9 @@ class BrowserEvent(BaseModel):
 
     navigable: bool = False
     """Whether this view is a browser tab rather than a computer screen."""
+
+    desktop_input: DesktopInputMode | None = None
+    """On takeover, whether the desktop shares the viewer's pointer or supports live dragging."""
 
     max_steps: int | None = Field(
         default=None,
@@ -261,6 +266,8 @@ class BrowserCommand(BaseModel):
         "click",
         "move",
         "drag",
+        "drag_start",
+        "drag_end",
         "type",
         "key",
         "scroll",

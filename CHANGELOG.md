@@ -21,9 +21,9 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
-- While you hold a desktop in chat, the pointer follows mouse movement instead of
-  jumping only when you click. The live picture also refreshes more often during
-  that hold, so hover and the next click land where you are pointing. (#4489)
+- Sandbox desktop previews show pointer motion and drags as you move. Hovering
+  over a preview of your own computer leaves its physical pointer where you move
+  it. Bursts of pointer motion preserve queued clicks and Give back. (#4489)
 
 ## [1.135.0] - 2026-12-29
 

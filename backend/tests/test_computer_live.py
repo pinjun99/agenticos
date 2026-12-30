@@ -4,9 +4,10 @@ from typing import Literal
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from pydantic_ai.workspaces import CommandResult
 
 from app.agents.browser_events import BrowserCommand
-from app.agents.capabilities.computer_use import _live
+from app.agents.capabilities.computer_use import _backends, _live
 from app.agents.capabilities.computer_use._actions import (
     Click,
     Drag,
@@ -161,6 +162,44 @@ async def test_held_idle_timeout_and_anonymous_moves_still_reach_the_desktop() -
     assert computer.perform.await_args.args == (Move(x=4, y=6),)
 
 
+@pytest.mark.parametrize("end_drag", [False, True])
+async def test_sandbox_drag_moves_with_the_button_down_and_releases_on_give_back(
+    end_drag: bool,
+) -> None:
+    workspace = MagicMock(
+        run=AsyncMock(return_value=CommandResult(exit_code=0, stdout="", stderr=""))
+    )
+    computer = _backends.SandboxComputer(workspace)
+    commands = [
+        BrowserCommand(type="drag_start", x=10, y=20),
+        BrowserCommand(type="move", x=30, y=20),
+    ]
+    if end_drag:
+        commands.append(BrowserCommand(type="drag_end", x=50, y=20))
+    commands.append(BrowserCommand(type="give_back"))
+    control = MagicMock(wait=AsyncMock(side_effect=commands), poll=AsyncMock(return_value=None))
+    emit = AsyncMock()
+    await _live.held(
+        computer,
+        control,
+        BrowserCommand(type="take_over"),
+        look=AsyncMock(return_value=(b"jpeg", SCREEN)),
+        emit=emit,
+        call_id="call",
+        step=1,
+    )
+    assert emit.await_args_list[0].args[0].desktop_input == "live_drag"
+    expected = [
+        ["xdotool", "mousemove", "--sync", "20", "40"],
+        ["xdotool", "mousedown", "1"],
+        ["xdotool", "mousemove", "--sync", "60", "40"],
+    ]
+    if end_drag:
+        expected.append(["xdotool", "mousemove", "--sync", "100", "40"])
+    expected.append(["xdotool", "mouseup", "1"])
+    assert [call.args[0] for call in workspace.run.await_args_list] == expected
+
+
 async def test_local_computer_uses_the_paired_session_and_native_dimensions(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -171,7 +210,6 @@ async def test_local_computer_uses_the_paired_session_and_native_dimensions(
     from PIL import Image
     from pydantic_ai.workspaces import Workspace
 
-    from app.agents.capabilities.computer_use import _backends
     from app.agents.capabilities.computer_use._actions import Launch, Wait
     from app.schemas.local_target import LocalTarget
     from app.services.device_hub import DeviceCallFailed, DeviceWorkspace
@@ -197,6 +235,32 @@ async def test_local_computer_uses_the_paired_session_and_native_dimensions(
     call.return_value = {"data": base64.b64encode(buffer.getvalue()).decode()}
     screenshot = await computer.capture()
     assert (screenshot.width, screenshot.height) == (100, 80)
+    control = MagicMock(
+        wait=AsyncMock(
+            side_effect=[
+                BrowserCommand(type="move", x=4000, y=4000),
+                BrowserCommand(type="click", x=10, y=5),
+                BrowserCommand(type="give_back"),
+            ]
+        ),
+        poll=AsyncMock(return_value=None),
+    )
+    call.reset_mock()
+    emit = AsyncMock()
+    await _live.held(
+        computer,
+        control,
+        BrowserCommand(type="take_over"),
+        look=AsyncMock(return_value=(b"jpeg", SCREEN)),
+        emit=emit,
+        call_id="call",
+        step=1,
+    )
+    assert emit.await_args_list[0].args[0].desktop_input == "local"
+    # No request reaches the physical desktop until the actual click.
+    call.assert_awaited_once_with(
+        session, "screen.act", {"action": Click(x=20, y=10).model_dump()}, timeout=60
+    )
     await computer.perform(Click(x=20, y=10))
     assert call.call_args.args[1] == "screen.act"
     calls = call.await_count

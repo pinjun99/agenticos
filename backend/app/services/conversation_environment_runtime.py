@@ -5,7 +5,7 @@ import hashlib
 import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from uuid import UUID
 
 import anyio
@@ -37,7 +37,7 @@ from app.agents.capabilities.computer_use._backends import (
     SandboxComputer,
     open_sandbox_desktop,
 )
-from app.agents.capabilities.computer_use._live import person_action
+from app.agents.capabilities.computer_use._live import DesktopInput
 from app.agents.capabilities.computer_use._toolset import fit
 from app.agents.capabilities.sandbox import WorkspaceIdentity
 from app.agents.capabilities.sandbox._boxd import BoxdWorkspace
@@ -97,6 +97,10 @@ class DesktopEnvironmentView:
     width: int
     height: int
     screen: Screen | None = None
+    input: DesktopInput = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.input = DesktopInput(self.computer)
 
 
 type EnvironmentView = BrowserEnvironmentView | DesktopEnvironmentView
@@ -145,10 +149,8 @@ async def perform(view: EnvironmentView, command: BrowserCommand) -> None:
         )
     if view.screen is None:
         raise ComputerError("Wait for the desktop's first picture before sending input.")
-    action = person_action(command, view.screen)
-    if action is None:
+    if not await view.input.perform(command, view.screen):
         raise ComputerError("This desktop command is incomplete or unsupported.")
-    await view.computer.perform(action)
 
 
 async def provision(
@@ -579,7 +581,11 @@ async def open_view(
             from app.services.conversation_environment_project_files import ProjectDesktopWorkspace
 
             workspace = ProjectDesktopWorkspace(workspace, resource.project_lease_id)
-        yield DesktopEnvironmentView(SandboxComputer(workspace), resource.width, resource.height)
+        view = DesktopEnvironmentView(SandboxComputer(workspace), resource.width, resource.height)
+        try:
+            yield view
+        finally:
+            await view.input.release()
     finally:
         if transport is not None:
             await transport()

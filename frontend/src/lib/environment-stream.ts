@@ -26,6 +26,7 @@ const frame = z.object({
   native_id: text,
   resumable: z.boolean().optional(),
   navigable: z.boolean().optional(),
+  desktop_input: z.enum(["local", "live_drag"]).nullable().optional(),
   max_steps: z.number().int().nullable().optional(),
   goal: text,
   operation: text,

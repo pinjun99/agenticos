@@ -65,6 +65,7 @@ export interface Browse {
   nativeId?: string | null;
   resumable?: boolean;
   navigable?: boolean;
+  desktopInput?: BrowserFrame["desktop_input"];
   controlError?: string | null;
   outcome: BrowseOutcome | null;
   detail: string | null;
@@ -150,6 +151,7 @@ function applyTo(browse: Browse, frame: BrowserFrame): Browse {
     case "browser_held":
       return {
         ...browse,
+        desktopInput: frame.desktop_input ?? null,
         needs: null,
         controlError: null,
         heldBy: frame.by ?? null,

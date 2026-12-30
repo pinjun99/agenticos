@@ -61,9 +61,25 @@ HISTORY_LIMIT = 500
 """How many of a browse's frames a late viewer is shown - the trace, not the pictures."""
 
 COMMAND_LIMIT = 100
-"""How many commands wait for a held browser at most. A person types and clicks far
-slower than this drains; past it the oldest go, so a flood cannot grow Redis or bury
-the newest `give_back` behind it."""
+"""How many commands can wait. At capacity a discrete command displaces the
+oldest entry, while motion can only replace matching motion at the tail."""
+
+_QUEUE_MOVE = """
+local queue, body, limit, ttl = KEYS[1], ARGV[1], tonumber(ARGV[2]), ARGV[3]
+local tail = redis.call('LINDEX', queue, -1)
+if tail then
+    local previous, move = cjson.decode(tail), cjson.decode(body)
+    if previous.type == 'move' and previous.by_user_id == move.by_user_id then
+        redis.call('LSET', queue, -1, body)
+        redis.call('EXPIRE', queue, ttl)
+        return
+    end
+end
+if redis.call('LLEN', queue) < limit then
+    redis.call('RPUSH', queue, body)
+    redis.call('EXPIRE', queue, ttl)
+end
+"""
 
 _NOT_FOUND_CLOSE_CODE = 4404
 _FORBIDDEN_CLOSE_CODE = 4403
@@ -333,8 +349,14 @@ async def send(run_id: str, call_id: str, command: BrowserCommand) -> None:
     if _redis is None:
         return
     queue = _key(run_id, call_id, "control")
+    body = command.model_dump_json()
+    if command.type == "move":
+        # Replace a burst at the tail atomically with respect to producers and
+        # consumers. A move must never displace an older discrete command.
+        await _redis.raw.eval(_QUEUE_MOVE, 1, queue, body, COMMAND_LIMIT, TTL_SECONDS)
+        return
     pipe = _redis.raw.pipeline()
-    pipe.rpush(queue, command.model_dump_json())
+    pipe.rpush(queue, body)
     pipe.ltrim(queue, -COMMAND_LIMIT, -1)
     pipe.expire(queue, TTL_SECONDS)
     await pipe.execute()
@@ -657,6 +679,7 @@ async def stream(websocket: WebSocket, *, auth_token: str, run_id: str, call_id:
         return True
 
     async def commands() -> None:
+        drag_owner: str | None = None
         try:
             while True:
                 raw = await websocket.receive_text()
@@ -668,13 +691,26 @@ async def stream(websocket: WebSocket, *, auth_token: str, run_id: str, call_id:
                     command = BrowserCommand.model_validate_json(raw)
                 except ValidationError:
                     continue
+                if command.type == "drag_start":
+                    drag_owner = current.user_id
                 await send(
                     run_id,
                     call_id,
                     command.model_copy(update={"by": current.name, "by_user_id": current.user_id}),
                 )
+                if command.type in ("drag_end", "give_back"):
+                    drag_owner = None
         except WebSocketDisconnect:
             return
+        finally:
+            if drag_owner is not None:
+                with anyio.move_on_after(5, shield=True):
+                    try:
+                        await send(
+                            run_id, call_id, BrowserCommand(type="drag_end", by_user_id=drag_owner)
+                        )
+                    except Exception:
+                        logger.warning("live_browse_drag_release_failed", exc_info=True)
 
     async with (
         _subscription(run_id, call_id, viewer=True) as pubsub,

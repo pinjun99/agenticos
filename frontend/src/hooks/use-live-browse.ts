@@ -17,6 +17,8 @@ export type BrowserCommand =
   | { type: "click"; x: number; y: number }
   | { type: "move"; x: number; y: number }
   | { type: "drag"; x: number; y: number; to_x: number; to_y: number }
+  | { type: "drag_start"; x: number; y: number }
+  | ({ type: "drag_end" } & ({ x: number; y: number } | { x?: never; y?: never }))
   | { type: "type"; text: string }
   | { type: "key"; key: string }
   | { type: "scroll"; dy: number }

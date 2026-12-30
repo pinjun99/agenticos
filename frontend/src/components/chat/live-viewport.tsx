@@ -31,6 +31,13 @@ const MOVE_EVERY_MS = 40;
 const DRAG_THRESHOLD = 4;
 
 type Point = { x: number; y: number };
+type Press = {
+  id: number;
+  point: Point;
+  clientX: number;
+  clientY: number;
+  endDrag?: (point?: Point) => void;
+};
 
 /** The picture pixel under the pointer, at the screenshot's own size. */
 function pointOnPicture(image: HTMLImageElement, clientX: number, clientY: number): Point {
@@ -78,7 +85,7 @@ export function LiveViewport({
   const desktopHeld = holding && surface === "desktop";
   const hasImage = Boolean(browse.image);
   const cursor = useRef<SVGSVGElement>(null);
-  const press = useRef<{ id: number; point: Point; clientX: number; clientY: number } | null>(null);
+  const press = useRef<Press | null>(null);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingMove = useRef<Point | null>(null);
   const lastMoveAt = useRef(0);
@@ -90,6 +97,7 @@ export function LiveViewport({
       pendingMove.current = null;
       lastMove.current = null;
       lastMoveAt.current = 0;
+      press.current?.endDrag?.();
       press.current = null;
     };
   }, [browse.callId, desktopHeld, hasImage]);
@@ -131,7 +139,24 @@ export function LiveViewport({
       return;
     if (press.current && press.current.id !== event.pointerId) return;
     const point = desktopPoint(event);
-    if (press.current || event.buttons) return;
+    const start = press.current;
+    if (start) {
+      if (browse.desktopInput !== "live_drag") return;
+      if (!start.endDrag) {
+        if (
+          Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < DRAG_THRESHOLD
+        )
+          return;
+        onCommand({ type: "drag_start", ...start.point });
+        start.endDrag = (end) =>
+          onCommand(end ? { type: "drag_end", ...end } : { type: "drag_end" });
+        lastMove.current = null;
+        sendMove(point);
+        return;
+      }
+    } else if (event.buttons || browse.desktopInput === "local") {
+      return;
+    }
     const wait = MOVE_EVERY_MS - (Date.now() - lastMoveAt.current);
     if (wait <= 0) {
       clearMoveTimer(moveTimer);
@@ -171,10 +196,14 @@ export function LiveViewport({
     const start = press.current;
     if (!desktopHeld || !start || start.id !== event.pointerId) return;
     press.current = null;
+    clearMoveTimer(moveTimer);
+    pendingMove.current = null;
     const point = desktopPoint(event);
     lastMove.current = point;
     const distance = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY);
-    if (distance >= DRAG_THRESHOLD) {
+    if (start.endDrag) {
+      start.endDrag(point);
+    } else if (distance >= DRAG_THRESHOLD) {
       onCommand({ type: "drag", ...start.point, to_x: point.x, to_y: point.y });
     } else {
       onCommand({ type: "click", ...point });
@@ -182,7 +211,12 @@ export function LiveViewport({
   };
 
   const cancelPress = (event: PointerEvent<HTMLImageElement>) => {
-    if (press.current?.id === event.pointerId) press.current = null;
+    const start = press.current;
+    if (start?.id !== event.pointerId) return;
+    press.current = null;
+    clearMoveTimer(moveTimer);
+    pendingMove.current = null;
+    start.endDrag?.();
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
