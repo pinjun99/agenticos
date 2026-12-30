@@ -21,6 +21,7 @@ import anyio
 from app.agents.browser_events import BrowserCommand, BrowserControl, BrowserEvent
 from app.agents.capabilities.computer_use._actions import (
     Click,
+    Drag,
     Key,
     Move,
     Screen,
@@ -63,26 +64,31 @@ TOLD = (
 )
 
 
-def _picture_point(command: BrowserCommand, screen: Screen) -> tuple[int, int] | None:
+def _picture_point(x: float | None, y: float | None, screen: Screen) -> tuple[int, int] | None:
     """The picture pixel a viewer named, clamped to the screenshot they see."""
-    if command.x is None or command.y is None:
+    if x is None or y is None:
         return None
-    x, y = min(int(command.x), screen.width - 1), min(int(command.y), screen.height - 1)
-    return max(x, 0), max(y, 0)
+    return max(0, min(int(x), screen.width - 1)), max(0, min(int(y), screen.height - 1))
 
 
 def person_action(command: BrowserCommand, screen: Screen) -> NativeAction | None:
     """What a viewer did, as an action on the desktop; `None` for one that says nothing."""
     if command.type == "click":
-        point = _picture_point(command, screen)
+        point = _picture_point(command.x, command.y, screen)
         if point is None:
             return None
         return to_native(Click(x=point[0], y=point[1]), screen)
     if command.type == "move":
-        point = _picture_point(command, screen)
+        point = _picture_point(command.x, command.y, screen)
         if point is None:
             return None
         return to_native(Move(x=point[0], y=point[1]), screen)
+    if command.type == "drag":
+        start = _picture_point(command.x, command.y, screen)
+        end = _picture_point(command.to_x, command.to_y, screen)
+        if start is None or end is None:
+            return None
+        return to_native(Drag(x=start[0], y=start[1], to_x=end[0], to_y=end[1]), screen)
     if command.type == "type" and command.text:
         return TypeText(text=command.text)
     if command.type == "key" and command.key is not None:

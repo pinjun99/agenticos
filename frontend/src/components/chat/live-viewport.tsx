@@ -2,6 +2,7 @@
 
 import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode, WheelEvent } from "react";
 import { useEffect, useRef } from "react";
+import { MousePointer2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { BrowserCommand } from "@/hooks/use-live-browse";
@@ -27,19 +28,23 @@ const NAMED_KEYS = new Set([
 
 /** How often a held desktop is told where the pointer is. Faster floods the device. */
 const MOVE_EVERY_MS = 40;
+const DRAG_THRESHOLD = 4;
+
+type Point = { x: number; y: number };
 
 /** The picture pixel under the pointer, at the screenshot's own size. */
-function pointOnPicture(
-  image: HTMLImageElement,
-  clientX: number,
-  clientY: number,
-): { x: number; y: number } {
+function pointOnPicture(image: HTMLImageElement, clientX: number, clientY: number): Point {
   const box = image.getBoundingClientRect();
   const scale = image.naturalWidth / box.width;
   return {
     x: Math.round((clientX - box.left) * scale),
     y: Math.round((clientY - box.top) * scale),
   };
+}
+
+function clearMoveTimer(timer: { current: ReturnType<typeof setTimeout> | null }) {
+  if (timer.current !== null) clearTimeout(timer.current);
+  timer.current = null;
 }
 
 /**
@@ -70,42 +75,66 @@ export function LiveViewport({
 }) {
   const t = useTranslations("browse");
   const desktop = useTranslations("environmentConnection");
+  const desktopHeld = holding && surface === "desktop";
+  const hasImage = Boolean(browse.image);
+  const cursor = useRef<SVGSVGElement>(null);
+  const press = useRef<{ id: number; point: Point; clientX: number; clientY: number } | null>(null);
   const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingMove = useRef<{ x: number; y: number } | null>(null);
+  const pendingMove = useRef<Point | null>(null);
   const lastMoveAt = useRef(0);
-  const lastMove = useRef<{ x: number; y: number } | null>(null);
+  const lastMove = useRef<Point | null>(null);
 
   useEffect(() => {
     return () => {
-      if (moveTimer.current !== null) clearTimeout(moveTimer.current);
+      clearMoveTimer(moveTimer);
+      pendingMove.current = null;
+      lastMove.current = null;
+      lastMoveAt.current = 0;
+      press.current = null;
     };
-  }, []);
+  }, [browse.callId, desktopHeld, hasImage]);
 
-  const sendMove = (point: { x: number; y: number }) => {
+  const sendMove = (point: Point) => {
+    pendingMove.current = null;
     if (lastMove.current?.x === point.x && lastMove.current.y === point.y) return;
     lastMove.current = point;
     lastMoveAt.current = Date.now();
-    pendingMove.current = null;
     onCommand({ type: "move", x: point.x, y: point.y });
   };
 
-  // On the picture rather than the surface, because the point is measured
-  // against the picture: it is drawn at whatever size the layout gives it.
   const onClick = (event: MouseEvent<HTMLImageElement>) => {
-    if (!holding) return;
+    if (!holding || desktopHeld) return;
     const point = pointOnPicture(event.currentTarget, event.clientX, event.clientY);
     onCommand({ type: "click", x: point.x, y: point.y });
   };
 
+  const desktopPoint = (event: PointerEvent<HTMLImageElement>): Point => {
+    const image = event.currentTarget;
+    const box = image.getBoundingClientRect();
+    // Pointer capture keeps a drag active beyond the image. Its endpoint is
+    // the nearest edge of the picture in that case.
+    const x = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - box.top) / box.height));
+    if (cursor.current) {
+      cursor.current.style.left = `${x * 100}%`;
+      cursor.current.style.top = `${y * 100}%`;
+      cursor.current.style.visibility = "visible";
+    }
+    return {
+      x: Math.min(Math.round(x * image.naturalWidth), image.naturalWidth - 1),
+      y: Math.min(Math.round(y * image.naturalHeight), image.naturalHeight - 1),
+    };
+  };
+
   const onPointerMove = (event: PointerEvent<HTMLImageElement>) => {
-    if (!holding || surface !== "desktop") return;
-    const point = pointOnPicture(event.currentTarget, event.clientX, event.clientY);
+    if (!desktopHeld || !event.currentTarget.naturalWidth || !event.currentTarget.naturalHeight)
+      return;
+    if (press.current && press.current.id !== event.pointerId) return;
+    const point = desktopPoint(event);
+    if (press.current || event.buttons) return;
     const wait = MOVE_EVERY_MS - (Date.now() - lastMoveAt.current);
     if (wait <= 0) {
-      if (moveTimer.current !== null) {
-        clearTimeout(moveTimer.current);
-        moveTimer.current = null;
-      }
+      clearMoveTimer(moveTimer);
       sendMove(point);
       return;
     }
@@ -116,6 +145,44 @@ export function LiveViewport({
         if (pendingMove.current) sendMove(pendingMove.current);
       }, wait);
     }
+  };
+
+  const onPointerDown = (event: PointerEvent<HTMLImageElement>) => {
+    if (
+      !desktopHeld ||
+      event.button !== 0 ||
+      press.current ||
+      !event.currentTarget.naturalWidth ||
+      !event.currentTarget.naturalHeight
+    )
+      return;
+    clearMoveTimer(moveTimer);
+    pendingMove.current = null;
+    press.current = {
+      id: event.pointerId,
+      point: desktopPoint(event),
+      clientX: event.clientX,
+      clientY: event.clientY,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const onPointerUp = (event: PointerEvent<HTMLImageElement>) => {
+    const start = press.current;
+    if (!desktopHeld || !start || start.id !== event.pointerId) return;
+    press.current = null;
+    const point = desktopPoint(event);
+    lastMove.current = point;
+    const distance = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY);
+    if (distance >= DRAG_THRESHOLD) {
+      onCommand({ type: "drag", ...start.point, to_x: point.x, to_y: point.y });
+    } else {
+      onCommand({ type: "click", ...point });
+    }
+  };
+
+  const cancelPress = (event: PointerEvent<HTMLImageElement>) => {
+    if (press.current?.id === event.pointerId) press.current = null;
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -187,11 +254,24 @@ export function LiveViewport({
       <img
         src={browse.image}
         alt={surface === "desktop" ? desktop("desktopPageAlt") : t("pageAlt")}
-        className="block w-full select-none"
+        className={cn("block w-full select-none", desktopHeld && "cursor-none touch-none")}
         draggable={false}
         onClick={onClick}
         onPointerMove={onPointerMove}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={cancelPress}
+        onLostPointerCapture={cancelPress}
       />
+      {desktopHeld && (
+        <MousePointer2
+          ref={cursor}
+          aria-hidden
+          data-testid="desktop-cursor"
+          className="pointer-events-none absolute z-10 size-4 -translate-x-0.5 -translate-y-0.5 fill-white text-black"
+          style={{ visibility: "hidden" }}
+        />
+      )}
       {overlay}
     </div>
   );

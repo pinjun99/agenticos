@@ -83,7 +83,12 @@ export function TurnBrowses({ calls }: { calls: ToolCall[] }) {
           ) : browse.navigable || browse.nativeId ? (
             <BrowserLink key={id} browse={browse} />
           ) : (
-            <InlineBrowser key={id} browse={browse} onComment={onComment} />
+            <InlineBrowser
+              key={id}
+              browse={browse}
+              surface={isDesktop(call) ? "desktop" : "browser"}
+              onComment={onComment}
+            />
           )
         ) : (
           <RecordedBrowse key={id} call={call} />
@@ -122,9 +127,11 @@ function RecordedBrowse({ call }: { call: ToolCall }) {
  */
 function InlineBrowser({
   browse: streamed,
+  surface,
   onComment,
 }: {
   browse: Browse;
+  surface: "browser" | "desktop";
   onComment?: (comment: PageComment) => void;
 }) {
   const t = useTranslations("chat");
@@ -160,6 +167,7 @@ function InlineBrowser({
         <BrowserWindow
           waitForFit
           browse={browse}
+          surface={surface}
           control={
             mine && live.status === "live"
               ? { canControl: live.canControl, canRemember: live.canRemember, send: live.send }

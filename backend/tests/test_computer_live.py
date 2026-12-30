@@ -7,7 +7,15 @@ import pytest
 
 from app.agents.browser_events import BrowserCommand
 from app.agents.capabilities.computer_use import _live
-from app.agents.capabilities.computer_use._actions import Click, Key, Move, Screen, Scroll, TypeText
+from app.agents.capabilities.computer_use._actions import (
+    Click,
+    Drag,
+    Key,
+    Move,
+    Screen,
+    Scroll,
+    TypeText,
+)
 from app.agents.capabilities.computer_use._backends import ComputerError
 
 pytestmark = pytest.mark.anyio
@@ -22,6 +30,10 @@ def test_viewer_actions_are_scaled_and_bounded() -> None:
         x=198, y=158
     )
     assert _live.person_action(BrowserCommand(type="move"), SCREEN) is None
+    assert _live.person_action(
+        BrowserCommand(type="drag", x=10, y=20, to_x=4000, to_y=4000), SCREEN
+    ) == Drag(x=20, y=40, to_x=198, to_y=158)
+    assert _live.person_action(BrowserCommand(type="drag", x=10, y=20), SCREEN) is None
     assert _live.person_action(BrowserCommand(type="click"), SCREEN) is None
     assert _live.person_action(BrowserCommand(type="type", text="private"), SCREEN) == TypeText(
         text="private"

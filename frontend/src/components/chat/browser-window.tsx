@@ -294,7 +294,7 @@ function useFitted(
  */
 export function BrowserWindow({
   browse,
-  surface = "browser",
+  surface = browse.navigable === false && !browse.nativeId ? "desktop" : "browser",
   controlState,
   tabs,
   onActivateTab,
@@ -537,6 +537,7 @@ export function BrowserWindow({
                 onCommand={(command) => control?.send(command)}
                 flush
                 overlay={
+                  // The held desktop draws the viewer's cursor inside LiveViewport.
                   running && browse.pointer && !hold.holding ? (
                     <AgentCursor pointer={browse.pointer} />
                   ) : null

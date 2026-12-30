@@ -23,8 +23,11 @@ function browse(overrides: Partial<Browse> = {}): Browse {
 /** The picture drawn at half its own size, at (100, 50) on the screen. */
 function drawnAtHalfSize() {
   const img = screen.getByRole("img");
-  Object.defineProperty(img, "naturalWidth", { value: 1024 });
-  img.getBoundingClientRect = () => ({ left: 100, top: 50, width: 512 }) as DOMRect;
+  Object.defineProperties(img, {
+    naturalWidth: { value: 1024 },
+    naturalHeight: { value: 768 },
+  });
+  img.getBoundingClientRect = () => new DOMRect(100, 50, 512, 384);
 }
 
 function setup(holding: boolean, overrides: Partial<Browse> = {}) {
@@ -226,5 +229,64 @@ describe("held desktop pointer throttling", () => {
     vi.advanceTimersByTime(40);
 
     expect(onCommand.mock.calls).toEqual([[{ type: "move", x: 20, y: 20 }]]);
+  });
+
+  it("drops pre-click motion and allows a move back to the last position sent", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
+    const onCommand = vi.fn();
+    render(<LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />);
+    drawnAtHalfSize();
+    const image = screen.getByRole("img");
+
+    fireEvent.pointerMove(image, { clientX: 110, clientY: 60 });
+    fireEvent.pointerMove(image, { clientX: 120, clientY: 70 });
+    const click = { pointerId: 1, clientX: 130, clientY: 80, button: 0 };
+    fireEvent.pointerDown(image, click);
+    fireEvent.pointerUp(image, click);
+    fireEvent.click(image, click);
+    vi.advanceTimersByTime(40);
+    expect(onCommand.mock.calls).toEqual([
+      [{ type: "move", x: 20, y: 20 }],
+      [{ type: "click", x: 60, y: 60 }],
+    ]);
+
+    fireEvent.pointerMove(image, { clientX: 110, clientY: 60 });
+    expect(onCommand).toHaveBeenLastCalledWith({ type: "move", x: 20, y: 20 });
+  });
+
+  it("tracks a held drag visually and sends one native drag ending at the edge", () => {
+    const onCommand = vi.fn();
+    render(<LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />);
+    drawnAtHalfSize();
+    const image = screen.getByRole("img");
+    fireEvent.pointerDown(image, { pointerId: 1, clientX: 110, clientY: 60, button: 0 });
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 640, clientY: 80, buttons: 1 });
+    expect(onCommand).not.toHaveBeenCalled();
+    expect(screen.getByTestId("desktop-cursor")).toHaveStyle({ left: "100%" });
+
+    fireEvent.pointerUp(image, { pointerId: 1, clientX: 640, clientY: 80, button: 0 });
+    fireEvent.click(image, { clientX: 640, clientY: 80 });
+    expect(onCommand.mock.calls).toEqual([[{ type: "drag", x: 20, y: 20, to_x: 1023, to_y: 60 }]]);
+  });
+
+  it("discards a cancelled drag and resumes ordinary hover", () => {
+    const onCommand = vi.fn();
+    const { rerender } = render(
+      <LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />,
+    );
+    drawnAtHalfSize();
+    const image = screen.getByRole("img");
+    fireEvent.pointerDown(image, { pointerId: 1, clientX: 110, clientY: 60, button: 0 });
+    fireEvent.pointerCancel(image, { pointerId: 1 });
+    fireEvent.pointerUp(image, { pointerId: 1, clientX: 130, clientY: 80, button: 0 });
+    expect(onCommand).not.toHaveBeenCalled();
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 110, clientY: 60 });
+    expect(onCommand.mock.calls).toEqual([[{ type: "move", x: 20, y: 20 }]]);
+
+    rerender(
+      <LiveViewport browse={browse()} surface="desktop" holding={false} onCommand={onCommand} />,
+    );
+    expect(screen.queryByTestId("desktop-cursor")).not.toBeInTheDocument();
   });
 });

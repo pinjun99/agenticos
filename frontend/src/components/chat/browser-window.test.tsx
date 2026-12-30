@@ -257,6 +257,17 @@ describe("BrowserWindow - the agent's browser, drawn as a browser", () => {
     expect(screen.queryByTestId("agent-cursor")).toBeNull();
   });
 
+  it("uses the desktop surface for a screen opened outside its transcript card", () => {
+    render(
+      <BrowserWindow
+        browse={browse({ navigable: false, url: null, heldById: "u1" })}
+        control={control()}
+      />,
+    );
+    expect(screen.getByRole("application")).toHaveAccessibleName(/desktop — you have control/);
+    expect(screen.getByTestId("desktop-cursor")).toBeInTheDocument();
+  });
+
   it("closes, opens in the side panel, and opens on its own page", async () => {
     const onClose = vi.fn();
     const onOpenPanel = vi.fn();

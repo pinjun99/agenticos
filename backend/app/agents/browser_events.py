@@ -260,6 +260,7 @@ class BrowserCommand(BaseModel):
         "give_back",
         "click",
         "move",
+        "drag",
         "type",
         "key",
         "scroll",
@@ -272,6 +273,8 @@ class BrowserCommand(BaseModel):
     url: str | None = Field(default=None, max_length=8192)
     x: float | None = Field(default=None, ge=0, le=4000)
     y: float | None = Field(default=None, ge=0, le=4000)
+    to_x: float | None = Field(default=None, ge=0, le=4000, description="Drag destination.")
+    to_y: float | None = Field(default=None, ge=0, le=4000, description="Drag destination.")
     text: str | None = Field(default=None, max_length=2000)
     key: BrowserKey | None = None
     dy: float | None = Field(default=None, ge=-5000, le=5000)

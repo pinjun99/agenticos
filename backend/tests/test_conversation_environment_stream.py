@@ -400,6 +400,55 @@ async def test_held_desktop_frames_arrive_faster_and_pointer_moves_reach_the_scr
     assert stream.runtime.perform.await_args.args[1].type == "move"
 
 
+async def test_slow_desktop_coalesces_motion_before_click_and_give_back(clock_case, monkeypatch):
+    case, clock = clock_case
+    first_move = anyio.Event()
+    click_received = anyio.Event()
+    released = anyio.Event()
+    applied: list[tuple[str, float | None]] = []
+
+    async def perform(_view, command):
+        applied.append((command.type, command.x))
+        if command.x == 1:
+            first_move.set()
+            await click_received.wait()
+
+    async def send(raw):
+        frame = json.loads(raw)
+        if frame["type"] == "browser_event" and frame["data"]["kind"] == "browser_released":
+            released.set()
+
+    messages = iter(
+        [
+            {"type": "take_over"},
+            {"type": "move", "x": 1, "y": 1},
+            *({"type": "move", "x": x, "y": 1} for x in range(2, 20)),
+            {"type": "click", "x": 20, "y": 1},
+            {"type": "give_back"},
+        ]
+    )
+
+    async def receive():
+        message = next(messages, None)
+        if message is None:
+            await released.wait()
+            raise WebSocketDisconnect()
+        if message.get("x") == 2:
+            await first_move.wait()
+        if message["type"] == "click":
+            click_received.set()
+        return json.dumps(message)
+
+    monkeypatch.setattr(stream.runtime, "perform", AsyncMock(side_effect=perform))
+    case.socket.receive_text.side_effect = receive
+    case.socket.send_text.side_effect = send
+    with anyio.fail_after(2):
+        await run(case)
+
+    assert applied == [("move", 1), ("move", 19), ("click", 20)]
+    assert clock.driver.closed == 1
+
+
 async def test_refused_physical_claim_never_acknowledges_human_ownership(clock_case, monkeypatch):
     from app.core.exceptions import ConflictError
 

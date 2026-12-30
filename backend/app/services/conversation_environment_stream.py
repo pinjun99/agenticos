@@ -320,8 +320,7 @@ async def stream_environment(
                     y=None if observed_pointer is None else observed_pointer.y,
                 )
                 last_pointer = observed_pointer
-            # A held desktop has to show the pointer that just moved; watching
-            # can stay at the quieter one-second cadence.
+            # Show the effects of held desktop input sooner than in watch mode.
             await anyio.sleep(0.2 if desktop_held else 1)
 
     async def resize_browser(
@@ -441,8 +440,13 @@ async def stream_environment(
         ):
             await websocket.close(code=code, reason=reason)
 
-    async def commands() -> None:
-        nonlocal driver, desktop_held
+    send_command, receive_command = anyio.create_memory_object_stream[
+        tuple[BrowserCommand | ActivateEnvironmentTab | None, anyio.Event | None]
+    ](1)
+    pending_move: BrowserCommand | None = None
+
+    async def read_commands() -> None:
+        nonlocal pending_move
         while True:
             raw = await websocket.receive_text()
             if len(raw) > 16384:
@@ -453,6 +457,25 @@ async def stream_environment(
             except ValidationError:
                 await event("browser_control_error", detail="The command is invalid.")
                 continue
+            if desktop_held and isinstance(command, BrowserCommand) and command.type == "move":
+                # While the device is busy, replace the queued point in place.
+                # A discrete command ends the burst and keeps its place in order.
+                queued = pending_move is not None
+                pending_move = command
+                if not queued:
+                    await send_command.send((None, None))
+            else:
+                processed = anyio.Event()
+                await send_command.send((command, processed))
+                await processed.wait()
+
+    async def commands() -> None:
+        nonlocal driver, desktop_held, pending_move
+        while True:
+            command, processed = await receive_command.receive()
+            if command is None:
+                assert pending_move is not None
+                command, pending_move = pending_move, None
             try:
                 async with get_db_context() as db:
                     ctx, (row, resolved, _) = await resolve(db)
@@ -510,11 +533,14 @@ async def stream_environment(
                     else None,
                     tab_id=command.tab_id if isinstance(command, ActivateEnvironmentTab) else None,
                 )
+            finally:
+                if processed is not None:
+                    processed.set()
 
     try:
         await refresh(force=True)
         await event("browser_opened", navigable=state is not None and state.kind == "browser")
-        async with anyio.create_task_group() as tasks:
+        async with send_command, receive_command, anyio.create_task_group() as tasks:
 
             async def guarded(action: Callable[[], Awaitable[None]]) -> None:
                 try:
@@ -534,6 +560,7 @@ async def stream_environment(
                     tasks.cancel_scope.cancel()
 
             tasks.start_soon(guarded, commands)
+            tasks.start_soon(guarded, read_commands)
             tasks.start_soon(guarded, frames)
     except WebSocketDisconnect:
         pass

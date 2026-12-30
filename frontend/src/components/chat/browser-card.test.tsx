@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -310,6 +310,30 @@ describe("TurnBrowses - a browse as a browser under its message", () => {
     render(<BrowserCards browses={[browse({ callId: "act", url: null })]} calls={calls} />);
 
     expect(screen.queryByText("Used a computer")).toBeNull();
+  });
+
+  it("sends pointer motion from a paired desktop held in the chat transcript", () => {
+    const desktop = browse({
+      url: null,
+      image: "data:image/jpeg;base64,AAA",
+      heldById: "u1",
+    });
+    live.value = { ...live.value, browse: desktop, canControl: true, status: "live" };
+    render(<BrowserCards browses={[desktop]} calls={[{ ...call(), name: "computer_act" }]} />);
+    const image = screen.getByRole("img", { name: /desktop, as it is now/ });
+    Object.defineProperties(image, {
+      naturalWidth: { value: 1000 },
+      naturalHeight: { value: 500 },
+    });
+    image.getBoundingClientRect = () => new DOMRect(0, 0, 500, 250);
+    fireEvent.pointerMove(image, { clientX: 250, clientY: 50 });
+
+    expect(live.value.send).toHaveBeenCalledWith({ type: "move", x: 500, y: 100 });
+    expect(screen.getByTestId("desktop-cursor")).toHaveStyle({
+      left: "50%",
+      top: "20%",
+      visibility: "visible",
+    });
   });
 });
 
