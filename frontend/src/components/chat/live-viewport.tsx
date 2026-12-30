@@ -1,6 +1,7 @@
 "use client";
 
-import type { KeyboardEvent, MouseEvent, ReactNode, WheelEvent } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode, WheelEvent } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 
 import type { BrowserCommand } from "@/hooks/use-live-browse";
@@ -23,6 +24,23 @@ const NAMED_KEYS = new Set([
   "PageUp",
   "PageDown",
 ]);
+
+/** How often a held desktop is told where the pointer is. Faster floods the device. */
+const MOVE_EVERY_MS = 40;
+
+/** The picture pixel under the pointer, at the screenshot's own size. */
+function pointOnPicture(
+  image: HTMLImageElement,
+  clientX: number,
+  clientY: number,
+): { x: number; y: number } {
+  const box = image.getBoundingClientRect();
+  const scale = image.naturalWidth / box.width;
+  return {
+    x: Math.round((clientX - box.left) * scale),
+    y: Math.round((clientY - box.top) * scale),
+  };
+}
 
 /**
  * The page as it is now, and - while this person holds the browser - the page itself.
@@ -52,17 +70,52 @@ export function LiveViewport({
 }) {
   const t = useTranslations("browse");
   const desktop = useTranslations("environmentConnection");
+  const moveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingMove = useRef<{ x: number; y: number } | null>(null);
+  const lastMoveAt = useRef(0);
+  const lastMove = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (moveTimer.current !== null) clearTimeout(moveTimer.current);
+    };
+  }, []);
+
+  const sendMove = (point: { x: number; y: number }) => {
+    if (lastMove.current?.x === point.x && lastMove.current.y === point.y) return;
+    lastMove.current = point;
+    lastMoveAt.current = Date.now();
+    pendingMove.current = null;
+    onCommand({ type: "move", x: point.x, y: point.y });
+  };
+
   // On the picture rather than the surface, because the point is measured
   // against the picture: it is drawn at whatever size the layout gives it.
   const onClick = (event: MouseEvent<HTMLImageElement>) => {
     if (!holding) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const scale = event.currentTarget.naturalWidth / box.width;
-    onCommand({
-      type: "click",
-      x: Math.round((event.clientX - box.left) * scale),
-      y: Math.round((event.clientY - box.top) * scale),
-    });
+    const point = pointOnPicture(event.currentTarget, event.clientX, event.clientY);
+    onCommand({ type: "click", x: point.x, y: point.y });
+  };
+
+  const onPointerMove = (event: PointerEvent<HTMLImageElement>) => {
+    if (!holding || surface !== "desktop") return;
+    const point = pointOnPicture(event.currentTarget, event.clientX, event.clientY);
+    const wait = MOVE_EVERY_MS - (Date.now() - lastMoveAt.current);
+    if (wait <= 0) {
+      if (moveTimer.current !== null) {
+        clearTimeout(moveTimer.current);
+        moveTimer.current = null;
+      }
+      sendMove(point);
+      return;
+    }
+    pendingMove.current = point;
+    if (moveTimer.current === null) {
+      moveTimer.current = setTimeout(() => {
+        moveTimer.current = null;
+        if (pendingMove.current) sendMove(pendingMove.current);
+      }, wait);
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -137,6 +190,7 @@ export function LiveViewport({
         className="block w-full select-none"
         draggable={false}
         onClick={onClick}
+        onPointerMove={onPointerMove}
       />
       {overlay}
     </div>

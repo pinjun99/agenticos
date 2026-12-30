@@ -453,6 +453,9 @@ async def test_browser_and_desktop_pictures_do_not_confuse_navigation_or_input_s
     await runtime.perform(desktop_view, BrowserCommand(type="click", x=640, y=400))
     action = case.computer.perform.await_args.args[0]
     assert action.x == 640 and action.y == 400
+    await runtime.perform(desktop_view, BrowserCommand(type="move", x=100, y=80))
+    moved = case.computer.perform.await_args.args[0]
+    assert moved.x == 100 and moved.y == 80
     with pytest.raises(ComputerError):
         await runtime.perform(
             desktop_view, BrowserCommand(type="navigate", url="https://example.com/")

@@ -7,7 +7,7 @@ import pytest
 
 from app.agents.browser_events import BrowserCommand
 from app.agents.capabilities.computer_use import _live
-from app.agents.capabilities.computer_use._actions import Click, Key, Screen, Scroll, TypeText
+from app.agents.capabilities.computer_use._actions import Click, Key, Move, Screen, Scroll, TypeText
 from app.agents.capabilities.computer_use._backends import ComputerError
 
 pytestmark = pytest.mark.anyio
@@ -18,6 +18,11 @@ def test_viewer_actions_are_scaled_and_bounded() -> None:
     assert _live.person_action(BrowserCommand(type="click", x=4000, y=4000), SCREEN) == Click(
         x=198, y=158
     )
+    assert _live.person_action(BrowserCommand(type="move", x=4000, y=4000), SCREEN) == Move(
+        x=198, y=158
+    )
+    assert _live.person_action(BrowserCommand(type="move"), SCREEN) is None
+    assert _live.person_action(BrowserCommand(type="click"), SCREEN) is None
     assert _live.person_action(BrowserCommand(type="type", text="private"), SCREEN) == TypeText(
         text="private"
     )
@@ -45,16 +50,18 @@ async def test_other_viewers_cannot_act_or_release_the_desktop() -> None:
     commands = [
         BrowserCommand(type="click", x=2, y=3, by_user_id="stranger"),
         BrowserCommand(type="give_back", by_user_id="stranger"),
+        BrowserCommand(type="move", x=4, y=5, by_user_id="owner"),
         BrowserCommand(type="type", text="private", by_user_id="owner"),
         BrowserCommand(type="click", x=1, y=1, by_user_id="owner"),
         BrowserCommand(type="give_back", by_user_id="owner"),
     ]
-    control = MagicMock(wait=AsyncMock(side_effect=commands))
+    control = MagicMock(wait=AsyncMock(side_effect=commands), poll=AsyncMock(return_value=None))
     computer = MagicMock(
-        label="Desktop", perform=AsyncMock(side_effect=[ComputerError("denied"), None])
+        label="Desktop", perform=AsyncMock(side_effect=[None, ComputerError("denied"), None])
     )
     look = AsyncMock(
         side_effect=[
+            (b"jpeg", SCREEN),
             (b"jpeg", SCREEN),
             (b"jpeg", SCREEN),
             ComputerError("frame refused"),
@@ -72,11 +79,74 @@ async def test_other_viewers_cannot_act_or_release_the_desktop() -> None:
         call_id="call",
         step=1,
     )
-    assert computer.perform.await_count == 2
-    assert computer.perform.await_args_list[0].args == (TypeText(text="private"),)
+    assert computer.perform.await_count == 3
+    assert computer.perform.await_args_list[0].args == (Move(x=8, y=10),)
+    assert computer.perform.await_args_list[1].args == (TypeText(text="private"),)
     events = [call.args[0] for call in emit.await_args_list]
     assert events[0].kind == "browser_held" and events[-1].kind == "browser_released"
     assert all(event.reason is None for event in events)
+
+
+async def test_held_pointer_moves_keep_the_latest_point_then_the_click_that_followed() -> None:
+    commands = [
+        BrowserCommand(type="move", x=1, y=1, by_user_id="owner"),
+        BrowserCommand(type="give_back", by_user_id="owner"),
+    ]
+    queued = [
+        BrowserCommand(type="move", x=2, y=2, by_user_id="stranger"),
+        BrowserCommand(type="move", x=3, y=4, by_user_id="owner"),
+        BrowserCommand(type="click", x=3, y=4, by_user_id="owner"),
+    ]
+    control = MagicMock(
+        wait=AsyncMock(side_effect=commands),
+        poll=AsyncMock(side_effect=[*queued, None]),
+    )
+    computer = MagicMock(label="Desktop", perform=AsyncMock())
+    look = AsyncMock(return_value=(b"jpeg", SCREEN))
+    emit = AsyncMock()
+    await _live.held(
+        computer,
+        control,
+        BrowserCommand(type="take_over", by_user_id="owner"),
+        look=look,
+        emit=emit,
+        call_id="call",
+        step=1,
+    )
+    assert [call.args[0] for call in computer.perform.await_args_list] == [
+        Move(x=6, y=8),
+        Click(x=6, y=8),
+    ]
+
+
+async def test_held_idle_timeout_and_anonymous_moves_still_reach_the_desktop() -> None:
+    commands = [
+        None,
+        BrowserCommand(type="move", x=1, y=1),
+        BrowserCommand(type="give_back"),
+    ]
+    control = MagicMock(
+        wait=AsyncMock(side_effect=commands),
+        poll=AsyncMock(
+            side_effect=[
+                BrowserCommand(type="move", x=2, y=3),
+                None,
+            ]
+        ),
+    )
+    computer = MagicMock(label="Desktop", perform=AsyncMock())
+    look = AsyncMock(return_value=(b"jpeg", SCREEN))
+    emit = AsyncMock()
+    await _live.held(
+        computer,
+        control,
+        BrowserCommand(type="take_over"),
+        look=look,
+        emit=emit,
+        call_id="call",
+        step=1,
+    )
+    assert computer.perform.await_args.args == (Move(x=4, y=6),)
 
 
 async def test_local_computer_uses_the_paired_session_and_native_dimensions(

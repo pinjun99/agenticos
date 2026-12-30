@@ -22,6 +22,7 @@ from app.agents.browser_events import BrowserCommand, BrowserControl, BrowserEve
 from app.agents.capabilities.computer_use._actions import (
     Click,
     Key,
+    Move,
     Screen,
     Scroll,
     TypeText,
@@ -62,11 +63,26 @@ TOLD = (
 )
 
 
+def _picture_point(command: BrowserCommand, screen: Screen) -> tuple[int, int] | None:
+    """The picture pixel a viewer named, clamped to the screenshot they see."""
+    if command.x is None or command.y is None:
+        return None
+    x, y = min(int(command.x), screen.width - 1), min(int(command.y), screen.height - 1)
+    return max(x, 0), max(y, 0)
+
+
 def person_action(command: BrowserCommand, screen: Screen) -> NativeAction | None:
     """What a viewer did, as an action on the desktop; `None` for one that says nothing."""
-    if command.type == "click" and command.x is not None and command.y is not None:
-        x, y = min(int(command.x), screen.width - 1), min(int(command.y), screen.height - 1)
-        return to_native(Click(x=max(x, 0), y=max(y, 0)), screen)
+    if command.type == "click":
+        point = _picture_point(command, screen)
+        if point is None:
+            return None
+        return to_native(Click(x=point[0], y=point[1]), screen)
+    if command.type == "move":
+        point = _picture_point(command, screen)
+        if point is None:
+            return None
+        return to_native(Move(x=point[0], y=point[1]), screen)
     if command.type == "type" and command.text:
         return TypeText(text=command.text)
     if command.type == "key" and command.key is not None:
@@ -118,22 +134,41 @@ async def held(
     with anyio.move_on_after(HOLD_LIMIT):
         while True:
             received = await control.wait(FRAME_EVERY)
-            if (
-                received is not None
-                and by_user_id is not None
-                and received.by_user_id != by_user_id
-            ):
-                received = None
-            if received is not None and received.type == "give_back":
+            pending: list[BrowserCommand | None] = [received]
+            # Pointer motion arrives faster than a screenshot. Keep the latest
+            # point, then any click or key that followed it, so the cursor does
+            # not trail a queue of stale moves.
+            if received is not None and received.type == "move":
+                while True:
+                    queued = await control.poll()
+                    if queued is None:
+                        break
+                    if by_user_id is not None and queued.by_user_id != by_user_id:
+                        continue
+                    if queued.type == "move":
+                        pending[0] = queued
+                    else:
+                        pending.append(queued)
+                        break
+            released = False
+            for item in pending:
+                if item is None:
+                    continue
+                if by_user_id is not None and item.by_user_id != by_user_id:
+                    continue
+                if item.type == "give_back":
+                    released = True
+                    break
+                action = person_action(item, screen)
+                if action is not None:
+                    try:
+                        await computer.perform(action)
+                    except ComputerError as exc:
+                        # The person sees the next picture either way; one refused
+                        # click is not a reason to take the desktop from them.
+                        logger.warning("computer_use_person_input_failed: %s", exc)
+            if released:
                 break
-            action = None if received is None else person_action(received, screen)
-            if action is not None:
-                try:
-                    await computer.perform(action)
-                except ComputerError as exc:
-                    # The person sees the next picture either way; one refused
-                    # click is not a reason to take the desktop from them.
-                    logger.warning("computer_use_person_input_failed: %s", exc)
             try:
                 image, screen = await look()
             except ComputerError as exc:

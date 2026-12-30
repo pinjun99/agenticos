@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LiveViewport } from "./live-viewport";
 import type { Browse } from "@/lib/browse";
@@ -130,3 +130,101 @@ it.each([false, true])(
     );
   },
 );
+
+it("moves the desktop pointer with the mouse while it is held, without waiting for a click", () => {
+  const onCommand = vi.fn();
+  render(<LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />);
+  drawnAtHalfSize();
+
+  fireEvent.pointerMove(screen.getByRole("img"), { clientX: 110, clientY: 60 });
+
+  expect(onCommand).toHaveBeenCalledWith({ type: "move", x: 20, y: 20 });
+});
+
+it("does not send pointer movement while watching a desktop, or while holding a browser", () => {
+  const watching = vi.fn();
+  const { unmount } = render(
+    <LiveViewport browse={browse()} surface="desktop" holding={false} onCommand={watching} />,
+  );
+  drawnAtHalfSize();
+  fireEvent.pointerMove(screen.getByRole("img"), { clientX: 110, clientY: 60 });
+  expect(watching).not.toHaveBeenCalled();
+  unmount();
+
+  const browser = vi.fn();
+  render(<LiveViewport browse={browse()} holding onCommand={browser} />);
+  drawnAtHalfSize();
+  fireEvent.pointerMove(screen.getByRole("img"), { clientX: 110, clientY: 60 });
+  expect(browser).not.toHaveBeenCalled();
+});
+
+describe("held desktop pointer throttling", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("sends the latest point after a burst, and skips a point that did not change", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
+    const onCommand = vi.fn();
+    const { unmount } = render(
+      <LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />,
+    );
+    drawnAtHalfSize();
+    const image = screen.getByRole("img");
+
+    fireEvent.pointerMove(image, { clientX: 110, clientY: 60 });
+    fireEvent.pointerMove(image, { clientX: 120, clientY: 70 });
+    fireEvent.pointerMove(image, { clientX: 130, clientY: 80 });
+    expect(onCommand.mock.calls).toEqual([[{ type: "move", x: 20, y: 20 }]]);
+
+    vi.advanceTimersByTime(40);
+    expect(onCommand.mock.calls).toEqual([
+      [{ type: "move", x: 20, y: 20 }],
+      [{ type: "move", x: 60, y: 60 }],
+    ]);
+
+    vi.setSystemTime(1_080);
+    fireEvent.pointerMove(image, { clientX: 130, clientY: 80 });
+    expect(onCommand).toHaveBeenCalledTimes(2);
+
+    unmount();
+  });
+
+  it("drops a queued point when a later move is already due", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
+    const onCommand = vi.fn();
+    render(<LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />);
+    drawnAtHalfSize();
+    const image = screen.getByRole("img");
+
+    fireEvent.pointerMove(image, { clientX: 110, clientY: 60 });
+    fireEvent.pointerMove(image, { clientX: 120, clientY: 70 });
+    vi.setSystemTime(1_040);
+    fireEvent.pointerMove(image, { clientX: 140, clientY: 90 });
+
+    expect(onCommand.mock.calls).toEqual([
+      [{ type: "move", x: 20, y: 20 }],
+      [{ type: "move", x: 80, y: 80 }],
+    ]);
+  });
+
+  it("cancels a queued move when the desktop view unmounts", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000);
+    const onCommand = vi.fn();
+    const { unmount } = render(
+      <LiveViewport browse={browse()} surface="desktop" holding onCommand={onCommand} />,
+    );
+    drawnAtHalfSize();
+    const image = screen.getByRole("img");
+
+    fireEvent.pointerMove(image, { clientX: 110, clientY: 60 });
+    fireEvent.pointerMove(image, { clientX: 120, clientY: 70 });
+    unmount();
+    vi.advanceTimersByTime(40);
+
+    expect(onCommand.mock.calls).toEqual([[{ type: "move", x: 20, y: 20 }]]);
+  });
+});

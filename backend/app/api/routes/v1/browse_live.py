@@ -26,7 +26,7 @@ async def browse_live(
     The server sends a `browser_snapshot` first - the task, what the browse has
     done and its latest picture - then every frame as it happens. The client
     sends `BrowserCommand`s: `take_over`, `give_back`, and while it holds the
-    browser, `click`, `type`, `key` and `scroll`. Closes with 4404 for a browse that
+    browser, `click`, `move`, `type`, `key` and `scroll`. Closes with 4404 for a browse that
     has ended more than an hour ago or never existed, and 4403 for a viewer who may
     not watch it.
     """

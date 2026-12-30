@@ -363,6 +363,43 @@ async def test_held_identity_acknowledges_only_this_sockets_successful_claim(clo
     assert ownership[1]["by_user_id"] is None
 
 
+async def test_held_desktop_frames_arrive_faster_and_pointer_moves_reach_the_screen(
+    clock_case, monkeypatch
+):
+    case, _clock = clock_case
+    sleeps: list[float] = []
+    original_sleep = anyio.sleep
+    moved = anyio.Event()
+
+    async def record(seconds: float) -> None:
+        sleeps.append(seconds)
+        await original_sleep(0)
+
+    async def perform(_view, command):
+        if command.type == "move":
+            moved.set()
+
+    monkeypatch.setattr(stream.anyio, "sleep", record)
+    monkeypatch.setattr(stream.runtime, "perform", AsyncMock(side_effect=perform))
+    calls = 0
+
+    async def receive():
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return json.dumps({"type": "take_over"})
+        if calls == 2:
+            return json.dumps({"type": "move", "x": 12, "y": 8})
+        await moved.wait()
+        raise WebSocketDisconnect()
+
+    case.socket.receive_text.side_effect = receive
+    with anyio.fail_after(2):
+        await run(case)
+    assert 0.2 in sleeps
+    assert stream.runtime.perform.await_args.args[1].type == "move"
+
+
 async def test_refused_physical_claim_never_acknowledges_human_ownership(clock_case, monkeypatch):
     from app.core.exceptions import ConflictError
 

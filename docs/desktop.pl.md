@@ -1,5 +1,5 @@
 ---
-source_sha: "1bf391713855"
+source_sha: "4957e41955b9"
 ---
 
 # Aplikacja desktopowa { #the-desktop-app }
@@ -493,8 +493,10 @@ czacie pracującym na tym komputerze jego pulpit `auto` - domyślny - to ten ekr
 
 Każdy pulpit, na którym pracuje run, ten także, jest pokazywany na żywo w czacie i
 w podglądzie runa na żywo, gdzie **Przejmij** oddaje go tobie między krokami
-agenta, a **Oddaj** zwraca. Podgląd ekranu tego komputera jest tylko dla ciebie,
-ktokolwiek inny może oglądać runy.
+agenta, a **Oddaj** zwraca. Gdy go trzymasz, wskaźnik podąża za myszą bez czekania
+na kliknięcie, więc najechanie i następne kliknięcie trafiają tam, gdzie wskazujesz.
+Podgląd ekranu tego komputera jest tylko dla ciebie, ktokolwiek inny może oglądać
+runy.
 
 ## Logowanie { #signing-in }
 

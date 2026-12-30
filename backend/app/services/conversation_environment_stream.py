@@ -160,6 +160,7 @@ async def stream_environment(
     state: ConversationEnvironmentRead | None = None
     tabs_state: ConversationBrowserTabs | None = None
     tabs_checked_at = 0.0
+    desktop_held = False
 
     async def send(
         frame: EnvironmentStateFrame | EnvironmentBrowserFrame | EnvironmentTabsFrame,
@@ -319,7 +320,9 @@ async def stream_environment(
                     y=None if observed_pointer is None else observed_pointer.y,
                 )
                 last_pointer = observed_pointer
-            await anyio.sleep(1)
+            # A held desktop has to show the pointer that just moved; watching
+            # can stay at the quieter one-second cadence.
+            await anyio.sleep(0.2 if desktop_held else 1)
 
     async def resize_browser(
         ctx: AuthContext,
@@ -439,7 +442,7 @@ async def stream_environment(
             await websocket.close(code=code, reason=reason)
 
     async def commands() -> None:
-        nonlocal driver
+        nonlocal driver, desktop_held
         while True:
             raw = await websocket.receive_text()
             if len(raw) > 16384:
@@ -473,6 +476,7 @@ async def stream_environment(
                     else:
                         await driver.require()
                     await event("browser_held", by_user_id=str(ctx.subject_id))
+                    desktop_held = row.kind == "desktop"
                     await refresh(force=True, touch=True)
                 elif command.type == "resize":
                     await resize_browser(ctx, row, resolved, command)
@@ -481,6 +485,7 @@ async def stream_environment(
                         await driver.close()
                         driver = None
                     await event("browser_released")
+                    desktop_held = False
                     await refresh(force=True, touch=True)
                 else:
                     if driver is None:

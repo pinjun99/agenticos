@@ -1,5 +1,5 @@
 ---
-source_sha: "1bf391713855"
+source_sha: "4957e41955b9"
 ---
 
 # La app de escritorio { #the-desktop-app }
@@ -514,8 +514,10 @@ por defecto - es esta pantalla; `local` no pide otra cosa.
 
 Cada escritorio en el que trabaja un run, este incluido, se muestra en vivo en el
 chat y en la vista en vivo del run, donde **Tomar el control** te lo pasa entre los
-pasos del agent y **Devolver** se lo devuelve. La vista en vivo de la pantalla de
-este ordenador es solo tuya, quien sea que pueda ver runs.
+pasos del agent y **Devolver** se lo devuelve. Mientras lo tienes, el puntero sigue
+el ratón sin esperar un clic, para que el hover y el siguiente clic caigan donde
+señalas. La vista en vivo de la pantalla de este ordenador es solo tuya, quien sea
+que pueda ver runs.
 
 ## Iniciar sesión { #signing-in }
 

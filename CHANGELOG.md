@@ -19,6 +19,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Fixed
+
+- While you hold a desktop in chat, the pointer follows mouse movement instead of
+  jumping only when you click. The live picture also refreshes more often during
+  that hold, so hover and the next click land where you are pointing. (#4489)
+
 ## [1.135.0] - 2026-12-29
 
 ### Added

@@ -15,6 +15,7 @@ export type BrowserCommand =
   | { type: "back" | "forward" | "reload" }
   | { type: "give_back"; remember?: boolean }
   | { type: "click"; x: number; y: number }
+  | { type: "move"; x: number; y: number }
   | { type: "type"; text: string }
   | { type: "key"; key: string }
   | { type: "scroll"; dy: number }

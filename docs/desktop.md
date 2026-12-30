@@ -479,8 +479,9 @@ a chat working on this computer, its `auto` desktop - the default - is this scre
 
 Every desktop a run works, this one included, is shown live in the chat and on the
 run's live view, where **Take over** hands it to you between the agent's steps and
-**Give back** returns it. The live view of this computer's screen is yours alone,
-whoever else may watch runs.
+**Give back** returns it. While you hold it, the pointer follows your mouse without
+waiting for a click, so hover and the next click land where you are pointing. The
+live view of this computer's screen is yours alone, whoever else may watch runs.
 
 ## Signing in
 

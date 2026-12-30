@@ -1,5 +1,5 @@
 ---
-source_sha: "1bf391713855"
+source_sha: "4957e41955b9"
 ---
 
 # Die Desktop-App { #the-desktop-app }
@@ -519,9 +519,10 @@ der Standard - dieser Bildschirm; `local` verlangt nichts anderes.
 
 Jeder Desktop, auf dem ein Run arbeitet, dieser eingeschlossen, wird live im Chat
 und in der Live-Ansicht des Runs gezeigt, wo **Übernehmen** ihn Ihnen zwischen den
-Schritten des Agents überlässt und **Zurückgeben** ihn zurückgibt. Die Live-Ansicht
-des Bildschirms dieses Computers gehört nur Ihnen, wer auch immer sonst Runs ansehen
-darf.
+Schritten des Agents überlässt und **Zurückgeben** ihn zurückgibt. Solange Sie ihn
+halten, folgt der Zeiger Ihrer Maus, ohne auf einen Klick zu warten, damit Hover und
+der nächste Klick dort landen, wohin Sie zeigen. Die Live-Ansicht des Bildschirms
+dieses Computers gehört nur Ihnen, wer auch immer sonst Runs ansehen darf.
 
 ## Anmelden { #signing-in }
 

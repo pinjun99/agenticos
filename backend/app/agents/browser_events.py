@@ -259,6 +259,7 @@ class BrowserCommand(BaseModel):
         "take_over",
         "give_back",
         "click",
+        "move",
         "type",
         "key",
         "scroll",
