@@ -132,6 +132,38 @@ async def test_held_pointer_moves_keep_the_latest_point_then_the_click_that_foll
     ]
 
 
+async def test_held_hover_moves_skip_a_screenshot_until_the_click_that_follows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(_live, "HOVER_FRAME_EVERY", 10.0)
+    commands = [
+        BrowserCommand(type="move", x=1, y=1, by_user_id="owner"),
+        BrowserCommand(type="move", x=2, y=2, by_user_id="owner"),
+        BrowserCommand(type="click", x=2, y=2, by_user_id="owner"),
+        BrowserCommand(type="give_back", by_user_id="owner"),
+    ]
+    control = MagicMock(wait=AsyncMock(side_effect=commands), poll=AsyncMock(return_value=None))
+    computer = MagicMock(label="Desktop", perform=AsyncMock())
+    look = AsyncMock(return_value=(b"jpeg", SCREEN))
+    emit = AsyncMock()
+    await _live.held(
+        computer,
+        control,
+        BrowserCommand(type="take_over", by_user_id="owner"),
+        look=look,
+        emit=emit,
+        call_id="call",
+        step=1,
+    )
+    assert [call.args[0] for call in computer.perform.await_args_list] == [
+        Move(x=2, y=2),
+        Move(x=4, y=4),
+        Click(x=4, y=4),
+    ]
+    # Initial picture, then the click; the two hover moves do not each capture.
+    assert look.await_count == 2
+
+
 async def test_held_idle_timeout_and_anonymous_moves_still_reach_the_desktop() -> None:
     commands = [
         None,
@@ -257,10 +289,10 @@ async def test_local_computer_uses_the_paired_session_and_native_dimensions(
         step=1,
     )
     assert emit.await_args_list[0].args[0].desktop_input == "local"
-    # No request reaches the physical desktop until the actual click.
-    call.assert_awaited_once_with(
-        session, "screen.act", {"action": Click(x=20, y=10).model_dump()}, timeout=60
-    )
+    assert [call.args[2]["action"] for call in call.await_args_list] == [
+        Move(x=198, y=158).model_dump(),
+        Click(x=20, y=10).model_dump(),
+    ]
     await computer.perform(Click(x=20, y=10))
     assert call.call_args.args[1] == "screen.act"
     calls = call.await_count

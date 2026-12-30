@@ -509,8 +509,13 @@ async def stream_environment(
                 elif command.type == "give_back":
                     if driver is not None:
                         if isinstance(view, runtime.DesktopEnvironmentView):
-                            async with view_lock:
-                                await view.input.release()
+                            try:
+                                await driver.require()
+                            except AppException:
+                                pass
+                            else:
+                                async with view_lock:
+                                    await view.input.release()
                         await driver.close()
                         driver = None
                     await event("browser_released")
@@ -588,7 +593,12 @@ async def stream_environment(
         try:
             if driver is not None:
                 if attached and isinstance(view, runtime.DesktopEnvironmentView):
-                    await view.input.release()
+                    try:
+                        await driver.require()
+                    except AppException:
+                        pass
+                    else:
+                        await view.input.release()
                 await driver.close()
         except BaseException as release_failure:
             try:

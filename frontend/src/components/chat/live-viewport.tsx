@@ -141,20 +141,24 @@ export function LiveViewport({
     const point = desktopPoint(event);
     const start = press.current;
     if (start) {
-      if (browse.desktopInput !== "live_drag") return;
-      if (!start.endDrag) {
-        if (
-          Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) < DRAG_THRESHOLD
-        )
+      if (browse.desktopInput === "live_drag") {
+        if (!start.endDrag) {
+          if (
+            Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <
+            DRAG_THRESHOLD
+          )
+            return;
+          onCommand({ type: "drag_start", ...start.point });
+          start.endDrag = (end) =>
+            onCommand(end ? { type: "drag_end", ...end } : { type: "drag_end" });
+          lastMove.current = null;
+          sendMove(point);
           return;
-        onCommand({ type: "drag_start", ...start.point });
-        start.endDrag = (end) =>
-          onCommand(end ? { type: "drag_end", ...end } : { type: "drag_end" });
-        lastMove.current = null;
-        sendMove(point);
-        return;
+        }
       }
-    } else if (event.buttons || browse.desktopInput === "local") {
+      // Local and daemon previews still follow the pointer while the button is
+      // down; the click or the completed drag is sent on release.
+    } else if (event.buttons) {
       return;
     }
     const wait = MOVE_EVERY_MS - (Date.now() - lastMoveAt.current);

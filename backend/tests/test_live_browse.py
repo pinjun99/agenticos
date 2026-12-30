@@ -435,6 +435,52 @@ class TestStreaming:
         assert await control.poll() == BrowserCommand(type="drag_end", by_user_id="user-ada")
         assert await control.poll() is None
 
+    async def test_ending_a_drag_does_not_release_it_again_on_disconnect(
+        self, store: _Store, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        await live_browse.open_view(RUN, CALL, _meta())
+        store.queued_messages = [_step().model_dump_json()]
+        monkeypatch.setattr(live_browse, "access_for", _access(control=True))
+        socket = _Socket(
+            BrowserCommand(type="drag_start", x=10, y=20).model_dump_json(),
+            BrowserCommand(type="drag_end", x=30, y=40).model_dump_json(),
+        )
+
+        await live_browse.stream(socket, auth_token="t", run_id=RUN, call_id=CALL)
+
+        control = LiveControl(RUN, CALL)
+        assert await control.poll() == BrowserCommand(
+            type="drag_start", x=10, y=20, by="Ada Lovelace", by_user_id="user-ada"
+        )
+        assert await control.poll() == BrowserCommand(
+            type="drag_end", x=30, y=40, by="Ada Lovelace", by_user_id="user-ada"
+        )
+        assert await control.poll() is None
+
+    async def test_disconnecting_viewer_survives_a_failed_drag_release(
+        self, store: _Store, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        await live_browse.open_view(RUN, CALL, _meta())
+        store.queued_messages = [_step().model_dump_json()]
+        monkeypatch.setattr(live_browse, "access_for", _access(control=True))
+        queued = live_browse.send
+
+        async def send(run_id: str, call_id: str, command: BrowserCommand) -> None:
+            if command.type == "drag_end":
+                raise RuntimeError("control queue unavailable")
+            await queued(run_id, call_id, command)
+
+        monkeypatch.setattr(live_browse, "send", send)
+        socket = _Socket(BrowserCommand(type="drag_start", x=10, y=20).model_dump_json())
+
+        await live_browse.stream(socket, auth_token="t", run_id=RUN, call_id=CALL)
+
+        control = LiveControl(RUN, CALL)
+        assert await control.poll() == BrowserCommand(
+            type="drag_start", x=10, y=20, by="Ada Lovelace", by_user_id="user-ada"
+        )
+        assert await control.poll() is None
+
     @pytest.mark.security
     async def test_access_lost_while_open_stops_commands_and_closes_the_socket(
         self, store: _Store, monkeypatch: pytest.MonkeyPatch

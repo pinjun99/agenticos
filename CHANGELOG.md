@@ -21,9 +21,9 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
-- Sandbox desktop previews show pointer motion and drags as you move. Hovering
-  over a preview of your own computer leaves its physical pointer where you move
-  it. Bursts of pointer motion preserve queued clicks and Give back. (#4489)
+- Desktop previews follow pointer motion and drags as you move, including a
+  preview of your own computer. Bursts of pointer motion preserve queued clicks
+  and Give back. (#4489)
 
 ## [1.135.0] - 2026-12-29
 

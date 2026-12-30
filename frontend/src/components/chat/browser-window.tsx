@@ -294,7 +294,7 @@ function useFitted(
  */
 export function BrowserWindow({
   browse,
-  surface = browse.navigable === false && !browse.nativeId ? "desktop" : "browser",
+  surface = browse.navigable === false && !browse.nativeId && !browse.url ? "desktop" : "browser",
   controlState,
   tabs,
   onActivateTab,

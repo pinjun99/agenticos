@@ -271,6 +271,7 @@ class TestDriving:
         remember.assert_awaited_once_with(ORG, PERSON, SITE)
         kinds = [event.kind for event in deployment["published"]]
         assert kinds[0] == "browser_opened" and kinds[1] == "browser_held"
+        assert deployment["published"][0].navigable is True
         # By name, as a take-over is: the view matches it against who is watching.
         assert deployment["published"][1].by == "Ada Lovelace"
         assert deployment["published"][1].by_user_id == str(PERSON)

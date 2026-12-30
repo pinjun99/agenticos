@@ -14,6 +14,7 @@ never recorded, only that somebody took over.
 
 import base64
 import logging
+import time
 from collections.abc import Awaitable, Callable
 
 import anyio
@@ -45,6 +46,9 @@ HOLD_LIMIT = 900.0
 
 FRAME_EVERY = 1.0
 """Seconds between pictures while a person holds the desktop and is not acting."""
+
+HOVER_FRAME_EVERY = 0.25
+"""Seconds between pictures while the holder is only moving the pointer."""
 
 SCROLL_STEP = 100.0
 """Wheel pixels a viewer's scroll counts as one notch of the desktop's wheel."""
@@ -129,9 +133,6 @@ class DesktopInput:
 
     async def perform(self, command: BrowserCommand, screen: Screen) -> bool:
         computer = self.computer
-        if command.type == "move" and isinstance(computer, LocalComputer):
-            # The viewer's mouse may be the physical pointer on this screen.
-            return True
         if command.type in ("drag_start", "drag_end"):
             if not isinstance(computer, (SandboxComputer, E2BComputer)):
                 return False
@@ -210,6 +211,7 @@ async def held(
         )
     )
     _, screen = await look()
+    last_frame_at = time.monotonic()
     try:
         with anyio.move_on_after(HOLD_LIMIT):
             while True:
@@ -231,6 +233,8 @@ async def held(
                             pending.append(queued)
                             break
                 released = False
+                moved = False
+                discrete = False
                 for item in pending:
                     if item is None:
                         continue
@@ -239,17 +243,31 @@ async def held(
                     if item.type == "give_back":
                         released = True
                         break
+                    if item.type == "move":
+                        moved = True
+                    else:
+                        discrete = True
                     try:
                         await desktop_input.perform(item, screen)
                     except ComputerError as exc:
                         logger.warning("computer_use_person_input_failed: %s", exc)
                 if released:
                     break
+                # A screenshot after every hover would stall the next click or
+                # drag release behind a capture. Refresh hover at a slower cadence.
+                if (
+                    moved
+                    and not discrete
+                    and received is not None
+                    and time.monotonic() - last_frame_at < HOVER_FRAME_EVERY
+                ):
+                    continue
                 try:
                     image, screen = await look()
                 except ComputerError as exc:
                     logger.warning("computer_use_held_frame_failed: %s", exc)
                     continue
+                last_frame_at = time.monotonic()
                 await emit(
                     BrowserEvent(
                         kind="browser_frame",

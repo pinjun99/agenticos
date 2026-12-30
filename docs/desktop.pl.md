@@ -1,5 +1,5 @@
 ---
-source_sha: "17dbf1b8c21a"
+source_sha: "1725931c83af"
 ---
 
 # Aplikacja desktopowa { #the-desktop-app }
@@ -493,9 +493,8 @@ czacie pracującym na tym komputerze jego pulpit `auto` - domyślny - to ten ekr
 
 Każdy pulpit, na którym pracuje run, ten także, jest pokazywany na żywo w czacie i
 w podglądzie runa na żywo, gdzie **Przejmij** oddaje go tobie między krokami
-agenta, a **Oddaj** zwraca. Ruch myszy w podglądzie własnego ekranu przesuwa tylko
-wskaźnik podglądu. Kliknij w podglądzie, aby kliknąć w tym miejscu na ekranie.
-Aby wskazywać i przeciągać na żywo, użyj myszy bezpośrednio na pulpicie.
+agenta, a **Oddaj** zwraca. Ruch myszy w podglądzie własnego ekranu przesuwa
+przechwycony wskaźnik, więc najechanie i przeciąganie podążają za myszą.
 W podglądzie pulpitu w piaskownicy przeciąganie widać już po naciśnięciu przycisku
 myszy. Podgląd ekranu tego komputera jest dostępny tylko dla ciebie.
 

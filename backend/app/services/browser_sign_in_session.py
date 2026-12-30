@@ -184,6 +184,7 @@ async def drive(organization_id: UUID, user_id: UUID, run_id: str, url: str, hol
                         url=snapshot.url,
                         title=snapshot.title,
                         run_id=run_id,
+                        navigable=True,
                     )
                 )
                 await hand_over(

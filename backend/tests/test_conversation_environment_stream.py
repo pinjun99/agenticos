@@ -499,7 +499,8 @@ async def test_repeated_takeover_rechecks_the_existing_socket_lease_before_ack(
         if frame["type"] == "browser_event" and frame["data"]["kind"] == "browser_held"
     ]
     assert len(held) == 1
-    require.assert_awaited_once()
+    # The second take-over rechecks the lease; disconnect checks it again before mouse-up.
+    assert require.await_count == 2
 
 
 async def test_idle_browser_fit_uses_short_exclusive_lease_without_human_ack_or_idle_touch(
@@ -886,3 +887,48 @@ async def test_managed_socket_forwards_real_pointer_and_explicitly_clears_expire
     assert [(p["x"], p["y"]) for p in pointers] == [(0.3, 0.7), (None, None)]
     assert all(p["call_id"] == str(case.identity) and p["tab_id"] == "main" for p in pointers)
     assert "actual-producer" not in json.dumps(case.frames)
+
+
+async def test_lost_desktop_lease_does_not_mouse_up_on_give_back_or_disconnect(
+    clock_case, monkeypatch
+):
+    from app.agents.capabilities.computer_use._live import DesktopInput
+    from app.core.exceptions import ConflictError
+
+    case, _clock = clock_case
+    released = AsyncMock()
+    monkeypatch.setattr(DesktopInput, "release", released)
+    monkeypatch.setattr(
+        stream.EnvironmentDriver,
+        "require",
+        AsyncMock(side_effect=ConflictError(message="Lease lost")),
+    )
+    case.socket.receive_text.side_effect = [
+        json.dumps({"type": "take_over"}),
+        json.dumps({"type": "give_back"}),
+        WebSocketDisconnect(),
+    ]
+    await run(case)
+    released.assert_not_awaited()
+
+
+async def test_disconnect_releases_a_held_desktop_only_while_the_lease_is_owned(
+    clock_case, monkeypatch
+):
+    from app.agents.capabilities.computer_use._live import DesktopInput
+    from app.core.exceptions import ConflictError
+
+    case, _clock = clock_case
+    released = AsyncMock()
+    monkeypatch.setattr(DesktopInput, "release", released)
+    monkeypatch.setattr(
+        stream.EnvironmentDriver,
+        "require",
+        AsyncMock(side_effect=ConflictError(message="Lease lost")),
+    )
+    case.socket.receive_text.side_effect = [
+        json.dumps({"type": "take_over"}),
+        WebSocketDisconnect(),
+    ]
+    await run(case)
+    released.assert_not_awaited()

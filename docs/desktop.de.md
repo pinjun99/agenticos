@@ -1,5 +1,5 @@
 ---
-source_sha: "17dbf1b8c21a"
+source_sha: "1725931c83af"
 ---
 
 # Die Desktop-App { #the-desktop-app }
@@ -520,11 +520,10 @@ der Standard - dieser Bildschirm; `local` verlangt nichts anderes.
 Jeder Desktop, auf dem ein Run arbeitet, dieser eingeschlossen, wird live im Chat
 und in der Live-Ansicht des Runs gezeigt, wo **Übernehmen** ihn Ihnen zwischen den
 Schritten des Agents überlässt und **Zurückgeben** ihn zurückgibt. Bewegen Sie die
-Maus in der Vorschau Ihres eigenen Bildschirms, bewegt sich nur der Zeiger in der
-Vorschau. Ein Klick in der Vorschau klickt an derselben Stelle auf dem Bildschirm.
-Für Zeigerbewegungen und Ziehen in Echtzeit verwenden Sie die Maus direkt auf dem
-Desktop. In der Vorschau eines Sandbox-Desktops sehen Sie den Ziehvorgang schon
-bei gedrückter Maustaste. Die Live-Ansicht dieses Bildschirms ist nur für Sie sichtbar.
+Maus in der Vorschau Ihres eigenen Bildschirms, folgt der erfasste Zeiger, sodass
+Hover und Ziehen der Maus folgen. In der Vorschau eines Sandbox-Desktops sehen Sie
+den Ziehvorgang schon bei gedrückter Maustaste. Die Live-Ansicht dieses
+Bildschirms ist nur für Sie sichtbar.
 
 ## Anmelden { #signing-in }
 

@@ -268,6 +268,22 @@ describe("BrowserWindow - the agent's browser, drawn as a browser", () => {
     expect(screen.getByTestId("desktop-cursor")).toBeInTheDocument();
   });
 
+  it("keeps a saved browser sign-in session in browser mode when navigable is omitted", () => {
+    render(
+      <BrowserWindow
+        browse={browse({
+          navigable: false,
+          url: "https://portal.example.test/login",
+          heldById: "u1",
+        })}
+        control={control()}
+      />,
+    );
+    expect(screen.getByRole("application")).toHaveAccessibleName(/you have control/);
+    expect(screen.queryByTestId("desktop-cursor")).not.toBeInTheDocument();
+    expect(screen.getByRole("img")).toHaveAttribute("alt", "The agent's browser, as it is now");
+  });
+
   it("closes, opens in the side panel, and opens on its own page", async () => {
     const onClose = vi.fn();
     const onOpenPanel = vi.fn();

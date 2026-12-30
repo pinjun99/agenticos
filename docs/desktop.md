@@ -480,9 +480,8 @@ a chat working on this computer, its `auto` desktop - the default - is this scre
 Every desktop a run works, this one included, is shown live in the chat and on the
 run's live view, where **Take over** hands it to you between the agent's steps and
 **Give back** returns it. Moving within the preview of your own screen moves
-only the preview cursor. Click the preview to click that point on the screen,
-or use your mouse directly on the desktop for live hover and dragging. In a
-sandbox desktop preview, you can see the drag while you hold the mouse button.
+the captured pointer, so hover and drag follow the mouse. In a sandbox desktop
+preview, you can see the drag while you hold the mouse button.
 The live view of this computer's screen is yours alone, whoever else may watch runs.
 
 ## Signing in

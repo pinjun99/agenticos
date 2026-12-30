@@ -144,7 +144,7 @@ it("moves the desktop pointer with the mouse while it is held, without waiting f
   expect(onCommand).toHaveBeenCalledWith({ type: "move", x: 20, y: 20 });
 });
 
-it("keeps hover in the scaled preview when the desktop uses the same physical pointer", () => {
+it("sends coalesced hover moves on a paired desktop so the captured pointer can follow", () => {
   const onCommand = vi.fn();
   render(
     <LiveViewport
@@ -160,10 +160,32 @@ it("keeps hover in the scaled preview when the desktop uses the same physical po
 
   fireEvent.pointerMove(image, point);
   expect(screen.getByTestId("desktop-cursor")).toHaveStyle({ visibility: "visible" });
-  expect(onCommand).not.toHaveBeenCalled();
+  expect(onCommand).toHaveBeenCalledWith({ type: "move", x: 20, y: 20 });
   fireEvent.pointerDown(image, point);
   fireEvent.pointerUp(image, point);
-  expect(onCommand.mock.calls).toEqual([[{ type: "click", x: 20, y: 20 }]]);
+  expect(onCommand.mock.calls).toEqual([
+    [{ type: "move", x: 20, y: 20 }],
+    [{ type: "click", x: 20, y: 20 }],
+  ]);
+});
+
+it("sends drag moves on a paired desktop preview before the release drag", () => {
+  const onCommand = vi.fn();
+  render(
+    <LiveViewport
+      browse={browse({ desktopInput: "local" })}
+      surface="desktop"
+      holding
+      onCommand={onCommand}
+    />,
+  );
+  drawnAtHalfSize();
+  const image = screen.getByRole("img");
+  fireEvent.pointerDown(image, { pointerId: 1, clientX: 110, clientY: 60, button: 0 });
+  fireEvent.pointerMove(image, { pointerId: 1, clientX: 130, clientY: 80, buttons: 1 });
+  expect(onCommand).toHaveBeenCalledWith({ type: "move", x: 60, y: 60 });
+  fireEvent.pointerUp(image, { pointerId: 1, clientX: 150, clientY: 80, button: 0 });
+  expect(onCommand).toHaveBeenLastCalledWith({ type: "drag", x: 20, y: 20, to_x: 100, to_y: 60 });
 });
 
 it("does not send pointer movement while watching a desktop, or while holding a browser", () => {
