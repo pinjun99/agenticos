@@ -2199,11 +2199,13 @@ class AgentSession:
                             "account": parked.account,
                             "always_asks": parked.always_asks,
                             "platform_call": parked.platform_call,
+                            "personal_mcp": parked.personal_mcp,
                             "may_decide": may_decide(
                                 decider,
                                 always_asks=parked.always_asks,
                                 platform_call=parked.platform_call,
                                 person_id=self.user.id,
+                                personal_mcp=parked.personal_mcp,
                             ),
                             "may_approve": may_approve(
                                 decider,
@@ -2212,6 +2214,7 @@ class AgentSession:
                                 platform_call=parked.platform_call,
                                 person_id=self.user.id,
                                 content_hidden=False,
+                                personal_mcp=parked.personal_mcp,
                             ),
                         }
                         for parked in turn.parked

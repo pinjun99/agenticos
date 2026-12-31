@@ -1,5 +1,5 @@
 ---
-source_sha: "b4158d96e48d"
+source_sha: "e286f2aae50c"
 ---
 
 # Governance { #governance }
@@ -1287,10 +1287,11 @@ to zapis tego, co zostało rozstrzygnięte, i niesie nazwisko decydenta oraz jeg
 notatkę, bo sam UUID nie jest śladem odpowiedzialności. Na rozstrzygniętym
 wierszu celowo nie ma żadnych kontrolek.
 
-Wywołujący bez `approvals:decide` widzi tylko własne wywołania platformy, które
-pytają za każdym razem i nadal czekają, gdy jest zalogowany jako on sam; `status`
-tego nie poszerza. Tak dociera do swojej osoby wywołanie z rutyny, które nie
-powstało w żadnej rozmowie.
+Wywołujący bez `approvals:decide` widzi tylko oczekujące wywołania, które może
+sam rozstrzygnąć, gdy jest zalogowany jako on sam: własne wywołania platformy,
+które pytają za każdym razem, oraz wywołania, które użyły jego własnego
+połączenia MCP. `status` tego nie poszerza. Tak dociera do swojej osoby
+wywołanie z rutyny, które nie powstało w żadnej rozmowie.
 
 | Parametr |  |
 | --- | --- |
@@ -1976,6 +1977,8 @@ Kolejka akceptacji należy do organizacji, ale niektóre wywołania cytują to, 
 Gdy delegat prosi o zatwierdzenie tool z bramką, karta w czacie podaje jego nazwę („Asked by …”), tak jak karta Approvals i strona runu. Opublikowany delegat łączy do swojego agenta, jeśli ktoś może wyświetlać agentów; wbudowany specjalista jest tak oznaczony.
 
 Wywołanie platformy, które pyta za każdym razem - zaakceptowanie ulepszenia, publikacja agenta, zaproszenie członka - działa z uprawnieniami platformy osoby, w której imieniu działa run. Dlatego zatwierdzić je może tylko ta osoba, zalogowana jako ona sama: nie inny członek z `approvals:decide`, nie klucz API, także jej własny, i nie administrator w trybie impersonacji. Każdy z `approvals:decide` może je nadal odrzucić. Osoba nie potrzebuje do tego żadnego uprawnienia poza tym, że jest tą osobą, więc Builder albo Member zatwierdza kartę Architekta we własnym czacie i tam wznawia run. Tylko ona może wznowić run po zatwierdzonym wywołaniu platformy.
+
+Wywołanie, które użyło własnego połączenia MCP osoby runu, jest inne. Zapis nadal czeka, więc karta czatu pokazuje narzędzie i jego argumenty. Ta osoba, zalogowana jako ona sama, może je zatwierdzić albo odrzucić bez `approvals:decide` i potem wznowić run. Inny członek nie widzi tego wywołania i nie może go rozstrzygnąć. Wywołanie na własnym połączeniu MCP organizacji nadal wymaga `approvals:decide`. Osoba z tym uprawnieniem może nadal rozstrzygnąć osobiste wywołanie.
 
 Karta takiego wywołania mówi nazwami, co ono zrobi, odczytanymi jako osoba runu w chwili zaparkowania: agent, próba i jej werdykt, fork skilla albo agenci, których przeniesie zmiana skilla, dataset, na którym działa eval, i podana cena. Akceptacja dotyczy tylko próby nazwanej na karcie. Surowe argumenty zostają w Szczegółach, a wywołanie, którego rekordów osoba nie może odczytać, pokazuje tylko je.
 

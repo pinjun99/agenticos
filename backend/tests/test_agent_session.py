@@ -1307,6 +1307,7 @@ class TestATurnThatFinished:
                         "account": None,
                         "always_asks": False,
                         "platform_call": False,
+                        "personal_mcp": False,
                         # A member holds no `approvals:decide`: the card says who can.
                         "may_decide": False,
                         "may_approve": False,

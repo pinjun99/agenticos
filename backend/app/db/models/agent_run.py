@@ -847,6 +847,16 @@ class ToolApproval(Base, TimestampMixin):
     that always asks runs with its run's person's platform authority, so only that
     person may approve it.
     """
+    personal_mcp: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    """Whether this call used the run person's own MCP connection.
+
+    Written when the call is parked, from the personal binding's mark. The person
+    may then approve or reject it without `approvals:decide`. Existing rows stay
+    false: a parked call from before this column cannot be told apart from an
+    organization connection.
+    """
 
     # How, not what. A row approved by a click and one granted in advance by a
     # conversation's approval mode are both `approved`, and telling them apart is

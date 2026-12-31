@@ -1053,7 +1053,7 @@ class ChannelPrompts:
         return await self.runner.resume(ctx, prompt.run_id)
 
     async def _may_decide(self, ctx: AuthContext, approval_id: UUID, run_id: UUID) -> bool:
-        """`approvals:decide`, or the run's own person pressing on their own platform call."""
+        """`approvals:decide`, or the run's own person pressing on a call they may answer."""
         if PrincipalService.holds(ctx, Perm.APPROVALS_DECIDE):
             return True
         approval = await agent_run_repo.get_approval(
@@ -1068,6 +1068,7 @@ class ChannelPrompts:
                 always_asks=approval.always_asks,
                 platform_call=approval.platform_call,
                 person_id=run.user_id,
+                personal_mcp=approval.personal_mcp,
             )
         )
 

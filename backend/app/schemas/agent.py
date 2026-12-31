@@ -1213,11 +1213,13 @@ class ParkedCall(BaseSchema):
         ),
     )
     platform_call: bool = Field(default=False, description="As `ApprovalRead.platform_call`.")
+    personal_mcp: bool = Field(default=False, description="As `ApprovalRead.personal_mcp`.")
     may_decide: bool = Field(
         default=False,
         description=(
-            "Whether the caller may answer this call at all: `approvals:decide`, or being "
-            "the run's own person answering their own platform call that always asks"
+            "Whether the caller may answer this call at all: `approvals:decide`, being "
+            "the run's own person answering their own platform call that always asks, "
+            "or that person answering a call that used their own MCP connection"
         ),
     )
     may_approve: bool = Field(

@@ -5385,6 +5385,7 @@ async def _own_specs(
             account=_account_name(account) if len(owned) > 1 else account.label,
             source_connection_id=account.id,
             authorization_generation=account.authorization_generation,
+            personal=True,
         )
         accounts.append(_OwnAccount(spec=spec, label=_account_name(account)))
     return accounts or "unauthorized"

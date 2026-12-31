@@ -1,5 +1,5 @@
 ---
-source_sha: "b4158d96e48d"
+source_sha: "e286f2aae50c"
 ---
 
 # Governance { #governance }
@@ -1365,10 +1365,11 @@ wurde, und er trägt den Namen und die Notiz der entscheidenden Person, denn ein
 nackte UUID ist keine Spur der Verantwortlichkeit. Auf einer entschiedenen Zeile
 gibt es bewusst keine Bedienelemente.
 
-Wer `approvals:decide` nicht hat, liest nur die eigenen Plattform-Aufrufe, die
-jedes Mal fragen und noch warten, angemeldet als er selbst; `status` erweitert das
-nicht. So erreicht der Aufruf einer Routine, die in keiner Unterhaltung gestellt
-wurde, ihre Person.
+Wer `approvals:decide` nicht hat, liest nur die wartenden Aufrufe, die er selbst
+entscheiden darf, angemeldet als er selbst: die eigenen Plattform-Aufrufe, die
+jedes Mal fragen, und Aufrufe, die seine eigene MCP-Connection genutzt haben.
+`status` erweitert das nicht. So erreicht der Aufruf einer Routine, die in
+keiner Unterhaltung gestellt wurde, ihre Person.
 
 | Parameter |  |
 | --- | --- |
@@ -2096,6 +2097,8 @@ Die Freigabe-Warteschlange gehört der Organisation, aber manche Aufrufe zitiere
 Bittet ein Delegat um ein Tool mit Freigabepflicht, nennt die Chat-Karte ihn („Asked by …“), wie der Tab Approvals und die Run-Seite. Ein veröffentlichter Delegat verlinkt auf seinen Agenten, wenn die Person Agenten ansehen darf; ein Inline-Spezialist wird als solcher gekennzeichnet.
 
 Ein Plattform-Aufruf, der jedes Mal fragt - eine Verbesserung annehmen, einen Agent veröffentlichen, ein Mitglied einladen -, läuft mit den Plattform-Rechten der Person, für die sein Run handelt. Deshalb gibt ihn nur diese Person frei, angemeldet als sie selbst: kein anderes Mitglied mit `approvals:decide`, kein API-Schlüssel, auch nicht ihr eigener, und kein Administrator per Impersonierung. Wer `approvals:decide` hat, kann ihn weiterhin ablehnen. Die Person braucht dafür keine Berechtigung außer dieser Person zu sein, also gibt ein Builder oder ein Member die Karte des Architect im eigenen Chat frei und setzt den Run dort fort. Nur sie kann einen Run nach einem freigegebenen Plattform-Aufruf fortsetzen.
+
+Ein Aufruf, der die eigene MCP-Connection der Person des Runs genutzt hat, ist anders. Der Schreibvorgang wartet weiter, also zeigt die Chat-Karte das Tool und seine Argumente. Diese Person, angemeldet als sie selbst, darf ihn ohne `approvals:decide` freigeben oder ablehnen und den Run danach fortsetzen. Ein anderes Mitglied sieht diesen Aufruf nicht und darf ihn nicht entscheiden. Ein Aufruf auf der eigenen MCP-Connection der Organisation braucht weiter `approvals:decide`. Wer diese Berechtigung hat, darf einen persönlichen Aufruf weiterhin entscheiden.
 
 Die Karte eines solchen Aufrufs sagt mit Namen, was er tut, gelesen als die Person des Runs, wenn er parkt: der Agent, der Versuch und sein Urteil, der Skill-Fork oder die Agenten, die eine Skill-Änderung verschiebt, das Dataset, auf dem ein Eval läuft, und der genannte Preis. Übernommen wird nur der Versuch, den die Karte nennt. Die rohen Argumente bleiben unter Details, und ein Aufruf, dessen Datensätze die Person nicht lesen kann, zeigt nur diese.
 

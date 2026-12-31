@@ -74,6 +74,7 @@ class ParkedCallTarget:
     tool_id: str
     always_asks: bool
     platform_call: bool
+    personal_mcp: bool = False
     content_hidden: bool = False
     subject_is_publisher_fallback: bool = False
 

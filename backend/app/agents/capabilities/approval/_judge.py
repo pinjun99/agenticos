@@ -54,7 +54,7 @@ from app.agents.capabilities._ambient import AmbientCallSkipped, run_ambient_age
 from app.agents.deps import AgentDeps
 from app.agents.durable_code import active_code
 from app.agents.isolation import ToolClass, classify
-from app.agents.mcp import ACCOUNT, PLATFORM_TOOL
+from app.agents.mcp import ACCOUNT, PERSONAL_MCP, PLATFORM_TOOL
 from app.core.redaction import scrubbed
 
 logger = logging.getLogger(__name__)
@@ -183,6 +183,7 @@ class PreGateJudge(AbstractCapability[AgentDeps]):
             account=None if owned else metadata.get(ACCOUNT),
             capability_tool_id=(self.tool_ids or {}).get(tool_def.name) if owned else None,
             platform_call=not owned and metadata.get(PLATFORM_TOOL) is True,
+            personal_mcp=not owned and metadata.get(PERSONAL_MCP) is True,
         )
 
     @staticmethod

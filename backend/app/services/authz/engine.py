@@ -84,6 +84,7 @@ def _authorize_parked_reject(principal: Principal, target: ParkedCallTarget) -> 
         always_asks=target.always_asks,
         platform_call=target.platform_call,
         answers_as_person=_answers_parked_person(principal, target),
+        personal_mcp=target.personal_mcp,
     ):
         return Decision(Reason.ALLOWED)
     return Decision(Reason.NOT_ADMITTED)
@@ -97,6 +98,7 @@ def _authorize_parked_approve(principal: Principal, target: ParkedCallTarget) ->
         always_asks=target.always_asks,
         platform_call=target.platform_call,
         answers_as_person=_answers_parked_person(principal, target),
+        personal_mcp=target.personal_mcp,
     ):
         return Decision(Reason.NOT_ADMITTED)
     if target.always_asks and target.content_hidden:
@@ -111,6 +113,7 @@ def _authorize_parked_approve(principal: Principal, target: ParkedCallTarget) ->
         platform_call=target.platform_call,
         answers_as_person=_answers_parked_person(principal, target),
         content_hidden=target.content_hidden,
+        personal_mcp=target.personal_mcp,
     ):
         return Decision(Reason.ALLOWED)
     return Decision(Reason.PERSON_ONLY)

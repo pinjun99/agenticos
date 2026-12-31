@@ -1525,6 +1525,8 @@ class ParkedApproval:
     """Only the agent's tool policy parked it - see `ApprovalRequest.gated_by_spec_alone`."""
     platform_call: bool = False
     """One of the platform's own tools - see `ApprovalRequest.platform_call`."""
+    personal_mcp: bool = False
+    """The sender's own MCP connection - see `ApprovalRequest.personal_mcp`."""
     standing: bool = False
     """Whether this was granted by standing consent rather than parked.
 
@@ -1783,6 +1785,7 @@ class ApprovalChannel:
                 platform_call=request.platform_call,
                 person_id=person.user_id,
                 content_hidden=False,
+                personal_mcp=request.personal_mcp,
             ):
                 return ApprovalRejected("You cannot approve this tool call.")
             consenting = person.user_id
@@ -1844,6 +1847,7 @@ class ApprovalChannel:
                 account=request.account,
                 always_asks=request.always_asks,
                 platform_call=request.platform_call,
+                personal_mcp=request.personal_mcp,
                 judged_by=judge,
                 subagent=None if delegate is None else delegate.name,
                 subagent_agent_id=None if delegate is None else delegate.agent_id,
@@ -1971,6 +1975,7 @@ class ApprovalChannel:
                 always_asks=request.always_asks,
                 gated_by_spec_alone=request.gated_by_spec_alone,
                 platform_call=request.platform_call,
+                personal_mcp=request.personal_mcp,
                 standing=consenting is not None,
                 routine_consented_by=request.routine_consented_by,
                 tool_consented_by=consenting,
@@ -9326,6 +9331,7 @@ class AgentRunnerService:
                 account=parked.account,
                 always_asks=parked.always_asks,
                 platform_call=parked.platform_call,
+                personal_mcp=parked.personal_mcp,
                 subagent_name=parked.subagent,
                 # Null when the delegate's agent was deleted after the call was
                 # parked: the record of what it was authorised to do outlives it.
@@ -10358,11 +10364,13 @@ class AgentRunnerService:
                     content_hidden=bool(hidden),
                     always_asks=approval.always_asks,
                     platform_call=approval.platform_call,
+                    personal_mcp=approval.personal_mcp,
                     may_decide=may_decide(
                         ctx,
                         always_asks=approval.always_asks,
                         platform_call=approval.platform_call,
                         person_id=run.user_id,
+                        personal_mcp=approval.personal_mcp,
                     ),
                     may_approve=may_approve(
                         ctx,
@@ -10371,6 +10379,7 @@ class AgentRunnerService:
                         platform_call=approval.platform_call,
                         person_id=run.user_id,
                         content_hidden=bool(hidden),
+                        personal_mcp=approval.personal_mcp,
                     ),
                     waits_for=waits_for if only_theirs else None,
                 )

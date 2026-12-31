@@ -34,6 +34,16 @@ def runs_as_its_person(*, always_asks: bool, platform_call: bool) -> bool:
     return always_asks and platform_call
 
 
+def own_personal_mcp_call(*, personal_mcp: bool, answers_as_person: bool) -> bool:
+    """Whether the run's person is answering a call that used their own MCP account.
+
+    The write still waits, so they see the tool and its arguments. They need no
+    organization-wide `approvals:decide`, and nobody else gains that right from
+    this mark. An operator holding `approvals:decide` may still decide it.
+    """
+    return personal_mcp is True and answers_as_person
+
+
 def answers_as_person(
     *,
     user_id: UUID | None,
@@ -60,10 +70,14 @@ def may_decide_call(
     always_asks: bool,
     platform_call: bool,
     answers_as_person: bool,
+    personal_mcp: bool = False,
 ) -> bool:
     """Whether the principal may answer this parked call at all (approve or reject)."""
     return holds_approvals_decide or (
-        runs_as_its_person(always_asks=always_asks, platform_call=platform_call)
+        (
+            runs_as_its_person(always_asks=always_asks, platform_call=platform_call)
+            or personal_mcp is True
+        )
         and answers_as_person
     )
 
@@ -77,6 +91,7 @@ def may_approve_call(
     platform_call: bool,
     answers_as_person: bool,
     content_hidden: bool,
+    personal_mcp: bool = False,
 ) -> bool:
     """Whether an approval would be accepted, so a surface offers Approve."""
     if always_asks and content_hidden:
@@ -85,6 +100,8 @@ def may_approve_call(
         return False
     if runs_as_its_person(always_asks=always_asks, platform_call=platform_call):
         return answers_as_person
+    if own_personal_mcp_call(personal_mcp=personal_mcp, answers_as_person=answers_as_person):
+        return True
     return holds_approvals_decide
 
 
@@ -145,18 +162,21 @@ def may_decide(
     always_asks: bool,
     platform_call: bool,
     person_id: UUID | None,
+    personal_mcp: bool = False,
     impersonator_id: UUID | None = None,
 ) -> bool:
     """Whether `ctx` may answer this parked call at all.
 
-    `approvals:decide`, or the call's own person answering their own platform call
-    that always asks, which needs no permission beyond being that person.
+    `approvals:decide`, the call's own person answering their own platform call
+    that always asks, or that person answering a call that used their own MCP
+    account. The last two need no permission beyond being that person.
     """
     return may_decide_call(
         holds_approvals_decide=PrincipalService.holds(ctx, Perm.APPROVALS_DECIDE),
         always_asks=always_asks,
         platform_call=platform_call,
         answers_as_person=answers_for(ctx, person_id, impersonator_id=impersonator_id),
+        personal_mcp=personal_mcp is True,
     )
 
 
@@ -168,6 +188,7 @@ def may_approve(
     platform_call: bool,
     person_id: UUID | None,
     content_hidden: bool,
+    personal_mcp: bool = False,
     impersonator_id: UUID | None = None,
 ) -> bool:
     """Whether an approval from `ctx` would be accepted, so a surface offers Approve."""
@@ -179,6 +200,7 @@ def may_approve(
         platform_call=platform_call,
         answers_as_person=answers_for(ctx, person_id, impersonator_id=impersonator_id),
         content_hidden=content_hidden,
+        personal_mcp=personal_mcp is True,
     )
 
 
@@ -231,9 +253,9 @@ def may_decide_workflow_step(
     )
 
 
-def may_resume_parked(*, holds_approvals_decide: bool, past_own_platform_call: bool) -> bool:
+def may_resume_parked(*, holds_approvals_decide: bool, past_own_call: bool) -> bool:
     """Whether the caller may continue a parked run past its decided calls."""
-    return holds_approvals_decide or past_own_platform_call
+    return holds_approvals_decide or past_own_call
 
 
 def can_remember_run(

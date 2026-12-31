@@ -805,6 +805,7 @@ class TestApprovalQueue:
             "always_asks": False,
             # Not one of the platform's own tools, which only a binding's mark makes one.
             "platform_call": False,
+            "personal_mcp": False,
             "mcp_app_tool_call_id": None,
             "mcp_app_requester_id": None,
         }

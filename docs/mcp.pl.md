@@ -1,5 +1,5 @@
 ---
-source_sha: "6f1c1db1925f"
+source_sha: "616c4323e504"
 ---
 
 # MCP — narzędzia, których nikt tutaj nie musi pisać { #mcp-the-tools-nobody-here-has-to-write }
@@ -363,6 +363,14 @@ tego, jak każdy nazwał swoje połączenie, więc agent przedstawia wszystkim
 `notion_search`. `allowed_tools` na powiązaniu to sufit ustawiony przez
 administratora; własne połączenie danej osoby może zawęzić dalej, a jedno
 z drugim się przecina.
+
+Gdy osobiste powiązanie pyta przed zapisem, osoba, której konta używa
+wywołanie, może je zatwierdzić albo odrzucić w czacie. Widzi narzędzie i jego
+argumenty i nie potrzebuje ogólnofirmowego `approvals:decide`. Inny członek
+nie widzi tego wywołania i nie może go rozstrzygnąć. Powiązanie z własnym
+połączeniem organizacji nadal czeka na kogoś z `approvals:decide`. Osoba z
+tym uprawnieniem może nadal rozstrzygnąć osobiste wywołanie, a polityka
+zatwierdzania powiązania nadal pyta.
 
 !!! warning "Trzy rzeczy, których publikacja odmawia"
 

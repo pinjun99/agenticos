@@ -1209,8 +1209,9 @@ is the queue somebody acts on; `?status=approved&status=rejected` is the record 
 what was decided, and it carries the decider's name and note because a bare UUID is
 not an accountability trail. There are deliberately no controls on a decided row.
 
-A caller without `approvals:decide` reads only their own platform calls that always
-ask and still wait, signed in as themselves; `status` does not widen that. A
+A caller without `approvals:decide` reads only the pending calls they may answer
+themselves, signed in as themselves: their own platform calls that always ask,
+and calls that used their own MCP connection. `status` does not widen that. A
 routine's call, asked in no conversation, reaches its person that way.
 
 | Parameter                    |                                                                                                                                                                                                                                                                                                                      |
@@ -1864,6 +1865,8 @@ The approvals queue is the organization's, but some calls quote what their run's
 When a delegate asks for a gated tool, the chat card names it ("Asked by …"), as the Approvals tab and the run page do. A published delegate links to its agent for someone who may view agents; an inline specialist is labelled as one.
 
 A platform call that always asks - accepting an improvement, publishing an agent, inviting a member - runs with the platform authority of the person its run acts for. So only that person, signed in as themselves, may approve it: not another member holding `approvals:decide`, not an API key, the person's own included, and not an administrator impersonating them. Anybody holding `approvals:decide` may still reject it. The person needs no permission beyond being that person, so a Builder or a Member approves the Architect's card in their own chat and continues the run there. Only they may continue a run past an approved platform call.
+
+A call that used the run person's own MCP connection is different. The write still waits, so the chat card shows the tool and its arguments. That person, signed in as themselves, may approve or reject it without `approvals:decide`, and may continue the run afterwards. Another member cannot see or decide it. A call on the organization's own MCP connection still needs `approvals:decide`. Somebody holding that permission may still decide a personal call.
 
 The card of such a call says what it does in names, read as the run's person when it parks: the agent, the attempt and its verdict, the skill fork or the agents a skill change moves, the dataset an eval runs on, the price it was quoted at. An accepted attempt is held to the one the card named. The raw arguments stay under Details, and a call whose records the person cannot read shows only those.
 

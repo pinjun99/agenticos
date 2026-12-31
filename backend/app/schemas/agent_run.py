@@ -601,6 +601,13 @@ class ApprovalRead(BaseSchema):
             "marked it when it parked - never read from its name"
         ),
     )
+    personal_mcp: bool = Field(
+        default=False,
+        description=(
+            "Whether the call used the run person's own MCP connection, as the personal "
+            "binding marked it when it parked - never read from its name"
+        ),
+    )
     may_approve: bool = Field(
         default=False,
         description=(

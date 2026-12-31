@@ -308,7 +308,7 @@ class ParkedRunService:
             raise NotFoundError(message="Run not found", details={"run_id": str(run_id)})
         if not may_resume_parked(
             holds_approvals_decide=PrincipalService.holds(ctx, Perm.APPROVALS_DECIDE),
-            past_own_platform_call=await past_own_platform_call(self.db, ctx, run),
+            past_own_call=await past_own_platform_call(self.db, ctx, run),
         ):
             raise AuthorizationError(
                 message="Continuing a parked run needs approvals:decide",

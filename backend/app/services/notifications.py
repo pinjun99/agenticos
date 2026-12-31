@@ -831,6 +831,7 @@ class NotificationService:
             if runs_as_its_person(
                 always_asks=approval.always_asks, platform_call=approval.platform_call
             )
+            or approval.personal_mcp is True
         ]
         # Only the run's person may approve their platform call, so they are told of it
         # whatever audience the agent's approval alert names, or none.

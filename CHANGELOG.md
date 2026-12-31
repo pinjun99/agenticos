@@ -21,6 +21,12 @@ Two things are versioned separately from this file and worth knowing about:
 
 ### Fixed
 
+- A Member can approve or reject a write that used their own MCP connection on a
+  shared agent, in the chat, without organization-wide `approvals:decide`. The
+  card still shows the tool and its arguments. Another member cannot decide that
+  call, and a binding to the organization's own connection still waits for
+  somebody holding `approvals:decide`. Calls parked before this change keep the
+  previous rule. Migration `0523_tool_approval_personal_mcp`.
 - Read the tables of a Word document attached to a chat. Only its paragraphs were
   extracted, and nothing said that a table was missing. Tables now appear in
   document order as markdown tables. Text inside content controls, such as form

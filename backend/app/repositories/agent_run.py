@@ -2887,6 +2887,7 @@ async def create_approval(
     plan_approval_id: UUID | None = None,
     always_asks: bool = False,
     platform_call: bool = False,
+    personal_mcp: bool = False,
     mcp_app_tool_call_id: UUID | None = None,
     mcp_app_requester_id: UUID | None = None,
     tool_call_id: str | None = None,
@@ -2931,6 +2932,7 @@ async def create_approval(
         subagent_agent_id=subagent_agent_id,
         always_asks=always_asks,
         platform_call=platform_call,
+        personal_mcp=personal_mcp,
         mcp_app_tool_call_id=mcp_app_tool_call_id,
         mcp_app_requester_id=mcp_app_requester_id,
         status=(
@@ -3162,6 +3164,8 @@ class ApprovalRow:
     """Only a person's answer to this call could let it run, so nobody may approve it unread."""
     platform_call: bool = False
     """One of the platform's own tools, as its binding marked it when the call parked."""
+    personal_mcp: bool = False
+    """The run person's own MCP connection, as the personal binding marked it."""
     may_approve: bool = False
     """Set by the service: whether an approval from this reader would be accepted."""
     acts_for_user_id: UUID | None = None
@@ -3188,8 +3192,9 @@ class ApprovalFilters:
         created_to: Inclusive upper bound.
         outside_live_calls: Leave out the calls parked by a run a voice call is
             still on: the call decides those, and the console may not.
-        answerable_by: Only the platform's own calls that always ask, on runs acting
-            for this person.
+        answerable_by: Only the calls this person may answer without
+            `approvals:decide`: their platform calls that always ask, and calls
+            that used their own MCP connection, on runs acting for them.
         run_ids: Only the calls these runs parked on - a workflow run's agent steps.
     """
 
@@ -3284,8 +3289,15 @@ async def list_approvals(
         )
     if narrowing.answerable_by is not None:
         clauses.append(AgentRun.user_id == narrowing.answerable_by)
-        clauses.append(ToolApproval.always_asks.is_(True))
-        clauses.append(ToolApproval.platform_call.is_(True))
+        clauses.append(
+            or_(
+                and_(
+                    ToolApproval.always_asks.is_(True),
+                    ToolApproval.platform_call.is_(True),
+                ),
+                ToolApproval.personal_mcp.is_(True),
+            )
+        )
 
     ordering = ToolApproval.created_at.asc() if oldest_first else ToolApproval.created_at.desc()
     rows = await db.execute(
@@ -3352,6 +3364,7 @@ async def list_approvals(
             created_at=approval.created_at,
             always_asks=approval.always_asks,
             platform_call=approval.platform_call,
+            personal_mcp=approval.personal_mcp,
             acts_for_user_id=run_user_id,
             mcp_app_tool_call_id=approval.mcp_app_tool_call_id,
             mcp_app_requester_id=approval.mcp_app_requester_id,

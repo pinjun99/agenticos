@@ -1,5 +1,5 @@
 ---
-source_sha: "6f1c1db1925f"
+source_sha: "616c4323e504"
 ---
 
 # MCP — las herramientas que aquí nadie tiene que escribir { #mcp-the-tools-nobody-here-has-to-write }
@@ -374,6 +374,14 @@ se llame como se llame la conexión de cada persona, así que el agent presenta
 `notion_search` a todo el mundo. `allowed_tools` en la vinculación es el techo del
 administrador; la conexión propia de la persona puede estrechar más, y las dos se
 intersecan.
+
+Cuando una vinculación personal pregunta antes de una escritura, la persona
+cuya cuenta usa la llamada puede aprobarla o rechazarla en el chat. Ve la
+herramienta y sus argumentos, y no necesita `approvals:decide` de toda la
+organización. Otro miembro no ve esa llamada ni puede decidirla. Una
+vinculación a la conexión propia de la organización sigue esperando a alguien
+con `approvals:decide`. Quien tenga ese permiso aún puede decidir una llamada
+personal, y la política de aprobación de la vinculación sigue preguntando.
 
 !!! warning "Tres cosas que publicar rechaza"
 

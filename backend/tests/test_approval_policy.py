@@ -84,6 +84,74 @@ def _person_only(**overrides) -> ParkedCallTarget:
     return ParkedCallTarget(**base)
 
 
+async def test_member_may_approve_and_reject_own_personal_mcp_call() -> None:
+    ctx = _ctx()
+    assert may_decide(
+        ctx,
+        always_asks=False,
+        platform_call=False,
+        person_id=_PERSON,
+        personal_mcp=True,
+    )
+    assert may_approve(
+        ctx,
+        tool_id="confluence_create_page",
+        always_asks=False,
+        platform_call=False,
+        person_id=_PERSON,
+        content_hidden=False,
+        personal_mcp=True,
+    )
+    engine = AuthorizationService(MagicMock())
+    target = ParkedCallTarget(
+        organization_id=_ORG,
+        acts_for_user_id=_PERSON,
+        tool_id="confluence_create_page",
+        always_asks=False,
+        platform_call=False,
+        personal_mcp=True,
+    )
+    approve = await engine.authorize(_principal(), Action.APPROVALS_APPROVE, target)
+    reject = await engine.authorize(_principal(), Action.APPROVALS_REJECT, target)
+    assert approve.allowed and reject.allowed
+
+
+async def test_another_member_cannot_decide_someone_elses_personal_mcp_call() -> None:
+    ctx = _ctx(user_id=_OTHER)
+    assert not may_decide(
+        ctx,
+        always_asks=False,
+        platform_call=False,
+        person_id=_PERSON,
+        personal_mcp=True,
+    )
+    engine = AuthorizationService(MagicMock())
+    target = ParkedCallTarget(
+        organization_id=_ORG,
+        acts_for_user_id=_PERSON,
+        tool_id="confluence_create_page",
+        always_asks=False,
+        platform_call=False,
+        personal_mcp=True,
+    )
+    other = _principal(subject_id=_OTHER)
+    assert not (await engine.authorize(other, Action.APPROVALS_APPROVE, target)).allowed
+    assert not (await engine.authorize(other, Action.APPROVALS_REJECT, target)).allowed
+
+
+async def test_member_still_cannot_decide_an_organization_mcp_call() -> None:
+    ctx = _ctx()
+    assert not may_decide(ctx, always_asks=False, platform_call=False, person_id=_PERSON)
+    assert not may_approve(
+        ctx,
+        tool_id="confluence_create_page",
+        always_asks=False,
+        platform_call=False,
+        person_id=_PERSON,
+        content_hidden=False,
+    )
+
+
 async def test_member_may_approve_and_reject_own_person_only_call() -> None:
     ctx = _ctx()
     assert may_decide(ctx, always_asks=True, platform_call=True, person_id=_PERSON)
@@ -304,9 +372,9 @@ def test_workflow_step_names_constrain_deciders() -> None:
 
 
 def test_resume_needs_decide_or_own_platform_call() -> None:
-    assert may_resume_parked(holds_approvals_decide=True, past_own_platform_call=False)
-    assert may_resume_parked(holds_approvals_decide=False, past_own_platform_call=True)
-    assert not may_resume_parked(holds_approvals_decide=False, past_own_platform_call=False)
+    assert may_resume_parked(holds_approvals_decide=True, past_own_call=False)
+    assert may_resume_parked(holds_approvals_decide=False, past_own_call=True)
+    assert not may_resume_parked(holds_approvals_decide=False, past_own_call=False)
 
 
 def test_remember_needs_own_top_level_web_chat() -> None:

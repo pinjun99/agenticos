@@ -342,6 +342,13 @@ called their connection, so the agent presents `notion_search` to everyone.
 `allowed_tools` on the binding is the administrator's ceiling; the person's own
 connection may narrow further, and the two intersect.
 
+When a personal binding asks before a write, the person whose account the call
+uses may approve or reject it in the chat. They see the tool and its arguments,
+and they need no organization-wide `approvals:decide`. Another member cannot
+see or decide that call. A binding to the organization's own connection still
+waits for somebody holding `approvals:decide`. Somebody holding that permission
+may still decide a personal call, and the binding's approval policy still asks.
+
 !!! warning "Three things publish refuses"
 
     A personal binding to a key the catalog does not hold — nothing could ever

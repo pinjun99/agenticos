@@ -1577,8 +1577,11 @@ class NotificationCenterService:
                 if (
                     run is not None
                     and answers_for(ctx, run.user_id)
-                    and runs_as_its_person(
-                        always_asks=approval.always_asks, platform_call=approval.platform_call
+                    and (
+                        runs_as_its_person(
+                            always_asks=approval.always_asks, platform_call=approval.platform_call
+                        )
+                        or approval.personal_mcp is True
                     )
                 ):
                     return True

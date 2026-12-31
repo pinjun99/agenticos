@@ -1,5 +1,5 @@
 ---
-source_sha: "6f1c1db1925f"
+source_sha: "616c4323e504"
 ---
 
 # MCP — die Tools, die hier niemand schreiben muss { #mcp-the-tools-nobody-here-has-to-write }
@@ -375,6 +375,15 @@ jede Person ihre Connection genannt hat, sodass der Agent allen `notion_search`
 präsentiert. `allowed_tools` auf dem Binding ist die Obergrenze des
 Administrators; die eigene Connection der Person darf weiter eingrenzen, und die
 beiden schneiden sich.
+
+Wenn ein persönliches Binding vor einem Schreibvorgang fragt, darf die Person,
+deren Konto der Aufruf nutzt, ihn im Chat freigeben oder ablehnen. Sie sieht
+das Tool und seine Argumente und braucht kein organisationsweites
+`approvals:decide`. Ein anderes Mitglied sieht diesen Aufruf nicht und darf
+ihn nicht entscheiden. Ein Binding an die eigene Connection der Organisation
+wartet weiter auf jemanden mit `approvals:decide`. Wer diese Berechtigung
+hat, darf einen persönlichen Aufruf weiterhin entscheiden, und die
+Freigaberegel des Bindings fragt weiterhin.
 
 !!! warning "Drei Dinge lehnt das Veröffentlichen ab"
 

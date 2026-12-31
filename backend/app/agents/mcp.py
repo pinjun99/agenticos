@@ -311,6 +311,8 @@ class McpServerSpec:
     writes_ask: bool = False
     # A room may publish even a read to people without access to the result.
     ask_every_call: bool = False
+    # This server is the sender's own connection, found from a personal binding.
+    personal: bool = False
 
 
 MCP_ORIGIN = "agenticos_mcp_origin"
@@ -744,6 +746,7 @@ def mark_mcp_tools(spec: McpServerSpec, server: AbstractToolset[object]) -> Appr
         ),
         writes_ask=spec.writes_ask,
         ask_every_call=spec.ask_every_call,
+        personal=spec.personal,
     )
 
 
@@ -834,6 +837,13 @@ Top-level in the metadata for the reason `NEEDS_APPROVAL` is, and read by
 then `always_asks`, so neither "approve all" nor a remembered decision runs it.
 """
 
+PERSONAL_MCP = "agenticos_personal_mcp"
+"""Set by `ApprovalMarked` on a tool of the sender's own MCP connection.
+
+Top-level in the metadata for the reason `NEEDS_APPROVAL` is: a server cannot
+write there, so it cannot claim that a shared organization connection is personal.
+"""
+
 NEEDS_APPROVAL = "agenticos_needs_approval"
 """The key `ApprovalMarked` sets on a tool's metadata, and `ApprovalGate` reads (#2060).
 
@@ -907,6 +917,7 @@ class ApprovalMarked(WrapperToolset[Any]):
     conditional_execution: Mapping[str, str] = field(default_factory=dict)
     writes_ask: bool = False
     ask_every_call: bool = False
+    personal: bool = False
 
     def _always_asks(self, name: str, tool: ToolDefinition) -> bool:
         if self.ask_every_call or name in self.always_asks:
@@ -917,6 +928,7 @@ class ApprovalMarked(WrapperToolset[Any]):
     async def get_tools(self, ctx: RunContext[Any]) -> dict[str, ToolsetTool[Any]]:
         tools = await super().get_tools(ctx)
         named = {} if self.account is None else {ACCOUNT: self.account}
+        own = {PERSONAL_MCP: True} if self.personal else {}
         return {
             name: replace(
                 tool,
@@ -942,6 +954,7 @@ class ApprovalMarked(WrapperToolset[Any]):
                             )
                         ),
                         **named,
+                        **own,
                     },
                 ),
             )

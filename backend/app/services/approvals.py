@@ -136,10 +136,12 @@ def _own_run(ctx: AuthContext, run_user_id: UUID | None) -> bool:
     )
 
 
-async def past_own_platform_call(db: AsyncSession, ctx: AuthContext, run: AgentRun) -> bool:
-    """Whether `ctx` is the run's person and its current park holds their platform call.
+async def past_own_call(db: AsyncSession, ctx: AuthContext, run: AgentRun) -> bool:
+    """Whether `ctx` is the run's person and its current park holds a call they may answer.
 
-    Such a person may continue the run past that call without `approvals:decide`.
+    Such a person may continue the run past that call without `approvals:decide`:
+    their own platform call that always asks, or a call that used their own MCP
+    connection.
     """
     if not answers_for(ctx, run.user_id):
         return False
@@ -150,11 +152,19 @@ async def past_own_platform_call(db: AsyncSession, ctx: AuthContext, run: AgentR
     )
     return any(
         str(approval.id) in parked
-        and runs_as_its_person(
-            always_asks=approval.always_asks, platform_call=approval.platform_call
+        and (
+            runs_as_its_person(
+                always_asks=approval.always_asks, platform_call=approval.platform_call
+            )
+            or approval.personal_mcp is True
         )
         for approval in approvals
     )
+
+
+async def past_own_platform_call(db: AsyncSession, ctx: AuthContext, run: AgentRun) -> bool:
+    """Whether `ctx` may continue this park without `approvals:decide`."""
+    return await past_own_call(db, ctx, run)
 
 
 async def holds_approved_own_call(db: AsyncSession, run: AgentRun) -> bool:
@@ -221,6 +231,7 @@ class ApprovalService:
         plan_approval_id: UUID | None = None,
         always_asks: bool = False,
         platform_call: bool = False,
+        personal_mcp: bool = False,
         mcp_app_tool_call_id: UUID | None = None,
         mcp_app_requester_id: UUID | None = None,
         tool_call_id: str | None = None,
@@ -274,6 +285,8 @@ class ApprovalService:
                 cannot use a remembered tool choice.
             platform_call: Whether the tool is one of the platform's own, as its
                 binding marked it.
+            personal_mcp: Whether the tool used the run person's own MCP
+                connection, as the personal binding marked it.
             reviewed_by: The in-run approval reviewer that approved the call, by its
                 spec name. The row is written `approved`, decided via `reviewer`,
                 with no person as decider.
@@ -298,6 +311,7 @@ class ApprovalService:
             plan_approval_id=plan_approval_id,
             always_asks=always_asks,
             platform_call=platform_call,
+            personal_mcp=personal_mcp,
             mcp_app_tool_call_id=mcp_app_tool_call_id,
             mcp_app_requester_id=mcp_app_requester_id,
             tool_call_id=tool_call_id,
@@ -333,9 +347,10 @@ class ApprovalService:
         trail - which is why it comes back with the decider's name and no way to
         decide again.
 
-        Without `approvals:decide` it is only the caller's own pending platform calls
-        that always ask, signed in as themselves: nobody else may approve those, and
-        a run asked in no conversation has no other place to show them.
+        Without `approvals:decide` it is only the caller's own pending calls they
+        may answer themselves, signed in as themselves: platform calls that always
+        ask, and calls that used their own MCP connection. A run asked in no
+        conversation has no other place to show them.
         """
         if not PrincipalService.holds(ctx, Perm.APPROVALS_DECIDE):
             if not answers_for(ctx, ctx.user_id):
@@ -366,6 +381,7 @@ class ApprovalService:
                     platform_call=row.platform_call,
                     person_id=row.acts_for_user_id,
                     content_hidden=row.content_hidden,
+                    personal_mcp=row.personal_mcp,
                 ),
             )
             for row in await self.as_read_by(ctx, rows)
@@ -469,6 +485,7 @@ class ApprovalService:
         platform_call: bool,
         person_id: UUID | None,
         content_hidden: bool,
+        personal_mcp: bool,
     ) -> None:
         """Refuse unless the engine allows this approve or reject."""
         from app.services.authz import (
@@ -488,6 +505,7 @@ class ApprovalService:
                 tool_id=tool_id,
                 always_asks=always_asks,
                 platform_call=platform_call,
+                personal_mcp=personal_mcp,
                 content_hidden=content_hidden,
                 subject_is_publisher_fallback=ctx.subject_is_publisher_fallback,
             ),
@@ -536,7 +554,8 @@ class ApprovalService:
         refuses it while the call is live (#54).
 
         The caller needs `approvals:decide`, except for the run's own person
-        answering their own platform call that always asks.
+        answering their own platform call that always asks, or a call that used
+        their own MCP connection.
 
         A run credential the platform minted for an agent never decides: an agent
         hands what waits to a person, whatever permissions its run carries.
@@ -616,6 +635,7 @@ class ApprovalService:
             platform_call=approval.platform_call,
             person_id=person_id,
             content_hidden=content_hidden,
+            personal_mcp=approval.personal_mcp,
         )
         if remember_scope is not None:
             if approval.mcp_app_tool_call_id is not None:

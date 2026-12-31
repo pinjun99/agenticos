@@ -354,6 +354,7 @@ class AgentPresenceService:
                 always_asks=kind.always_asks,
                 platform_call=kind.platform_call,
                 person_id=parked[kind.run_id].user_id,
+                personal_mcp=kind.personal_mcp,
             )
         }
 

@@ -652,6 +652,32 @@ class TestApprovalMarks:
         assert ACCOUNT not in unnamed["send"].tool_def.metadata
 
     @pytest.mark.anyio
+    async def test_a_personal_binding_marks_its_tools_as_personal(self):
+        from pydantic_ai.toolsets.abstract import ToolsetTool
+
+        from app.agents.mcp import PERSONAL_MCP, ApprovalMarked
+
+        inner = MagicMock()
+        inner.get_tools = AsyncMock(
+            return_value={
+                "create": ToolsetTool(
+                    toolset=inner,
+                    tool_def=_mcp_tool("create", False),
+                    max_retries=1,
+                    args_validator=MagicMock(),
+                )
+            }
+        )
+
+        personal = await ApprovalMarked(inner, policy="writes", personal=True).get_tools(
+            MagicMock()
+        )
+        shared = await ApprovalMarked(inner, policy="writes").get_tools(MagicMock())
+
+        assert personal["create"].tool_def.metadata[PERSONAL_MCP] is True
+        assert PERSONAL_MCP not in shared["create"].tool_def.metadata
+
+    @pytest.mark.anyio
     @pytest.mark.security
     async def test_an_ungated_write_runs_unasked_under_every_policy_and_only_it(self):
         """The platform's language switch (#2301): its own server names it, and no
