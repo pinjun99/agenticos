@@ -9,47 +9,45 @@ import uuid
 from datetime import UTC, datetime
 
 import pytest
-from pydantic_ai import ApprovalRequired, RunContext
 from pydantic_ai.messages import (
+    ModelMessage,
     ModelMessagesTypeAdapter,
     ModelRequest,
     ModelResponse,
+    TextPart,
     ToolCallPart,
+    ToolReturnPart,
     UserPromptPart,
 )
-from pydantic_ai.models.test import TestModel
+from pydantic_ai.models.function import AgentInfo, FunctionModel
 from pydantic_ai.toolsets import FunctionToolset
-from pydantic_ai.usage import RunUsage
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents import mcp
 from app.agents.approval import ApprovalMode
-from app.agents.capabilities.approval import ApprovalGate
-from app.agents.factory import build_agent
-from app.agents.model_resolver import ModelRequestSpec, ResolvedCredential
+from app.agents.model_resolver import ModelRequestSpec
 from app.agents.spec import AgentSpec, PersonalMcpServerRef
 from app.api.routes.v1.runs import get_parked_calls
 from app.core.exceptions import AuthorizationError
-from app.core.permissions import AuthContext, OrgRoleName, Perm
-from app.core.secret_kinds import ApiKeySecret
+from app.core.permissions import AuthContext, OrgRoleName
 from app.db.models.agent import Agent
 from app.db.models.agent_run import AgentRun, ApprovalStatus, RunStatus, RunSurface, ToolApproval
+from app.db.models.background_job import BackgroundJob
 from app.db.models.conversation import Conversation
 from app.db.models.mcp_connection import McpConnection
 from app.db.models.organization import Organization, OrganizationMember
 from app.db.models.user import User
+from app.db.session import get_db_context
+from app.repositories import conversation_repo
 from app.repositories.agent_run import ApprovalFilters
 from app.schemas.conversation import HistoryProvenance
-from app.services.agent_runner import (
-    AgentRunnerService,
-    ApprovalChannel,
-    PausedRunState,
-    PreparedRun,
-)
-from app.services.approval_policy import may_resume_parked
-from app.services.approvals import ApprovalService, past_own_call
-from app.services.authz import PrincipalService
-from app.services.mcp_connection import build_toolsets_for_agent
+from app.services.agent_runner import AgentRunnerService, PausedRunState
+from app.services.approvals import ApprovalService
+from app.services.parked_runs import ParkedRunService
+from app.worker.jobs import CONTINUE_WEB_CHAT, ContinueWebChat
+from app.worker.tasks.run_tasks import continue_web_chat
+from tests.integration.test_platform_flows import _keyed_model_profile, _published_agent, _tenant
 
 pytestmark = [pytest.mark.anyio, pytest.mark.security]
 
@@ -239,25 +237,25 @@ class TestAMemberDecidesTheirOwnPersonalMcpWrite:
     async def test_reopened_chat_uses_the_personal_binding_approval_policy(
         self,
         db: AsyncSession,
-        engine: AsyncEngine,
         monkeypatch: pytest.MonkeyPatch,
         tool_mode: ApprovalMode,
     ) -> None:
-        org = await _org(db)
+        tenant = await _tenant(db, name="MCP-approvals")
+        org = tenant.organization
         member = await _member(db, org, OrgRoleName.MEMBER)
         operator = await _member(db, org, OrgRoleName.OPERATOR)
         ref = PersonalMcpServerRef(
             account="personal",
             catalog_key="atlassian",
-            tool_approval={"confluence_create_page": tool_mode},
+            tool_approval={_WRITE: tool_mode},
         )
-        spec = AgentSpec(name="Shared agent", mcp_servers=[ref])
-        agent = Agent(
-            organization_id=org.id,
-            slug="shared",
-            name=spec.name,
-            draft_spec=spec.model_dump(mode="json"),
+        model = await _keyed_model_profile(db, tenant)
+        agent = await _published_agent(
+            db,
+            tenant,
+            spec=AgentSpec(name="Shared agent", model_profile_id=model.id, mcp_servers=[ref]),
         )
+        agent.visibility = "org"
         chat = Conversation(organization_id=org.id, user_id=member.user_id)
         db.add_all(
             [
@@ -273,21 +271,11 @@ class TestAMemberDecidesTheirOwnPersonalMcpWrite:
             ]
         )
         await db.flush()
-        run = AgentRun(
-            organization_id=org.id,
-            agent_id=agent.id,
-            user_id=member.user_id,
-            conversation_id=chat.id,
-            surface=RunSurface.WEB.value,
-            status=RunStatus.RUNNING.value,
-            started_at=_NOW,
-        )
-        db.add(run)
-        await db.flush()
-        run_id = run.id
+        writes: list[dict[str, str]] = []
 
         def confluence_create_page(title: str, space: str) -> str:
-            pytest.fail("The MCP write ran before its approval")
+            writes.append({"title": title, "space": space})
+            return "Created the Confluence page."
 
         class StubMcpToolset(FunctionToolset[object]):
             include_instructions = False
@@ -298,89 +286,69 @@ class TestAMemberDecidesTheirOwnPersonalMcpWrite:
         async def probe(_url: str, _headers: dict[str, str]) -> None:
             pass
 
+        async def respond(messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+            for message in messages:
+                for part in message.parts:
+                    if isinstance(part, ToolReturnPart) and part.tool_call_id == _CALL_ID:
+                        return ModelResponse(parts=[TextPart(str(part.content))])
+            return ModelResponse(
+                parts=[ToolCallPart(f"atlassian_{_WRITE}", _ARGS, tool_call_id=_CALL_ID)]
+            )
+
         monkeypatch.setattr(mcp, "probe_mcp_server", probe)
         monkeypatch.setattr(mcp, "MCPToolset", StubMcpToolset)
-        resolved = await build_toolsets_for_agent(
-            db, organization_id=org.id, refs=spec.mcp_servers, sender_user_id=member.user_id
-        )
-        channel = ApprovalChannel(organization_id=org.id, agent_id=agent.id, run_id=run_id)
-        built = build_agent(
-            spec,
-            ModelRequestSpec(
-                profile_id=uuid.uuid4(),
-                label="GPT-4.1",
-                provider="openai",
-                model="gpt-4.1",
-                params={},
-                credential=ResolvedCredential(
-                    provider="openai", secret=ApiKeySecret(api_key="sk-test-key")
-                ),
-                fallbacks=[],
-            ),
-            organization_id=org.id,
-            agent_id=agent.id,
-            run_id=run_id,
-            request_approval=channel,
-            extra_toolsets=resolved.toolsets,
-        )
+        monkeypatch.setattr(ModelRequestSpec, "build", lambda self: FunctionModel(respond))
 
-        [toolset] = resolved.toolsets
-        tool_name = f"atlassian_{_WRITE}"
-        call = ToolCallPart(tool_name, _ARGS, tool_call_id=_CALL_ID)
-        ctx = RunContext(deps=built.deps, model=TestModel(), usage=RunUsage())
-        async with toolset:
-            tool = (await toolset.get_tools(ctx))[tool_name]
-
-            async def execute(args: dict[str, str]) -> str:
-                return await toolset.call_tool(tool_name, args, ctx, tool)
-
-            with pytest.raises(ApprovalRequired):
-                await ApprovalGate().wrap_tool_execute(
-                    ctx, call=call, tool_def=tool.tool_def, args=_ARGS, handler=execute
-                )
-        await AgentRunnerService(db).finish(
-            PreparedRun(run=run, agent=agent, spec=spec, built=built, approvals=channel),
-            status=RunStatus.AWAITING_APPROVAL,
-            paused_state=PausedRunState(
-                messages=ModelMessagesTypeAdapter.dump_python(
-                    [
-                        ModelRequest(parts=[UserPromptPart("Create a Confluence page")]),
-                        ModelResponse(parts=[call]),
-                    ],
-                    mode="json",
-                ),
-                tool_call_ids=channel.parked,
-            ),
+        _, run = await AgentRunnerService(db).execute(
+            member,
+            agent.id,
+            "Create a Confluence page",
+            surface=RunSurface.WEB,
+            conversation_id=chat.id,
+            acts_for_sender=True,
         )
+        assert run.status == RunStatus.AWAITING_APPROVAL.value
+        assert writes == []
         await db.commit()
 
-        async with AsyncSession(engine) as reopened:
-            [parked] = await get_parked_calls(run_id, AgentRunnerService(reopened), member)
+        async with get_db_context() as reopened:
+            runner = AgentRunnerService(reopened)
+            [parked] = await get_parked_calls(run.id, runner, member)
             assert parked.tool_call_id == _CALL_ID
             assert parked.tool_args == _ARGS
             may_self_approve = tool_mode == "default"
             assert parked.personal_mcp is may_self_approve
             assert parked.may_decide is may_self_approve
             assert parked.may_approve is may_self_approve
-            approvals = ApprovalService(reopened)
+            approvals = ParkedRunService(
+                reopened, runner=runner, approvals=ApprovalService(reopened)
+            )
             decider = member
             if not may_self_approve:
                 for approved in (True, False):
                     with pytest.raises(AuthorizationError):
-                        await approvals.decide(member, parked.id, approved=approved)
+                        await approvals.decide(member, parked.id, approved=approved, note=None)
                 decider = operator
-            decided = await approvals.decide(decider, parked.id, approved=True)
-            assert decided.status == ApprovalStatus.APPROVED.value
-            assert decided.decided_by_user_id == decider.user_id
+            decided = await approvals.decide(decider, parked.id, approved=True, note=None)
+            assert decided.approval.status == ApprovalStatus.APPROVED.value
+            assert decided.approval.decided_by_user_id == decider.user_id
+            assert decided.continues_in_chat is True
+            await reopened.commit()
 
-    async def test_the_member_may_continue_the_run_after_approving(self, db: AsyncSession) -> None:
-        org = await _org(db)
-        member = await _member(db, org, OrgRoleName.MEMBER)
-        run, approval = await _parked(db, org, member, personal_mcp=True)
-        await ApprovalService(db).decide(member, approval.id, approved=True)
+        job = (
+            await db.scalars(
+                select(BackgroundJob).where(BackgroundJob.kind == CONTINUE_WEB_CHAT.kind)
+            )
+        ).one()
+        await continue_web_chat(ContinueWebChat.model_validate(job.payload))
+
         await db.refresh(run)
-
-        assert may_resume_parked(
-            holds_approvals_decide=PrincipalService.holds(member, Perm.APPROVALS_DECIDE),
-            past_own_call=await past_own_call(db, member, run),
+        assert run.status == RunStatus.COMPLETED.value
+        assert writes == [_ARGS]
+        messages = await conversation_repo.get_messages_by_run(db, run.id)
+        assert any(
+            message.conversation_id == chat.id
+            and message.role == "assistant"
+            and message.content == "Created the Confluence page."
+            for message in messages
         )

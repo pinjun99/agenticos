@@ -919,7 +919,9 @@ class TestApprovalRequested:
         person = uuid.uuid4()
         run = _run(user_id=person)
         run.conversation_id = uuid.uuid4()
-        approvals = _approvals("agenticos_publish_agent")
+        approvals = _approvals("agenticos_publish_agent", "confluence_create_page")
+        approvals[1].personal_mcp = True
+        approvals[1].tool_args = {"title": "Personal runbook"}
         with (
             patch(f"{MODULE}.member_repo.list_member_ids_by_role", new=_roles()),
             patch(f"{MODULE}.member_repo.list_member_ids_for", new=_members(person)),
@@ -932,6 +934,10 @@ class TestApprovalRequested:
         assert call["recipients"] == [person]
         assert call["render_context"][APPROVABLE_CALLS] == [str(approvals[0].id)]
         assert f"/chat?id={run.conversation_id}" in call["context_url"]
+        assert call["render_context"]["tools"] == "agenticos_publish_agent"
+        assert [item["tool"] for item in call["render_context"]["calls"]] == [
+            "agenticos_publish_agent"
+        ]
 
     @pytest.mark.anyio
     @pytest.mark.security
@@ -971,6 +977,44 @@ class TestApprovalRequested:
         assert notice["recipients"] == [person]
         assert notice["render_context"][APPROVABLE_BY] == str(person)
         assert f"/chat?id={run.conversation_id}" in notice["context_url"]
+
+    @pytest.mark.anyio
+    @pytest.mark.security
+    @pytest.mark.parametrize(
+        ("alert", "tell_person"),
+        [
+            (AlertSpec(enabled=False), False),
+            (AlertSpec(to=[AlertAudience.ADMINS]), False),
+            (AlertSpec(to=[AlertAudience.INITIATOR]), True),
+        ],
+    )
+    async def test_personal_mcp_approval_notices_follow_the_alert_audience(
+        self, written, alert: AlertSpec, tell_person: bool
+    ):
+        person, admin = uuid.uuid4(), uuid.uuid4()
+        run = _run(user_id=person)
+        run.conversation_id = uuid.uuid4()
+        approvals = _approvals("confluence_create_page")
+        approvals[0].personal_mcp = True
+        with (
+            patch(f"{MODULE}.member_repo.list_member_ids_by_role", new=_roles(admin)),
+            patch(f"{MODULE}.member_repo.list_member_ids_for", new=_members(person)),
+        ):
+            await NotificationService(MagicMock()).approval_requested(
+                run, agent=_agent(), spec=_spec(approvals=alert), approvals=approvals
+            )
+
+        if tell_person:
+            [notice] = written.calls
+            assert notice["recipients"] == [person]
+            assert notice["render_context"][APPROVABLE_CALLS] == [str(approvals[0].id)]
+            assert f"/chat?id={run.conversation_id}" in notice["context_url"]
+        elif alert.enabled:
+            [notice] = written.calls
+            assert notice["recipients"] == [admin]
+            assert APPROVABLE_BY not in notice["render_context"]
+        else:
+            assert written.calls == []
 
     @pytest.mark.anyio
     async def test_a_call_that_names_its_account_lists_it_beside_the_tool(self, written):

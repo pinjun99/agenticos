@@ -8089,6 +8089,17 @@ describe("human decisions inside delegated tasks", () => {
       expect(result.current.pendingApproval?.actionRequests[0]?.may_approve ?? null).toBe(
         mayDecide ? true : null,
       );
+
+      await act(async () => {
+        useChatStore.getState().addMessage({
+          id: "next-user-message",
+          role: "user",
+          content: "Another message",
+          timestamp: new Date(),
+          conversationId: "c-1",
+        });
+      });
+      expect(get.mock.calls.filter(([url]) => url === "/runs/r-1/parked")).toHaveLength(1);
     },
   );
 

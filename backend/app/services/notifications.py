@@ -520,6 +520,26 @@ def _wanted(calls: Sequence[ApprovalEmailCall], total: int) -> str:
     return action[:1].lower() + action[1:]
 
 
+def _approval_call_context(
+    approvals: Sequence[ToolApproval],
+) -> dict[str, str | list[ApprovalEmailCall]]:
+    # Include the account when the call names one, so the email distinguishes accounts.
+    tools = [
+        f"{approval.tool_id} ({approval.account})" if approval.account else approval.tool_id
+        for approval in approvals
+    ]
+    calls = approval_email_calls(approvals)
+    left = len(approvals) - len(calls)
+    return {
+        "tools": ", ".join(tools) if tools else "a tool call",
+        "wants_to": _wanted(calls, len(approvals)),
+        "calls": calls,
+        "calls_more": f"{left} more {'call' if left == 1 else 'calls'} in the console"
+        if left
+        else "",
+    }
+
+
 def onlooker_approval_calls(calls: object) -> list[ApprovalEmailCall]:
     """Stored approval-email calls as somebody who may not decide them reads them.
 
@@ -831,10 +851,10 @@ class NotificationService:
             if runs_as_its_person(
                 always_asks=approval.always_asks, platform_call=approval.platform_call
             )
-            or approval.personal_mcp is True
+            or (approval.personal_mcp is True and run.user_id in recipients)
         ]
-        # Only the run's person may approve their platform call, so they are told of it
-        # whatever audience the agent's approval alert names, or none.
+        # Platform calls that always ask need their person's notice even when the
+        # alert leaves them out. Personal MCP calls follow the configured audience.
         person = (
             run.user_id
             if own
@@ -863,6 +883,7 @@ class NotificationService:
             if person not in eligible:
                 person = None
             room_context.setdefault("approval_room_ids", []).append(str(room_id))
+        person_in_audience = person in recipients
         if person is not None:
             recipients.discard(person)
         elif not recipients:
@@ -876,31 +897,18 @@ class NotificationService:
         # and below `lg` a focused run replaces the list - which would hide
         # them from the reader most likely to be on a phone.
         approvals_path = self._link("/runs?tab=approvals", run.organization_id)
-        # With the account where the call names one: two mailboxes make "send mail"
-        # a question the email should answer before anybody opens the queue.
-        tools = [
-            f"{approval.tool_id} ({approval.account})" if approval.account else approval.tool_id
-            for approval in approvals
-        ]
         # A workflow's step is waiting on the call too: say which workflow (#3938).
         workflow = (
             await self._workflow_of(run) if run.surface == RunSurface.WORKFLOW.value else None
         )
         asked_by, summary = await self._asked_by(run, agent, workflow=workflow)
-        calls = approval_email_calls(approvals)
-        left = len(approvals) - len(calls)
         render_context = {
             "agent_name": agent.name,
             **({"workflow_name": workflow} if workflow is not None else {}),
             **agent_face(agent),
             **_outcome_links(run),
             **room_context,
-            "tools": ", ".join(tools) if tools else "a tool call",
-            "wants_to": _wanted(calls, len(approvals)),
-            "calls": calls,
-            "calls_more": f"{left} more {'call' if left == 1 else 'calls'} in the console"
-            if left
-            else "",
+            **_approval_call_context(approvals),
             "asked_by": asked_by,
             "on_behalf_of": await self._on_behalf_of(run),
             "approvals_url": absolute_context_url(approvals_path),
@@ -908,6 +916,14 @@ class NotificationService:
         }
         occurrence_id = approval_occurrence_id(approval.id for approval in approvals)
         if person is not None:
+            # A platform call can trigger an extra notice for a mixed batch.
+            own_context = (
+                {}
+                if person_in_audience
+                else _approval_call_context(
+                    [approval for approval in approvals if approval.personal_mcp is not True]
+                )
+            )
             # In the conversation the call was asked in its card comes back; a run asked
             # in none waits in their Inbox, which lists it with or without the permission.
             own_path = self._link(
@@ -922,6 +938,7 @@ class NotificationService:
                 context_url=own_path,
                 render_context={
                     **render_context,
+                    **own_context,
                     "approvals_url": absolute_context_url(own_path),
                     APPROVABLE_BY: str(person),
                     APPROVABLE_CALLS: own,

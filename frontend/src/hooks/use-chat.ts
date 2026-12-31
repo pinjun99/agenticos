@@ -3619,7 +3619,8 @@ export function useChat(options: UseChatOptions = {}) {
         message.runId,
         calls.length ? calls.map((call) => call.id).sort() : ["run", message.id],
       ]);
-      return offeredApprovalBatchesRef.current.has(key)
+      return offeredApprovalBatchesRef.current.has(key) ||
+        (!canDecide && !inRoom && offeredApprovalBatchesRef.current.has(`${key}:read-only`))
         ? []
         : [{ message, key, runId: message.runId }];
     });
@@ -3651,8 +3652,11 @@ export function useChat(options: UseChatOptions = {}) {
             !canDecide &&
             !inRoom &&
             !actionable.some((call) => call.may_decide === true)
-          )
+          ) {
+            // A later permission change can make this batch actionable.
+            offeredApprovalBatchesRef.current.add(`${key}:read-only`);
             continue;
+          }
           offeredApprovalBatchesRef.current.add(key);
           if (actionable.length === 0) {
             if (inRoom) forgetWaiting(runId);
