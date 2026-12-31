@@ -1,5 +1,5 @@
 ---
-source_sha: "616c4323e504"
+source_sha: "f24b82bf9621"
 ---
 
 # MCP — die Tools, die hier niemand schreiben muss { #mcp-the-tools-nobody-here-has-to-write }
@@ -383,7 +383,7 @@ das Tool und seine Argumente und braucht kein organisationsweites
 ihn nicht entscheiden. Ein Binding an die eigene Connection der Organisation
 wartet weiter auf jemanden mit `approvals:decide`. Wer diese Berechtigung
 hat, darf einen persönlichen Aufruf weiterhin entscheiden, und die
-Freigaberegel des Bindings fragt weiterhin.
+Freigaberegel des Bindings fragt weiterhin. Eine ausdrückliche Freigabepflicht für ein Tool (`required` in `tool_approval`) verlangt auch bei einer persönlichen Connection ein Mitglied mit `approvals:decide`.
 
 !!! warning "Drei Dinge lehnt das Veröffentlichen ab"
 

@@ -117,8 +117,11 @@ class ApprovalRequest:
     its definition - see `app.agents.mcp.PLATFORM_TOOL`. Never read off the name."""
 
     personal_mcp: bool = False
-    """Whether the tool belongs to the sender's own MCP connection, as the personal
-    binding marked it - see `app.agents.mcp.PERSONAL_MCP`. Never read off the name."""
+    """Whether the sender may decide a call on their own MCP connection.
+
+    Set by the binding for tools without an explicit per-tool requirement
+    (see `app.agents.mcp.PERSONAL_MCP`). Never read off the name.
+    """
 
     approved_in_run: tuple[str, ...] | None = None
     """Set when pydantic-ai runs this call again as approved within the run: the run's

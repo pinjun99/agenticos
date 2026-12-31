@@ -35,11 +35,11 @@ def runs_as_its_person(*, always_asks: bool, platform_call: bool) -> bool:
 
 
 def own_personal_mcp_call(*, personal_mcp: bool, answers_as_person: bool) -> bool:
-    """Whether the run's person is answering a call that used their own MCP account.
+    """Whether the run's person is answering an eligible call on their own MCP account.
 
-    The write still waits, so they see the tool and its arguments. They need no
-    organization-wide `approvals:decide`, and nobody else gains that right from
-    this mark. An operator holding `approvals:decide` may still decide it.
+    The binding marks calls eligible when the tool has no explicit per-tool
+    approval requirement. An operator holding `approvals:decide` may still
+    decide a call with this mark.
     """
     return personal_mcp is True and answers_as_person
 
@@ -76,9 +76,9 @@ def may_decide_call(
     return holds_approvals_decide or (
         (
             runs_as_its_person(always_asks=always_asks, platform_call=platform_call)
-            or personal_mcp is True
+            and answers_as_person
         )
-        and answers_as_person
+        or own_personal_mcp_call(personal_mcp=personal_mcp, answers_as_person=answers_as_person)
     )
 
 

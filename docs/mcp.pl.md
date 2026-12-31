@@ -1,5 +1,5 @@
 ---
-source_sha: "616c4323e504"
+source_sha: "f24b82bf9621"
 ---
 
 # MCP — narzędzia, których nikt tutaj nie musi pisać { #mcp-the-tools-nobody-here-has-to-write }
@@ -370,7 +370,7 @@ argumenty i nie potrzebuje ogólnofirmowego `approvals:decide`. Inny członek
 nie widzi tego wywołania i nie może go rozstrzygnąć. Powiązanie z własnym
 połączeniem organizacji nadal czeka na kogoś z `approvals:decide`. Osoba z
 tym uprawnieniem może nadal rozstrzygnąć osobiste wywołanie, a polityka
-zatwierdzania powiązania nadal pyta.
+zatwierdzania powiązania nadal pyta. Jawny wymóg zatwierdzenia narzędzia (`required` w `tool_approval`) oznacza, że nawet przy osobistym połączeniu decyzję musi podjąć osoba z `approvals:decide`.
 
 !!! warning "Trzy rzeczy, których publikacja odmawia"
 

@@ -347,7 +347,7 @@ uses may approve or reject it in the chat. They see the tool and its arguments,
 and they need no organization-wide `approvals:decide`. Another member cannot
 see or decide that call. A binding to the organization's own connection still
 waits for somebody holding `approvals:decide`. Somebody holding that permission
-may still decide a personal call, and the binding's approval policy still asks.
+may still decide a personal call, and the binding's approval policy still asks. An explicit per-tool requirement (`required` in `tool_approval`) requires a member with `approvals:decide` even on a personal connection.
 
 !!! warning "Three things publish refuses"
 

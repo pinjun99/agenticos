@@ -652,10 +652,10 @@ class TestApprovalMarks:
         assert ACCOUNT not in unnamed["send"].tool_def.metadata
 
     @pytest.mark.anyio
-    async def test_a_personal_binding_marks_its_tools_as_personal(self):
+    async def test_a_personal_binding_marks_only_tools_without_explicit_requirements(self):
         from pydantic_ai.toolsets.abstract import ToolsetTool
 
-        from app.agents.mcp import PERSONAL_MCP, ApprovalMarked
+        from app.agents.mcp import NEEDS_APPROVAL, PERSONAL_MCP, ApprovalMarked
 
         inner = MagicMock()
         inner.get_tools = AsyncMock(
@@ -673,9 +673,14 @@ class TestApprovalMarks:
             MagicMock()
         )
         shared = await ApprovalMarked(inner, policy="writes").get_tools(MagicMock())
+        required = await ApprovalMarked(
+            inner, policy="writes", personal=True, tool_approval={"create": "required"}
+        ).get_tools(MagicMock())
 
         assert personal["create"].tool_def.metadata[PERSONAL_MCP] is True
         assert PERSONAL_MCP not in shared["create"].tool_def.metadata
+        assert PERSONAL_MCP not in required["create"].tool_def.metadata
+        assert required["create"].tool_def.metadata[NEEDS_APPROVAL] is True
 
     @pytest.mark.anyio
     @pytest.mark.security

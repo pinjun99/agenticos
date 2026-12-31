@@ -1,5 +1,5 @@
 ---
-source_sha: "e286f2aae50c"
+source_sha: "99c18bc1f0e0"
 ---
 
 # Governance { #governance }
@@ -1849,9 +1849,10 @@ Pięć właściwości, które warto znać:
   `GET /runs/{id}/parked` odpowiada oczekującymi wywołaniami (zatwierdzenie do
   rozstrzygnięcia, narzędzie, jego argumenty), i tak właśnie czat odbudowuje
   panel zatwierdzenia, który ramka `tool_approval_required` na żywo dała temu,
-  kto akurat patrzył. Dla runa, który nie jest zaparkowany, odpowiada pusto i
-  jest bramkowany przez `approvals:decide` tak samo jak kolejka, bo jego wiersze
-  są oferowane do rozstrzygnięcia
+  kto akurat patrzył. Jeśli run nie jest zaparkowany, odpowiedź jest pusta.
+  Oczekujące wywołania może pobrać osoba z `approvals:decide`, osoba, w imieniu
+  której działa run, lub członek jego pokoju. Każdy wiersz wskazuje, czy
+  osoba pobierająca może rozstrzygnąć wywołanie
   ([#601](https://github.com/vstorm-co/agenticos/issues/601)). Krok nie czyta się
   jako czekający w nieskończoność: wznowienie rozlicza go tym, co zwróciło
   wywołanie, a wygaśnięcie — powiadomieniem o upływie czasu.
@@ -1978,7 +1979,7 @@ Gdy delegat prosi o zatwierdzenie tool z bramką, karta w czacie podaje jego naz
 
 Wywołanie platformy, które pyta za każdym razem - zaakceptowanie ulepszenia, publikacja agenta, zaproszenie członka - działa z uprawnieniami platformy osoby, w której imieniu działa run. Dlatego zatwierdzić je może tylko ta osoba, zalogowana jako ona sama: nie inny członek z `approvals:decide`, nie klucz API, także jej własny, i nie administrator w trybie impersonacji. Każdy z `approvals:decide` może je nadal odrzucić. Osoba nie potrzebuje do tego żadnego uprawnienia poza tym, że jest tą osobą, więc Builder albo Member zatwierdza kartę Architekta we własnym czacie i tam wznawia run. Tylko ona może wznowić run po zatwierdzonym wywołaniu platformy.
 
-Wywołanie, które użyło własnego połączenia MCP osoby runu, jest inne. Zapis nadal czeka, więc karta czatu pokazuje narzędzie i jego argumenty. Ta osoba, zalogowana jako ona sama, może je zatwierdzić albo odrzucić bez `approvals:decide` i potem wznowić run. Inny członek nie widzi tego wywołania i nie może go rozstrzygnąć. Wywołanie na własnym połączeniu MCP organizacji nadal wymaga `approvals:decide`. Osoba z tym uprawnieniem może nadal rozstrzygnąć osobiste wywołanie.
+Wywołanie, które użyło własnego połączenia MCP osoby runu, jest inne. Zapis nadal czeka, więc karta czatu pokazuje narzędzie i jego argumenty. Ta osoba, zalogowana jako ona sama, może je zatwierdzić albo odrzucić bez `approvals:decide` i potem wznowić run. Inny członek nie widzi tego wywołania i nie może go rozstrzygnąć. Wywołanie na własnym połączeniu MCP organizacji nadal wymaga `approvals:decide`. Osoba z tym uprawnieniem może nadal rozstrzygnąć osobiste wywołanie. Jawny wymóg zatwierdzenia narzędzia (`required` w `tool_approval`) oznacza, że nawet przy osobistym połączeniu decyzję musi podjąć osoba z `approvals:decide`.
 
 Karta takiego wywołania mówi nazwami, co ono zrobi, odczytanymi jako osoba runu w chwili zaparkowania: agent, próba i jej werdykt, fork skilla albo agenci, których przeniesie zmiana skilla, dataset, na którym działa eval, i podana cena. Akceptacja dotyczy tylko próby nazwanej na karcie. Surowe argumenty zostają w Szczegółach, a wywołanie, którego rekordów osoba nie może odczytać, pokazuje tylko je.
 

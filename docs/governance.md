@@ -1746,8 +1746,9 @@ Five properties worth knowing:
   with the pending calls (the approval to decide, the tool, its arguments), which
   is how the chat rebuilds the approval panel the live
   `tool_approval_required` frame gave to whoever was watching. It answers empty
-  for a run that is not parked, and it is gated on `approvals:decide` like the
-  queue, because its rows are offered to be decided
+  for a run that is not parked. Members with `approvals:decide`, the person
+  the run acts for, and members of its room can request the parked calls. Each
+  row says whether the requester may decide it
   ([#601](https://github.com/vstorm-co/agenticos/issues/601)). The step does not
   read as waiting for ever: a resume settles it with what the call returned, an
   expiry settles it with the timeout notice.
@@ -1866,7 +1867,7 @@ When a delegate asks for a gated tool, the chat card names it ("Asked by …"), 
 
 A platform call that always asks - accepting an improvement, publishing an agent, inviting a member - runs with the platform authority of the person its run acts for. So only that person, signed in as themselves, may approve it: not another member holding `approvals:decide`, not an API key, the person's own included, and not an administrator impersonating them. Anybody holding `approvals:decide` may still reject it. The person needs no permission beyond being that person, so a Builder or a Member approves the Architect's card in their own chat and continues the run there. Only they may continue a run past an approved platform call.
 
-A call that used the run person's own MCP connection is different. The write still waits, so the chat card shows the tool and its arguments. That person, signed in as themselves, may approve or reject it without `approvals:decide`, and may continue the run afterwards. Another member cannot see or decide it. A call on the organization's own MCP connection still needs `approvals:decide`. Somebody holding that permission may still decide a personal call.
+A call that used the run person's own MCP connection is different. The write still waits, so the chat card shows the tool and its arguments. That person, signed in as themselves, may approve or reject it without `approvals:decide`, and may continue the run afterwards. Another member cannot see or decide it. A call on the organization's own MCP connection still needs `approvals:decide`. Somebody holding that permission may still decide a personal call. An explicit per-tool requirement (`required` in `tool_approval`) requires a member with `approvals:decide` even on a personal connection.
 
 The card of such a call says what it does in names, read as the run's person when it parks: the agent, the attempt and its verdict, the skill fork or the agents a skill change moves, the dataset an eval runs on, the price it was quoted at. An accepted attempt is held to the one the card named. The raw arguments stay under Details, and a call whose records the person cannot read shows only those.
 

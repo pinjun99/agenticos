@@ -1,5 +1,5 @@
 ---
-source_sha: "e286f2aae50c"
+source_sha: "99c18bc1f0e0"
 ---
 
 # Governance { #governance }
@@ -1867,8 +1867,10 @@ Cinco propiedades que conviene conocer:
   `GET /runs/{id}/parked` responde con las llamadas pendientes (la aprobación a
   decidir, la herramienta, sus argumentos), que es como el chat reconstruye el panel
   de aprobación que el frame en vivo `tool_approval_required` dio a quien estuviera
-  mirando. Responde vacío para un run que no está aparcado, y está protegido por
-  `approvals:decide` como la cola, porque sus filas se ofrecen para ser decididas
+  mirando. Devuelve una lista vacía si el run no está aparcado. Los miembros
+  con `approvals:decide`, la persona para la que actúa el run y los miembros de
+  su sala pueden consultar las llamadas pendientes. Cada fila indica si la
+  persona que la consulta puede decidirla
   ([#601](https://github.com/vstorm-co/agenticos/issues/601)). El paso no se lee como
   a la espera para siempre: una reanudación lo resuelve con lo que devolvió la
   llamada, y una caducidad lo resuelve con el aviso de tiempo agotado.
@@ -1997,7 +1999,7 @@ Cuando un delegado pide una herramienta con aprobación, la tarjeta del chat lo 
 
 Una llamada de la plataforma que pregunta siempre - aceptar una mejora, publicar un agent, invitar a un miembro - se ejecuta con la autoridad de plataforma de la persona para la que actúa su run. Por eso solo esa persona, con su propia sesión, puede aprobarla: ni otro miembro con `approvals:decide`, ni una clave de API, aunque sea la suya, ni un administrador mediante suplantación. Quien tiene `approvals:decide` puede seguir rechazándola. Basta con ser esa persona, así que un Builder o un Member aprueba la tarjeta del Architect en su propio chat y continúa allí el run. Solo ella puede continuar un run tras una llamada de la plataforma aprobada.
 
-Una llamada que usó la conexión MCP propia de la persona del run es distinta. La escritura sigue esperando, así que la tarjeta del chat muestra la herramienta y sus argumentos. Esa persona, con su propia sesión, puede aprobarla o rechazarla sin `approvals:decide` y continuar el run después. Otro miembro no ve esa llamada ni puede decidirla. Una llamada en la conexión MCP propia de la organización sigue necesitando `approvals:decide`. Quien tenga ese permiso aún puede decidir una llamada personal.
+Una llamada que usó la conexión MCP propia de la persona del run es distinta. La escritura sigue esperando, así que la tarjeta del chat muestra la herramienta y sus argumentos. Esa persona, con su propia sesión, puede aprobarla o rechazarla sin `approvals:decide` y continuar el run después. Otro miembro no ve esa llamada ni puede decidirla. Una llamada en la conexión MCP propia de la organización sigue necesitando `approvals:decide`. Quien tenga ese permiso aún puede decidir una llamada personal. Un requisito explícito de aprobación para una herramienta (`required` en `tool_approval`) exige que decida un miembro con `approvals:decide`, incluso en una conexión personal.
 
 La tarjeta de una llamada así dice con nombres lo que hace, leído como la persona del run cuando se aparca: el agent, el intento y su veredicto, el fork del skill o los agents que mueve un cambio de skill, el dataset en el que corre un eval y el precio indicado. Solo se acepta el intento que nombra la tarjeta. Los argumentos en bruto siguen en Detalles, y una llamada cuyos registros la persona no puede leer muestra solo esos.
 

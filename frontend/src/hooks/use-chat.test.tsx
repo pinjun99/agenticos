@@ -8048,18 +8048,22 @@ describe("human decisions inside delegated tasks", () => {
     expect(get).toHaveBeenCalledWith("/runs/r-1/parked");
   });
 
-  it.each([true, false])(
-    "offers a non-decider their own platform call only when they may decide it (%s)",
-    async (mayDecide) => {
+  it.each([
+    { toolName: "agenticos_accept_improvement", mayDecide: true },
+    { toolName: "agenticos_accept_improvement", mayDecide: false },
+    { toolName: "confluence_create_page", mayDecide: true },
+    { toolName: "confluence_create_page", mayDecide: false },
+  ])(
+    "restores $toolName for a member according to the parked call's may_decide ($mayDecide)",
+    async ({ toolName, mayDecide }) => {
       get.mockImplementation(async (url: string) =>
         url.endsWith("/parked")
           ? [
               {
                 id: "ar-1",
                 tool_call_id: "tc-1",
-                tool_name: "agenticos_accept_improvement",
-                tool_args: { publish: true },
-                always_asks: true,
+                tool_name: toolName,
+                tool_args: {},
                 may_decide: mayDecide,
                 may_approve: mayDecide,
               },
@@ -8072,7 +8076,7 @@ describe("human decisions inside delegated tasks", () => {
         toolCalls: [
           {
             id: "tc-1",
-            name: "agenticos_accept_improvement",
+            name: toolName,
             args: {},
             status: "awaiting_approval" as const,
           },

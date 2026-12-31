@@ -30,7 +30,6 @@ import { adoptAccountContext, contextSavedBy } from "@/lib/account-context";
 import { appearanceChosenBy } from "@/lib/account-appearance";
 import { adoptAccountLocale, localeChosenBy } from "@/lib/account-locale";
 import { ApiError, getErrorMessage, parseErrorMessage } from "@/lib/api-error";
-import { isPlatformTool } from "@/lib/approval-view";
 import { turnFileSourceFromEvent } from "@/lib/turn-file-source";
 import { clientId } from "@/lib/ids";
 import { keepOutbox, keptOutbox } from "@/lib/offline/device-cache";
@@ -3616,16 +3615,6 @@ export function useChat(options: UseChatOptions = {}) {
       if (calls.length === 0 && message.runWaitingFor !== "approval") return [];
       // Run status is repeated on each segment. One lookup covers them all.
       seenRuns.add(message.runId);
-      // Without `approvals:decide` a person answers only their own platform call; a turn
-      // showing no calls (a delegated child's approval) is still asked, and its rows say whose.
-      // In a room everybody reads what waits, whoever may answer it (#3902).
-      if (
-        !canDecide &&
-        !inRoom &&
-        calls.length > 0 &&
-        !calls.some((call) => isPlatformTool(call.name))
-      )
-        return [];
       const key = JSON.stringify([
         message.runId,
         calls.length ? calls.map((call) => call.id).sort() : ["run", message.id],
@@ -3655,14 +3644,20 @@ export function useChat(options: UseChatOptions = {}) {
             return;
           if (terminalRunIdsRef.current.has(runId) || offeredApprovalBatchesRef.current.has(key))
             continue;
-          offeredApprovalBatchesRef.current.add(key);
           const actionable = parked.filter((call) => !decidedApprovalIdsRef.current.has(call.id));
+          // The parked rows carry per-call authority, including personal MCP approvals.
+          if (
+            actionable.length > 0 &&
+            !canDecide &&
+            !inRoom &&
+            !actionable.some((call) => call.may_decide === true)
+          )
+            continue;
+          offeredApprovalBatchesRef.current.add(key);
           if (actionable.length === 0) {
             if (inRoom) forgetWaiting(runId);
             continue;
           }
-          if (!canDecide && !inRoom && !actionable.some((call) => call.may_decide === true))
-            continue;
           const ids = new Set(actionable.map((call) => call.tool_call_id));
           const owner =
             messages.findLast(

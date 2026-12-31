@@ -838,7 +838,7 @@ then `always_asks`, so neither "approve all" nor a remembered decision runs it.
 """
 
 PERSONAL_MCP = "agenticos_personal_mcp"
-"""Set by `ApprovalMarked` on a tool of the sender's own MCP connection.
+"""Set on a personal MCP tool whose approval the sender may decide.
 
 Top-level in the metadata for the reason `NEEDS_APPROVAL` is: a server cannot
 write there, so it cannot claim that a shared organization connection is personal.
@@ -928,7 +928,6 @@ class ApprovalMarked(WrapperToolset[Any]):
     async def get_tools(self, ctx: RunContext[Any]) -> dict[str, ToolsetTool[Any]]:
         tools = await super().get_tools(ctx)
         named = {} if self.account is None else {ACCOUNT: self.account}
-        own = {PERSONAL_MCP: True} if self.personal else {}
         return {
             name: replace(
                 tool,
@@ -954,7 +953,12 @@ class ApprovalMarked(WrapperToolset[Any]):
                             )
                         ),
                         **named,
-                        **own,
+                        # An explicit per-tool requirement keeps the organization approval gate.
+                        **(
+                            {PERSONAL_MCP: True}
+                            if self.personal and self.tool_approval.get(name) != "required"
+                            else {}
+                        ),
                     },
                 ),
             )

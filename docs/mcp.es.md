@@ -1,5 +1,5 @@
 ---
-source_sha: "616c4323e504"
+source_sha: "f24b82bf9621"
 ---
 
 # MCP — las herramientas que aquí nadie tiene que escribir { #mcp-the-tools-nobody-here-has-to-write }
@@ -381,7 +381,7 @@ herramienta y sus argumentos, y no necesita `approvals:decide` de toda la
 organización. Otro miembro no ve esa llamada ni puede decidirla. Una
 vinculación a la conexión propia de la organización sigue esperando a alguien
 con `approvals:decide`. Quien tenga ese permiso aún puede decidir una llamada
-personal, y la política de aprobación de la vinculación sigue preguntando.
+personal, y la política de aprobación de la vinculación sigue preguntando. Un requisito explícito de aprobación para una herramienta (`required` en `tool_approval`) exige que decida un miembro con `approvals:decide`, incluso en una conexión personal.
 
 !!! warning "Tres cosas que publicar rechaza"
 
