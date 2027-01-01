@@ -1,5 +1,9 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { createElement } from "react";
+import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ConsoleToaster } from "@/components/ui/console-toaster";
 import { UNDO_MS } from "@/hooks/use-deferred-delete";
 
 import { isConversationUndoPaused, startConversationUndoWindow } from "./conversation-undo-window";
@@ -85,6 +89,40 @@ describe("startConversationUndoWindow", () => {
     document.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
     await vi.advanceTimersByTimeAsync(UNDO_MS);
     expect(elapsed).toHaveBeenCalledOnce();
+  });
+
+  it.each(["Undo", "Escape"])("pauses on Alt+T in the real toaster until %s", async (action) => {
+    const elapsed = vi.fn();
+    const { unmount } = render(createElement(ConsoleToaster, { closeLabel: "Close toast" }));
+    const undoWindow = startConversationUndoWindow(elapsed);
+    try {
+      act(() => {
+        toast.success("Conversation will be deleted", {
+          duration: UNDO_MS,
+          action: { label: "Undo", onClick: undoWindow.cancel },
+        });
+      });
+      await act(() => vi.advanceTimersByTimeAsync(1000));
+      fireEvent.keyDown(document, { code: "KeyT", altKey: true });
+      expect(document.activeElement).toHaveClass("console-toasts");
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+      expect(elapsed).not.toHaveBeenCalled();
+      const undo = screen.getByRole("button", { name: "Undo" });
+      if (action === "Undo") {
+        fireEvent.click(undo);
+        await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+        expect(elapsed).not.toHaveBeenCalled();
+      } else {
+        fireEvent.keyDown(document, { code: "Escape" });
+        await act(() => vi.advanceTimersByTimeAsync(UNDO_MS - 1001));
+        expect(elapsed).not.toHaveBeenCalled();
+        await act(() => vi.advanceTimersByTimeAsync(1));
+        expect(elapsed).toHaveBeenCalledOnce();
+      }
+    } finally {
+      undoWindow.cancel();
+      unmount();
+    }
   });
 
   it("flushes immediately when the page is leaving", () => {

@@ -2,8 +2,8 @@ import { UNDO_MS } from "@/hooks/use-deferred-delete";
 
 /**
  * Sonner pauses a notice while the toaster is hovered, a pointer is down on
- * it, or the tab is hidden. The delete wait uses the same clock so Undo stays
- * available for as long as the notice is.
+ * it, the tab is hidden, or Alt+T expands the notices. Pause the delete wait
+ * along with the notice.
  */
 const TOASTER = ".console-toasts";
 
@@ -11,7 +11,7 @@ type PauseListener = () => void;
 
 let hovering = false;
 let interacting = false;
-let listening = false;
+let expandedObserver: MutationObserver | undefined;
 const pauseListeners = new Set<PauseListener>();
 
 function toasterFrom(target: EventTarget | null): boolean {
@@ -53,8 +53,14 @@ function onPointerUp(): void {
 }
 
 function startListening(): void {
-  if (listening || typeof document === "undefined") return;
-  listening = true;
+  if (expandedObserver) return;
+  // Sonner also changes expansion on Escape and when notices are removed.
+  expandedObserver = new MutationObserver(emitPauseChange);
+  expandedObserver.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributeFilter: ["data-expanded"],
+  });
   document.addEventListener("visibilitychange", onVisibility);
   document.addEventListener("pointerover", onPointerOver);
   document.addEventListener("pointerout", onPointerOut);
@@ -64,8 +70,9 @@ function startListening(): void {
 }
 
 function stopListeningIfIdle(): void {
-  if (!listening || pauseListeners.size > 0) return;
-  listening = false;
+  if (!expandedObserver || pauseListeners.size > 0) return;
+  expandedObserver.disconnect();
+  expandedObserver = undefined;
   hovering = false;
   interacting = false;
   document.removeEventListener("visibilitychange", onVisibility);
@@ -78,7 +85,12 @@ function stopListeningIfIdle(): void {
 
 /** Whether Sonner would currently hold a notice's close timer. */
 export function isConversationUndoPaused(): boolean {
-  return document.hidden || hovering || interacting;
+  return (
+    document.hidden ||
+    hovering ||
+    interacting ||
+    document.querySelector(`${TOASTER} [data-sonner-toast][data-expanded="true"]`) !== null
+  );
 }
 
 export interface ConversationUndoWindow {

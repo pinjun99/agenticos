@@ -1205,13 +1205,16 @@ describe("creating, renaming and removing a conversation", () => {
         void result.current.deleteConversation("c-1");
       });
       expect(apiClient.delete).not.toHaveBeenCalled();
-      expect(useConversationStore.getState().currentConversationId).toBeNull();
+      expect(useConversationStore.getState().currentConversationId).toBe("c-1");
       await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
     } finally {
       vi.useRealTimers();
     }
 
-    expect(apiClient.delete).toHaveBeenCalledWith("/conversations/c-1", { organizationId: null });
+    expect(apiClient.delete).toHaveBeenCalledWith("/conversations/c-1", {
+      organizationId: null,
+      keepalive: true,
+    });
     await waitFor(() => expect(result.current.conversations).toEqual([]));
     expect(useConversationStore.getState().currentConversationId).toBeNull();
   });
@@ -1263,6 +1266,59 @@ describe("creating, renaming and removing a conversation", () => {
     expect(useConversationStore.getState().currentConversationId).toBe("c-1");
   });
 
+  it("clears a chat selected while its delete is in flight", async () => {
+    const result = await hook();
+    const { promise, resolve: confirmDelete } = Promise.withResolvers<void>();
+    vi.mocked(apiClient.delete).mockReturnValue(promise);
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+      await act(() => result.current.selectConversation("c-1"));
+      expect(window.location.search).toBe("?id=c-1");
+      expect(useConversationStore.getState().currentMessages).toHaveLength(1);
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+      expect(apiClient.delete).toHaveBeenCalledTimes(1);
+      serve({ items: [] });
+      await act(async () => confirmDelete());
+      expect(useConversationStore.getState().currentConversationId).toBeNull();
+      expect(useConversationStore.getState().currentMessages).toEqual([]);
+      expect(window.location.search).toBe("");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("clears a pending deep link even if its transcript arrives after deletion", async () => {
+    const result = await hook();
+    const transcript = [{ id: "m-1", role: "user", content: "hi" }];
+    const messages = Promise.withResolvers<{ items: typeof transcript; total: number }>();
+    vi.mocked(apiClient.get).mockReturnValueOnce(messages.promise);
+    act(() => {
+      void result.current.deleteConversation("c-1");
+    });
+    window.history.replaceState(null, "", "/chat?id=c-1&view=archived");
+    const opening = result.current.fetchConversations();
+    expect(apiClient.get).toHaveBeenCalledWith(
+      "/conversations/c-1/messages?latest=true&limit=101",
+      expect.anything(),
+    );
+    serve({ items: [] });
+    await act(async () => window.dispatchEvent(new Event("pagehide")));
+    await act(async () => {
+      messages.resolve({ items: transcript, total: 1 });
+      await opening;
+    });
+    expect(window.location.search).toBe("?view=archived");
+    expect(useConversationStore.getState().currentConversationId).toBeNull();
+    expect(useConversationStore.getState().currentMessages).toEqual([]);
+  });
+
   it("reports a refused deletion", async () => {
     const result = await hook();
     vi.mocked(apiClient.delete).mockRejectedValue("boom");
@@ -1280,7 +1336,7 @@ describe("creating, renaming and removing a conversation", () => {
     expect(toast.error).toHaveBeenCalledWith("Failed to delete conversation");
   });
 
-  it("reports a project chat deletion returning 404 and puts the open chat back", async () => {
+  it("reports a project chat deletion returning 404 and keeps the open chat", async () => {
     const transcript = [
       {
         id: "m-1",
@@ -1323,14 +1379,15 @@ describe("creating, renaming and removing a conversation", () => {
       act(() => {
         void result.current.deleteConversation("c-1");
       });
-      expect(useConversationStore.getState().currentConversationId).toBeNull();
+      expect(useConversationStore.getState().currentConversationId).toBe("c-1");
       await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
     } finally {
       vi.useRealTimers();
     }
 
     expect(toast.error).toHaveBeenCalledExactlyOnceWith("Failed to delete conversation");
-    await waitFor(() => expect(useConversationStore.getState().currentConversationId).toBe("c-1"));
+    expect(useConversationStore.getState().currentConversationId).toBe("c-1");
+    expect(useConversationStore.getState().currentMessages).toEqual(transcript);
     expect(window.location.search).toBe("?id=c-1");
   });
 
@@ -1382,6 +1439,7 @@ describe("creating, renaming and removing a conversation", () => {
     }
     expect(apiClient.delete).toHaveBeenCalledWith("/conversations/c-1", {
       organizationId: "org-a",
+      keepalive: true,
     });
   });
 
@@ -1417,15 +1475,22 @@ describe("creating, renaming and removing a conversation", () => {
     expect(apiClient.delete).toHaveBeenCalledTimes(1);
   });
 
-  it("puts an undone open chat back on screen", async () => {
+  it("keeps the selection and transcript through Undo so the live call can continue", async () => {
     const result = await hook();
-    useConversationStore.getState().setCurrentConversationId("c-1");
+    await act(() => result.current.selectConversation("c-1"));
+    const transcript = useConversationStore.getState().currentMessages;
+    const selection = vi.fn();
+    const unsubscribe = useConversationStore.subscribe((state, previous) => {
+      if (state.currentConversationId !== previous.currentConversationId) {
+        selection(state.currentConversationId);
+      }
+    });
     vi.useFakeTimers();
     try {
       act(() => {
         void result.current.deleteConversation("c-1");
       });
-      expect(useConversationStore.getState().currentConversationId).toBeNull();
+      expect(useConversationStore.getState().currentConversationId).toBe("c-1");
       const options = vi.mocked(toast.success).mock.calls.at(-1)?.[1] as unknown as {
         action: { onClick: () => void };
       };
@@ -1434,11 +1499,14 @@ describe("creating, renaming and removing a conversation", () => {
       });
     } finally {
       vi.useRealTimers();
+      unsubscribe();
     }
-    await waitFor(() => expect(useConversationStore.getState().currentConversationId).toBe("c-1"));
+    expect(selection).not.toHaveBeenCalled();
+    expect(useConversationStore.getState().currentMessages).toBe(transcript);
+    expect(window.location.search).toBe("?id=c-1");
   });
 
-  it("leaves a later selection alone when Undo reopens nothing", async () => {
+  it("leaves a later selection alone on Undo", async () => {
     serve({ items: [conversation("c-1"), conversation("c-2")] });
     const result = await hook();
     useConversationStore.getState().setCurrentConversationId("c-1");
@@ -1557,16 +1625,28 @@ describe("creating, renaming and removing a conversation", () => {
     expect(apiClient.delete).toHaveBeenCalledTimes(1);
   });
 
-  it("sends a waiting delete when the page is leaving", async () => {
+  it("sends a waiting delete with keepalive when the page is leaving", async () => {
     const result = await hook();
-    act(() => {
-      void result.current.deleteConversation("c-1");
-    });
-    expect(apiClient.delete).not.toHaveBeenCalled();
-    await act(async () => {
-      window.dispatchEvent(new Event("pagehide"));
-    });
-    await waitFor(() => expect(apiClient.delete).toHaveBeenCalledTimes(1));
+    const { apiClient: realClient } =
+      await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
+    vi.mocked(apiClient.delete).mockImplementationOnce(realClient.delete.bind(realClient));
+    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetch);
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      expect(fetch).not.toHaveBeenCalled();
+      await act(async () => {
+        window.dispatchEvent(new Event("pagehide"));
+        expect(fetch).toHaveBeenCalledExactlyOnceWith(
+          "/api/conversations/c-1",
+          expect.objectContaining({ method: "DELETE", keepalive: true }),
+        );
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("asks before leaving while a delete is still waiting", async () => {
@@ -1717,16 +1797,16 @@ describe("creating, renaming and removing a conversation", () => {
     );
   });
 
-  it("does not reopen a deleted chat in a later organization", async () => {
+  it("does not change the selection in a later organization on Undo", async () => {
     useOrgStore.setState({ activeOrgId: "org-a" });
     const result = await hook();
-    useConversationStore.getState().setCurrentConversationId("c-1");
     vi.useFakeTimers();
     try {
       act(() => {
+        useConversationStore.getState().setCurrentConversationId("c-1");
         void result.current.deleteConversation("c-1");
       });
-      expect(useConversationStore.getState().currentConversationId).toBeNull();
+      expect(useConversationStore.getState().currentConversationId).toBe("c-1");
       const options = vi.mocked(toast.success).mock.calls.at(-1)?.[1] as unknown as {
         action: { onClick: () => void };
       };
@@ -1802,6 +1882,8 @@ describe("creating, renaming and removing a conversation", () => {
       act(() => {
         void rendered.result.current.deleteConversation("c-1");
       });
+      expect(rendered.result.current.currentConversationId).toBe("c-1");
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
     } finally {
       vi.useRealTimers();
     }

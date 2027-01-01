@@ -24,9 +24,12 @@ Two things are versioned separately from this file and worth knowing about:
 - After archiving or deleting a chat, the notice offers **Undo** for a few
   seconds. Archive is sent at once, and Undo restores the chat. A delete waits
   until that window closes, the same way a table record delete already works.
-  The wait pauses while the notice is hovered, touched, or the tab is hidden.
-  The notice says the chat will be deleted, and leaving the page during those
-  seconds asks first. (#4567)
+  The wait pauses while you hover over or touch the notice, while notices are
+  expanded with Alt+T, or while the tab is hidden. The browser asks for
+  confirmation if you leave during the wait. An open chat and its live call
+  stay open until deletion succeeds. Deletion is permanent after the Undo
+  window. Recently deleted and a configurable recovery period are tracked in
+  #4567.
 
 ## [1.138.0] - 2026-12-31
 

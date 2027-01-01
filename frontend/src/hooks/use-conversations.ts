@@ -10,7 +10,10 @@ import { UNDO_MS } from "@/hooks/use-deferred-delete";
 import { useRoomsEnabled, useTenantGuard, useTenantId } from "@/hooks/use-organizations";
 import { apiClient } from "@/lib/api-client";
 import { invalidateSoon } from "@/lib/coalesced-invalidation";
-import { startConversationUndoWindow } from "@/lib/conversation-undo-window";
+import {
+  startConversationUndoWindow,
+  type ConversationUndoWindow,
+} from "@/lib/conversation-undo-window";
 import { dropCachedConversation } from "@/lib/drop-cached-conversation";
 import { readConversation, readThrough } from "@/lib/offline/device-cache";
 import { qk } from "@/lib/query-keys";
@@ -78,16 +81,11 @@ function captureConversationAction() {
   return { organizationId, sameSession, isCurrent };
 }
 
-interface PendingConversationDelete {
-  cancel: () => void;
-  flush: () => void;
-}
-
 /**
  * Deletes waiting out their undo window. Module scope, like the star chains:
  * leaving the page must still send a delete the reader asked for.
  */
-const pendingDeletes = new Map<string, PendingConversationDelete>();
+const pendingDeletes = new Map<string, ConversationUndoWindow>();
 
 function warnBeforeLeaving(event: BeforeUnloadEvent): void {
   event.preventDefault();
@@ -387,7 +385,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
           : RUNNING_POLL_MS
         : false,
   });
-  // A chat waiting out its delete's undo window is already gone from view.
+  // Hide the list row while a delete is waiting or in flight.
   const deleting = useConversationPendingStore((state) => state.deleting);
   const listed = data?.items ?? [];
   const conversations = listed.filter((conversation) => !deleting[conversation.id]);
@@ -1041,40 +1039,28 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
 
   const deleteConversation = useCallback(
     async (id: string) => {
-      if (pendingDeletes.has(id)) return;
+      const { deleting, hide, unhide } = useConversationPendingStore.getState();
+      if (pendingDeletes.has(id) || deleting[id]) return;
 
       const { organizationId, sameSession, isCurrent } = captureConversationAction();
-      const wasOpen = conversationApi.getState().currentConversationId === id;
-      const hide = useConversationPendingStore.getState().hide;
-      const unhide = useConversationPendingStore.getState().unhide;
 
       const closeIfOpen = () => {
-        // The open conversation goes off screen with it - its transcript, its id and
-        // the `?id=` too. Leaving the address made every later list fetch and every
-        // reload adopt the deleted id again, so the next message was sent to a
-        // conversation that no longer exists.
-        if (conversationApi.getState().currentConversationId !== id) return;
-        clearMessages();
-        setCurrentMessages([]);
-        setCurrentConversationId(null);
-        if (!scoped) setUrlParam("id", null);
-      };
-
-      const reopenIfCleared = () => {
-        if (!wasOpen) return;
-        if (!isCurrent()) return;
-        if (conversationApi.getState().currentConversationId !== null) return;
-        void selectConversation(id);
+        // A deep link can be loading before the store adopts its conversation.
+        if (!scoped && new URLSearchParams(window.location.search).get("id") === id) {
+          setUrlParam("id", null);
+        }
+        if (conversationApi.getState().currentConversationId === id) {
+          clearMessages();
+          setCurrentMessages([]);
+          setCurrentConversationId(null);
+        }
       };
 
       hide(id);
-      closeIfOpen();
 
-      const pendingWindow: { handle?: ReturnType<typeof startConversationUndoWindow> } = {};
       const send = async () => {
         pendingDeletes.delete(id);
         syncLeaveListeners();
-        pendingWindow.handle?.cancel();
         // A sign-out, a new session, or a switch of account must not send this
         // reader's delete as whoever is signed in when the window closes.
         if (!sameSession()) {
@@ -1082,7 +1068,11 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
           return;
         }
         try {
-          await apiClient.delete(`/conversations/${id}`, { organizationId });
+          // The request can start during pagehide or still be in flight when it fires.
+          await apiClient.delete(`/conversations/${id}`, { organizationId, keepalive: true });
+          // Keep the transcript and any live call open until the server confirms
+          // deletion. The reader may have opened this chat during the wait.
+          if (isCurrent()) closeIfOpen();
           const filters = [qk.conversations.all(), qk.conversationShares.sharedLists()].map(
             (queryKey) => ({ queryKey }),
           );
@@ -1094,7 +1084,6 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         } catch (err) {
           unhide(id);
           if (!isCurrent()) return;
-          reopenIfCleared();
           const fallback = t("failedDeleteConversation");
           const message =
             err instanceof ApiError && err.status === 404
@@ -1106,24 +1095,18 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       };
 
       const handle = startConversationUndoWindow(() => void send());
-      pendingWindow.handle = handle;
-      pendingDeletes.set(id, {
-        cancel: () => handle.cancel(),
-        flush: () => handle.flush(),
-      });
+      pendingDeletes.set(id, handle);
       syncLeaveListeners();
       toast.success(t("conversationDeletePending"), {
         duration: UNDO_MS,
         action: {
           label: t("undo"),
           onClick: () => {
-            const waiting = pendingDeletes.get(id);
-            if (waiting === undefined) return;
-            waiting.cancel();
+            if (pendingDeletes.get(id) !== handle) return;
+            handle.cancel();
             pendingDeletes.delete(id);
             syncLeaveListeners();
             unhide(id);
-            reopenIfCleared();
           },
         },
       });
@@ -1138,7 +1121,6 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       t,
       tErrors,
       conversationApi,
-      selectConversation,
     ],
   );
 
