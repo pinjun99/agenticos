@@ -1,5 +1,5 @@
 ---
-source_sha: "5934fb8b7d8c"
+source_sha: "53c8bf6b74c1"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -2075,6 +2075,8 @@ Delegaci zachowują własne widoki aktywności przeglądarki i pulpitu. Delegat 
 W głównym czacie chip agenta wybiera agenta. Przycisk **Model** obok tarczy pokazuje model i otwiera bibliotekę modeli; w wąskim czacie widać samo logo modelu. Pierścień wokół Wyślij wypełnia się zgodnie z użyciem kontekstu rozmowy i robi się bursztynowy lub czerwony przy limicie.
 
 **Ustawienia czatu** (Chat controls, ⋯) zaczyna się od akcji otwartej rozmowy (udostępnij, zmień nazwę, ulubione, archiwizuj, usuń), potem lokalne narzędzia, powiadomienia i zwinięty wiersz **Użycie** (Usage), który pokazuje zajętość kontekstu i koszt rozmowy, a po rozwinięciu wszystkie odczyty. Na telefonie unosi się nad rozmową obok Files, więc żadna z tych akcji nie wymaga listy rozmów. Pole wiadomości zachowuje załączniki, agenta, tryb zatwierdzania i Wyślij w jednym wierszu. Biblioteka modeli na telefonie umieszcza wybór dostawcy nad listą modeli, zostawiając pełną szerokość na ich nazwy.
+
+Po **Archiwizuj** albo **Usuń** powiadomienie przez kilka sekund oferuje **Cofnij**. Archiwizacja jest wysyłana od razu, a Cofnij przywraca rozmowę. Usunięcie czeka, aż to okno się zamknie, tak samo jak usunięcie rekordu tabeli; Cofnij zostawia rozmowę bez zmian.
 
 Na telefonie menu czatu pokazuje od razu obszar roboczy, udostępnianie i status, jeśli są dostępne. Rozwiń **Więcej akcji**, aby zmienić nazwę, dodać do ulubionych, archiwizować lub usunąć rozmowę. W **Ustawieniach** są narzędzia, połączenia, powiadomienia i zapamiętane zgody. Sekcja użycia rozmowy zawiera kontekst i koszty.
 

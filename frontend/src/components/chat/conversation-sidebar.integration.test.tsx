@@ -25,6 +25,7 @@ import { MainChatContext } from "./main-chat-context";
 import { ResponsiveChatShell } from "@/components/layout/responsive-chat-shell";
 import { ConversationSidebar } from "./conversation-sidebar";
 import { apiClient } from "@/lib/api-client";
+import { resetPendingConversationDeletes } from "@/hooks/use-conversations";
 import { ChatWorkspaceProvider, useRequiredChatWorkspace } from "./chat-workspace-context";
 import { useSourcesPanelStore } from "@/stores/sources-panel-store";
 import { useChatListPreferencesStore } from "@/stores/chat-sidebar-store";
@@ -196,6 +197,7 @@ afterEach(() => vi.useRealTimers());
 
 beforeEach(() => {
   vi.clearAllMocks();
+  resetPendingConversationDeletes();
   useAuthStore.setState({ user: null });
   useAgentSelectionStore.setState({ selectedAgentId: null });
   // These tests read the open list; the folded default has its own below.
@@ -1176,7 +1178,14 @@ describe("the favourites band", () => {
       expect(myMenu.getByRole("menuitem", { name: "Rename" })).toBeVisible();
       expect(myMenu.getByRole("menuitem", { name: archiveAction })).toBeVisible();
       await userEvent.click(myMenu.getByRole("menuitem", { name: "Delete" }));
-      expect(apiClient.delete).toHaveBeenCalledWith("/conversations/mine");
+      expect(apiClient.delete).not.toHaveBeenCalled();
+      await waitFor(
+        () =>
+          expect(apiClient.delete).toHaveBeenCalledWith("/conversations/mine", {
+            organizationId: "fallback",
+          }),
+        { timeout: 8000 },
+      );
     },
   );
 

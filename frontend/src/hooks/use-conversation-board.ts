@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
 import { getErrorMessage } from "@/lib/api-error";
 import { qk } from "@/lib/query-keys";
+import { useConversationPendingStore } from "@/stores/conversation-pending-store";
 import { useOrgStore } from "@/stores/org-store";
 import type { Conversation, ConversationListResponse, WorkStatus } from "@/types";
 
@@ -52,10 +53,18 @@ function activity(conversation: Conversation): string {
 
 export function useBoardColumn(column: BoardColumn) {
   const orgId = useOrgStore((state) => state.activeOrgId);
-  return useQuery({
+  const deleting = useConversationPendingStore((state) => state.deleting);
+  const query = useQuery({
     queryKey: qk.conversations.boardColumn(column, orgId),
     queryFn: () => readColumn(column),
   });
+  if (query.data === undefined) return query;
+  const items = query.data.items.filter((conversation) => !deleting[conversation.id]);
+  const hidden = query.data.items.length - items.length;
+  return {
+    ...query,
+    data: { items, total: Math.max(0, query.data.total - hidden) },
+  };
 }
 
 /**

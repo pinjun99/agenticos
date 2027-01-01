@@ -19,6 +19,13 @@ Two things are versioned separately from this file and worth knowing about:
 
 ## [Unreleased]
 
+### Added
+
+- After archiving or deleting a chat, the notice offers **Undo** for a few
+  seconds. Archive is sent at once, and Undo restores the chat. A delete waits
+  until that window closes, the same way a table record delete already works.
+  (#4567)
+
 ## [1.138.0] - 2026-12-31
 
 ### Added

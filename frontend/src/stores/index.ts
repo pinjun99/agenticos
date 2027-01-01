@@ -8,6 +8,7 @@ export { useSidebarStore } from "./sidebar-store";
 export { useChatStore } from "./chat-store";
 export { useChatBandsStore, useChatSidebarStore } from "./chat-sidebar-store";
 export { useConversationStore } from "./conversation-store";
+export { useConversationPendingStore } from "./conversation-pending-store";
 export { useFilePreviewStore } from "./file-preview-store";
 export { useOrgStore } from "./org-store";
 export { useAgentSelectionStore } from "./agent-selection-store";
