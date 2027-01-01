@@ -1,5 +1,5 @@
 ---
-source_sha: "53c8bf6b74c1"
+source_sha: "8d3b3e1d4878"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -2076,7 +2076,7 @@ W głównym czacie chip agenta wybiera agenta. Przycisk **Model** obok tarczy po
 
 **Ustawienia czatu** (Chat controls, ⋯) zaczyna się od akcji otwartej rozmowy (udostępnij, zmień nazwę, ulubione, archiwizuj, usuń), potem lokalne narzędzia, powiadomienia i zwinięty wiersz **Użycie** (Usage), który pokazuje zajętość kontekstu i koszt rozmowy, a po rozwinięciu wszystkie odczyty. Na telefonie unosi się nad rozmową obok Files, więc żadna z tych akcji nie wymaga listy rozmów. Pole wiadomości zachowuje załączniki, agenta, tryb zatwierdzania i Wyślij w jednym wierszu. Biblioteka modeli na telefonie umieszcza wybór dostawcy nad listą modeli, zostawiając pełną szerokość na ich nazwy.
 
-Po **Archiwizuj** albo **Usuń** powiadomienie przez kilka sekund oferuje **Cofnij**. Archiwizacja jest wysyłana od razu, a Cofnij przywraca rozmowę. Usunięcie czeka, aż to okno się zamknie, tak samo jak usunięcie rekordu tabeli; Cofnij zostawia rozmowę bez zmian.
+Po **Archiwizuj** albo **Usuń** powiadomienie przez kilka sekund oferuje **Cofnij**. Archiwizacja jest wysyłana od razu, a Cofnij przywraca rozmowę. Usunięcie czeka, aż to okno się zamknie, tak samo jak usunięcie rekordu tabeli; oczekiwanie zatrzymuje się, gdy powiadomienie jest wskazane, dotykane albo karta jest ukryta. Powiadomienie mówi, że rozmowa zostanie usunięta. Opuszczenie strony w tych sekundach pyta najpierw. Cofnij zostawia rozmowę bez zmian.
 
 Na telefonie menu czatu pokazuje od razu obszar roboczy, udostępnianie i status, jeśli są dostępne. Rozwiń **Więcej akcji**, aby zmienić nazwę, dodać do ulubionych, archiwizować lub usunąć rozmowę. W **Ustawieniach** są narzędzia, połączenia, powiadomienia i zapamiętane zgody. Sekcja użycia rozmowy zawiera kontekst i koszty.
 

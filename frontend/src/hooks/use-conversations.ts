@@ -10,6 +10,8 @@ import { UNDO_MS } from "@/hooks/use-deferred-delete";
 import { useRoomsEnabled, useTenantGuard, useTenantId } from "@/hooks/use-organizations";
 import { apiClient } from "@/lib/api-client";
 import { invalidateSoon } from "@/lib/coalesced-invalidation";
+import { startConversationUndoWindow } from "@/lib/conversation-undo-window";
+import { dropCachedConversation } from "@/lib/drop-cached-conversation";
 import { readConversation, readThrough } from "@/lib/offline/device-cache";
 import { qk } from "@/lib/query-keys";
 import type { MobilePushPreferences } from "@/lib/mobile/notifications";
@@ -64,16 +66,53 @@ function isConversationList(key: QueryKey): boolean {
  */
 const favouriteChains = new Map<string, Promise<void>>();
 
+/** A toast action belongs to the tenant and session where it was offered. */
+function captureConversationAction() {
+  const { user, sessionGeneration } = useAuthStore.getState();
+  const organizationId = useOrgStore.getState().activeOrgId;
+  const sameSession = () => {
+    const auth = useAuthStore.getState();
+    return auth.user?.id === user?.id && auth.sessionGeneration === sessionGeneration;
+  };
+  const isCurrent = () => sameSession() && useOrgStore.getState().activeOrgId === organizationId;
+  return { organizationId, sameSession, isCurrent };
+}
+
+interface PendingConversationDelete {
+  cancel: () => void;
+  flush: () => void;
+}
+
 /**
  * Deletes waiting out their undo window. Module scope, like the star chains:
  * leaving the page must still send a delete the reader asked for.
  */
-const pendingDeleteTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const pendingDeletes = new Map<string, PendingConversationDelete>();
+
+function warnBeforeLeaving(event: BeforeUnloadEvent): void {
+  event.preventDefault();
+  event.returnValue = true;
+}
+
+function flushPendingDeletes(): void {
+  for (const pending of [...pendingDeletes.values()]) pending.flush();
+}
+
+function syncLeaveListeners(): void {
+  if (pendingDeletes.size === 0) {
+    window.removeEventListener("beforeunload", warnBeforeLeaving);
+    window.removeEventListener("pagehide", flushPendingDeletes);
+    return;
+  }
+  window.addEventListener("beforeunload", warnBeforeLeaving);
+  window.addEventListener("pagehide", flushPendingDeletes);
+}
 
 /** Drop every waiting delete. Tests use this so one case cannot fire into the next. */
 export function resetPendingConversationDeletes(): void {
-  for (const timer of pendingDeleteTimers.values()) clearTimeout(timer);
-  pendingDeleteTimers.clear();
+  for (const pending of pendingDeletes.values()) pending.cancel();
+  pendingDeletes.clear();
+  syncLeaveListeners();
   useConversationPendingStore.getState().reset();
 }
 
@@ -736,11 +775,14 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
 
   const unarchiveConversation = useCallback(
     async (id: string) => {
+      const { organizationId, isCurrent } = captureConversationAction();
       try {
-        await apiClient.patch(`/conversations/${id}`, { is_archived: false });
+        await apiClient.patch(`/conversations/${id}`, { is_archived: false }, { organizationId });
+        if (!isCurrent()) return;
         await invalidateConversation(id);
-        toast.success(t("conversationRestored"));
+        if (isCurrent()) toast.success(t("conversationRestored"));
       } catch (err) {
+        if (!isCurrent()) return;
         const message = getErrorMessage(err, tErrors, t("failedRestoreConversation"));
         setError(message);
         toast.error(message);
@@ -751,19 +793,23 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
 
   const archiveConversation = useCallback(
     async (id: string) => {
+      const { organizationId, isCurrent } = captureConversationAction();
       try {
-        await apiClient.patch(`/conversations/${id}`, { is_archived: true });
+        await apiClient.patch(`/conversations/${id}`, { is_archived: true }, { organizationId });
+        if (!isCurrent()) return;
         await invalidateConversation(id);
+        if (!isCurrent()) return;
         toast.success(t("archivedToast"), {
           duration: UNDO_MS,
           action: {
             label: t("undo"),
             onClick: () => {
-              void unarchiveConversation(id);
+              if (isCurrent()) void unarchiveConversation(id);
             },
           },
         });
       } catch (err) {
+        if (!isCurrent()) return;
         const message = getErrorMessage(err, tErrors, t("failedArchiveConversation"));
         setError(message);
         toast.error(message);
@@ -995,10 +1041,9 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
 
   const deleteConversation = useCallback(
     async (id: string) => {
-      if (pendingDeleteTimers.has(id)) return;
+      if (pendingDeletes.has(id)) return;
 
-      const startedAs = useAuthStore.getState().user?.id;
-      const organizationId = useOrgStore.getState().activeOrgId;
+      const { organizationId, sameSession, isCurrent } = captureConversationAction();
       const wasOpen = conversationApi.getState().currentConversationId === id;
       const hide = useConversationPendingStore.getState().hide;
       const unhide = useConversationPendingStore.getState().unhide;
@@ -1017,6 +1062,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
 
       const reopenIfCleared = () => {
         if (!wasOpen) return;
+        if (!isCurrent()) return;
         if (conversationApi.getState().currentConversationId !== null) return;
         void selectConversation(id);
       };
@@ -1024,21 +1070,30 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       hide(id);
       closeIfOpen();
 
+      const pendingWindow: { handle?: ReturnType<typeof startConversationUndoWindow> } = {};
       const send = async () => {
-        pendingDeleteTimers.delete(id);
-        // A sign-out or a switch of account must not send this reader's delete
-        // as whoever is signed in when the window closes.
-        if (useAuthStore.getState().user?.id !== startedAs) {
+        pendingDeletes.delete(id);
+        syncLeaveListeners();
+        pendingWindow.handle?.cancel();
+        // A sign-out, a new session, or a switch of account must not send this
+        // reader's delete as whoever is signed in when the window closes.
+        if (!sameSession()) {
           unhide(id);
           return;
         }
         try {
-          if (organizationId) await apiClient.delete(`/conversations/${id}`, { organizationId });
-          else await apiClient.delete(`/conversations/${id}`);
-          await invalidateLists();
+          await apiClient.delete(`/conversations/${id}`, { organizationId });
+          const filters = [qk.conversations.all(), qk.conversationShares.sharedLists()].map(
+            (queryKey) => ({ queryKey }),
+          );
+          await Promise.all(filters.map((filter) => queryClient.cancelQueries(filter)));
+          dropCachedConversation(queryClient, id);
+          await Promise.all(filters.map((filter) => queryClient.invalidateQueries(filter)));
           unhide(id);
+          if (isCurrent()) toast.success(t("conversationDeleted"));
         } catch (err) {
           unhide(id);
+          if (!isCurrent()) return;
           reopenIfCleared();
           const fallback = t("failedDeleteConversation");
           const message =
@@ -1050,17 +1105,23 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         }
       };
 
-      const timer = setTimeout(() => void send(), UNDO_MS);
-      pendingDeleteTimers.set(id, timer);
-      toast.success(t("conversationDeleted"), {
+      const handle = startConversationUndoWindow(() => void send());
+      pendingWindow.handle = handle;
+      pendingDeletes.set(id, {
+        cancel: () => handle.cancel(),
+        flush: () => handle.flush(),
+      });
+      syncLeaveListeners();
+      toast.success(t("conversationDeletePending"), {
         duration: UNDO_MS,
         action: {
           label: t("undo"),
           onClick: () => {
-            const waiting = pendingDeleteTimers.get(id);
+            const waiting = pendingDeletes.get(id);
             if (waiting === undefined) return;
-            clearTimeout(waiting);
-            pendingDeleteTimers.delete(id);
+            waiting.cancel();
+            pendingDeletes.delete(id);
+            syncLeaveListeners();
             unhide(id);
             reopenIfCleared();
           },
@@ -1068,7 +1129,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       });
     },
     [
-      invalidateLists,
+      queryClient,
       setCurrentConversationId,
       setCurrentMessages,
       clearMessages,

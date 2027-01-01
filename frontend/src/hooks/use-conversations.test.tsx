@@ -1073,14 +1073,22 @@ describe("creating, renaming and removing a conversation", () => {
     await act(async () => {
       await result.current.archiveConversation("c-1");
     });
-    expect(apiClient.patch).toHaveBeenCalledWith("/conversations/c-1", { is_archived: true });
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/conversations/c-1",
+      { is_archived: true },
+      { organizationId: null },
+    );
     await waitFor(() => expect(result.current.conversations.map((c) => c.id)).toEqual(["c-2"]));
 
     serve({ items: [conversation("c-1"), conversation("c-2")] });
     await act(async () => {
       await result.current.unarchiveConversation("c-1");
     });
-    expect(apiClient.patch).toHaveBeenCalledWith("/conversations/c-1", { is_archived: false });
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/conversations/c-1",
+      { is_archived: false },
+      { organizationId: null },
+    );
     await waitFor(() => expect(result.current.conversations).toHaveLength(2));
   });
 
@@ -1107,7 +1115,11 @@ describe("creating, renaming and removing a conversation", () => {
     await act(async () => {
       options.action.onClick();
     });
-    expect(apiClient.patch).toHaveBeenCalledWith("/conversations/c-1", { is_archived: false });
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/conversations/c-1",
+      { is_archived: false },
+      { organizationId: null },
+    );
     await waitFor(() => expect(result.current.conversations).toHaveLength(2));
   });
 
@@ -1199,7 +1211,7 @@ describe("creating, renaming and removing a conversation", () => {
       vi.useRealTimers();
     }
 
-    expect(apiClient.delete).toHaveBeenCalledWith("/conversations/c-1");
+    expect(apiClient.delete).toHaveBeenCalledWith("/conversations/c-1", { organizationId: null });
     await waitFor(() => expect(result.current.conversations).toEqual([]));
     expect(useConversationStore.getState().currentConversationId).toBeNull();
   });
@@ -1334,7 +1346,7 @@ describe("creating, renaming and removing a conversation", () => {
       expect(apiClient.delete).not.toHaveBeenCalled();
       expect(result.current.conversations.map((c) => c.id)).toEqual(["c-2"]);
       expect(toast.success).toHaveBeenCalledWith(
-        "Conversation deleted",
+        "Conversation will be deleted",
         expect.objectContaining({
           action: expect.objectContaining({ label: "Undo" }),
         }),
@@ -1483,6 +1495,294 @@ describe("creating, renaming and removing a conversation", () => {
       vi.useRealTimers();
     }
     expect(apiClient.delete).not.toHaveBeenCalled();
+  });
+
+  it("does not send a waiting delete after the session generation changes", async () => {
+    useAuthStore.setState({ user: { id: "reader" } as User, sessionGeneration: 1 });
+    const result = await hook();
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      act(() => useAuthStore.setState({ sessionGeneration: 2 }));
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(apiClient.delete).not.toHaveBeenCalled();
+  });
+
+  it("does not put a failed delete back on screen after the organization changed", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    useConversationStore.getState().setCurrentConversationId("c-1");
+    vi.mocked(apiClient.delete).mockRejectedValue("boom");
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      act(() => {
+        useOrgStore.setState({ activeOrgId: "org-b" });
+        useConversationStore.getState().reset();
+      });
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(useConversationStore.getState().currentConversationId).toBeNull();
+  });
+
+  it("holds the delete while the tab is hidden, matching the paused notice", async () => {
+    const result = await hook();
+    vi.useFakeTimers();
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+      expect(apiClient.delete).not.toHaveBeenCalled();
+      hidden.mockReturnValue(false);
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    } finally {
+      hidden.mockRestore();
+      vi.useRealTimers();
+    }
+    expect(apiClient.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a waiting delete when the page is leaving", async () => {
+    const result = await hook();
+    act(() => {
+      void result.current.deleteConversation("c-1");
+    });
+    expect(apiClient.delete).not.toHaveBeenCalled();
+    await act(async () => {
+      window.dispatchEvent(new Event("pagehide"));
+    });
+    await waitFor(() => expect(apiClient.delete).toHaveBeenCalledTimes(1));
+  });
+
+  it("asks before leaving while a delete is still waiting", async () => {
+    const result = await hook();
+    act(() => {
+      void result.current.deleteConversation("c-1");
+    });
+    const event = new Event("beforeunload", { cancelable: true }) as BeforeUnloadEvent;
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    act(() => resetPendingConversationDeletes());
+  });
+
+  it("does not announce an archive that finished after the organization changed", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    let finish: (value: unknown) => void = () => {};
+    vi.mocked(apiClient.patch).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    let archive: Promise<void> | undefined;
+    act(() => {
+      archive = result.current.archiveConversation("c-1");
+    });
+    act(() => useOrgStore.setState({ activeOrgId: "org-b" }));
+    await act(async () => {
+      finish({});
+      await archive;
+    });
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("does not offer Undo when the organization changes while the archive list refreshes", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    vi.mocked(apiClient.patch).mockImplementation(async () => {
+      vi.mocked(apiClient.get).mockImplementation(async () => {
+        useOrgStore.setState({ activeOrgId: "org-b" });
+        return { items: [conversation("c-1")], total: 1 };
+      });
+      return {};
+    });
+    await act(async () => {
+      await result.current.archiveConversation("c-1");
+    });
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("does not announce a restore that finished after the organization changed", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    let finish: (value: unknown) => void = () => {};
+    vi.mocked(apiClient.patch).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    let restore: Promise<void> | undefined;
+    act(() => {
+      restore = result.current.unarchiveConversation("c-1");
+    });
+    act(() => useOrgStore.setState({ activeOrgId: "org-b" }));
+    await act(async () => {
+      finish({});
+      await restore;
+    });
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("does not announce a restore when the organization changes while the list refreshes", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    vi.mocked(apiClient.patch).mockImplementation(async () => {
+      vi.mocked(apiClient.get).mockImplementation(async () => {
+        useOrgStore.setState({ activeOrgId: "org-b" });
+        return { items: [conversation("c-1")], total: 1 };
+      });
+      return {};
+    });
+    await act(async () => {
+      await result.current.unarchiveConversation("c-1");
+    });
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("does not report a refused archive after the organization changed", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    let fail: (reason: unknown) => void = () => {};
+    vi.mocked(apiClient.patch).mockReturnValue(
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+    );
+    let archive: Promise<void> | undefined;
+    act(() => {
+      archive = result.current.archiveConversation("c-1");
+    });
+    act(() => useOrgStore.setState({ activeOrgId: "org-b" }));
+    await act(async () => {
+      fail("boom");
+      await archive;
+    });
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("does not report a refused restore after the organization changed", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    let fail: (reason: unknown) => void = () => {};
+    vi.mocked(apiClient.patch).mockReturnValue(
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+    );
+    let restore: Promise<void> | undefined;
+    act(() => {
+      restore = result.current.unarchiveConversation("c-1");
+    });
+    act(() => useOrgStore.setState({ activeOrgId: "org-b" }));
+    await act(async () => {
+      fail("boom");
+      await restore;
+    });
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it("does not restore an archived chat after the organization changes", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    await act(async () => {
+      await result.current.archiveConversation("c-1");
+    });
+    const options = vi.mocked(toast.success).mock.calls.at(-1)?.[1] as unknown as {
+      action: { onClick: () => void };
+    };
+    act(() => useOrgStore.setState({ activeOrgId: "org-b" }));
+    await act(async () => {
+      options.action.onClick();
+    });
+    expect(apiClient.patch).toHaveBeenCalledTimes(1);
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/conversations/c-1",
+      { is_archived: true },
+      { organizationId: "org-a" },
+    );
+  });
+
+  it("does not reopen a deleted chat in a later organization", async () => {
+    useOrgStore.setState({ activeOrgId: "org-a" });
+    const result = await hook();
+    useConversationStore.getState().setCurrentConversationId("c-1");
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      expect(useConversationStore.getState().currentConversationId).toBeNull();
+      const options = vi.mocked(toast.success).mock.calls.at(-1)?.[1] as unknown as {
+        action: { onClick: () => void };
+      };
+      act(() => {
+        useOrgStore.setState({ activeOrgId: "org-b" });
+        useConversationStore.getState().reset();
+        options.action.onClick();
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(useConversationStore.getState().currentConversationId).toBeNull();
+  });
+
+  it("strips a deleted chat from cached board and search results", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryDefaults(qk.organizations.list(), { staleTime: Infinity });
+    client.setQueryData(qk.organizations.list(), [
+      { id: "fallback", is_personal: true, rooms_enabled: true },
+    ]);
+    const boardKey = qk.conversations.boardColumn("todo", null);
+    const searchKey = qk.conversations.search("notes");
+    client.setQueryData(boardKey, {
+      items: [conversation("c-1"), conversation("c-2")],
+      total: 2,
+    });
+    client.setQueryData(searchKey, {
+      items: [
+        { id: "c-1", title: "Notes" },
+        { id: "c-2", title: "Other" },
+      ],
+    });
+    const rendered = renderHook(() => useConversations(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    });
+    await waitFor(() => expect(rendered.result.current.isLoading).toBe(false));
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        void rendered.result.current.deleteConversation("c-1");
+      });
+      serve({ items: [conversation("c-2")] });
+      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    } finally {
+      vi.useRealTimers();
+    }
+    await waitFor(() => expect(apiClient.delete).toHaveBeenCalledTimes(1));
+    expect(client.getQueryData(boardKey)).toEqual({
+      items: [conversation("c-2")],
+      total: 1,
+    });
+    expect(client.getQueryData(searchKey)).toEqual({
+      items: [{ id: "c-2", title: "Other" }],
+    });
   });
 
   it("clears a scoped open chat without rewriting the page address", async () => {

@@ -1914,6 +1914,7 @@
     },
     "conversationArchived": "Questa conversazione è archiviata",
     "conversationDeleted": "Conversazione eliminata",
+    "conversationDeletePending": "La conversazione verrà eliminata",
     "undo": "Annulla",
     "conversationRenamed": "Conversazione rinominata",
     "conversationRestored": "Conversazione ripristinata",

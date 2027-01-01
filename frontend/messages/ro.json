@@ -1914,6 +1914,7 @@
     },
     "conversationArchived": "Această conversație este arhivată",
     "conversationDeleted": "Conversație ștearsă",
+    "conversationDeletePending": "Conversația va fi ștearsă",
     "undo": "Anulează",
     "conversationRenamed": "Conversație redenumită",
     "conversationRestored": "Conversație restaurată",

@@ -2034,7 +2034,7 @@ In the main chat, the agent chip chooses the agent. The **Model** button beside 
 
 **Chat controls** (⋯) starts with the open conversation's own actions (share, rename, favourite, archive, delete), then local tools, notifications and a closed **Usage** row that shows the context share and the conversation's cost, opening onto every reading. On phones it floats above the transcript beside Files, so none of these needs the conversation list. The composer keeps attachments, agent, permission mode and Send in one row. The model library puts its provider selector above the model list on phones, leaving the full width for model names.
 
-After **Archive** or **Delete**, the notice offers **Undo** for a few seconds. Archive is sent at once, and Undo restores the chat. Delete waits until that window closes, the same way a table record delete already does; Undo leaves the chat as it was.
+After **Archive** or **Delete**, the notice offers **Undo** for a few seconds. Archive is sent at once, and Undo restores the chat. Delete waits until that window closes, the same way a table record delete already does; the wait pauses while the notice is hovered, touched, or the tab is hidden. The notice says the chat will be deleted. Leaving the page during those seconds asks first. Undo leaves the chat as it was.
 
 On phones, the chat menu opens with Workspace, Share and Status when available. Open **More actions** for Rename, Favourite, Archive and Delete, **Settings** for tools, connections, notifications and remembered approvals, or **Usage** for context and cost.
 
