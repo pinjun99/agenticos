@@ -1,5 +1,5 @@
 ---
-source_sha: "79f759daef71"
+source_sha: "1c220517797f"
 ---
 
 **Modelle aktualisieren** (Refresh models) im Anbieterkatalog lädt die Liste erneut und behält Suche und Auswahl bei. Bei gespeicherten Organisationsmodellen werden stattdessen die gespeicherten Profile neu geladen. Aktualisieren speichert kein Modell und startet keinen Agenten. Endpoint, Vault-Schlüssel, API-Typ und Region erscheinen entsprechend den Fähigkeiten des Anbieters; persönliche Abonnements verwenden die Einstellungen ihres verbundenen Kontos.
@@ -2199,7 +2199,7 @@ Im Hauptchat wählt der Agenten-Chip den Agenten. Die Schaltfläche **Modell** (
 
 **Chat-Steuerung** (Chat controls, ⋯) beginnt mit den Aktionen des offenen Gesprächs (teilen, umbenennen, Favorit, archivieren, löschen), danach lokale Werkzeuge, Benachrichtigungen und eine eingeklappte Zeile **Verbrauch** (Usage), die den Kontextanteil und die Kosten des Gesprächs zeigt und aufgeklappt alle Werte. Auf Telefonen schwebt es neben Files über dem Gespräch, sodass keine dieser Aktionen die Gesprächsliste braucht. Anhänge, Agent, Freigabemodus und Senden bleiben in einer Zeile. Auf Telefonen steht die Anbieterauswahl über der Modellliste, sodass die gesamte Breite für Modellnamen verfügbar bleibt.
 
-Nach **Archivieren** oder **Löschen** bietet die Meldung einige Sekunden lang **Rückgängig** an. Beim Archivieren wird das Gespräch sofort verschoben. Mit Rückgängig stellen Sie es wieder her. Gelöscht wird das Gespräch erst nach Ablauf der Frist. Die Frist pausiert, wenn Sie mit dem Zeiger über die Meldung fahren oder sie berühren, wenn die Meldungen mit Alt+T aufgeklappt sind oder wenn der Tab verborgen ist. Wenn Sie die Seite während der Wartezeit verlassen, bittet der Browser um Bestätigung. Der offene Chat und ein laufendes Sprachgespräch bleiben bis zur erfolgreichen Löschung geöffnet. Das Löschen ist endgültig.
+Nach **Archivieren** oder **Löschen** bietet die Meldung einige Sekunden lang **Rückgängig** an. Beim Archivieren wird das Gespräch sofort verschoben. Mit Rückgängig stellen Sie es wieder her. Gelöscht wird das Gespräch erst nach Ablauf der Frist. Die Frist pausiert, wenn Sie mit dem Zeiger über die Meldung fahren oder sie berühren, wenn die Meldungen mit Alt+T aufgeklappt sind oder wenn der Tab verborgen ist. Wenn Sie die Meldung schließen, wird die ausstehende Löschung abgebrochen. Beim Verlassen der Seite kann der Browser um Bestätigung bitten. Das Verlassen der Seite löst keine vorzeitige Löschung aus. Wenn der Browser die Seite aus seinem Zurück-/Vorwärts-Cache wiederherstellt, kann die Frist weiterlaufen. Der offene Chat und ein laufendes Sprachgespräch bleiben bis zur erfolgreichen Löschung geöffnet. Das Löschen ist endgültig.
 
 Auf dem Telefon zeigt das Chatmenü direkt den Arbeitsbereich, Teilen und den Status, soweit verfügbar. Unter **Weitere Aktionen** findest du Umbenennen, Favoriten, Archivieren und Löschen. **Einstellungen** enthält Werkzeuge, Verbindungen, Benachrichtigungen und gespeicherte Freigaben. Der Nutzungsabschnitt zeigt Kontext und Kosten.
 

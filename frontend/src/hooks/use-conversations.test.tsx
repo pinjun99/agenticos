@@ -1,11 +1,12 @@
 import { useWorkOnStore } from "@/stores/work-on-store";
 import { webcrypto } from "node:crypto";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { IDBFactory } from "fake-indexeddb";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
+import { ConsoleToaster } from "@/components/ui/console-toaster";
 
 import {
   resetPendingConversationDeletes,
@@ -37,7 +38,10 @@ import type { Organization, User } from "@/types";
 vi.mock("@/lib/api-client", () => ({
   apiClient: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("sonner")>()),
+  toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() },
+}));
 
 function wrapper({
   children,
@@ -141,6 +145,15 @@ function lastListRequest(): string {
 beforeEach(() => {
   vi.clearAllMocks();
   resetPendingConversationDeletes();
+  vi.mocked(toast.success).mockImplementation((message, options) => {
+    if (options?.onAutoClose && vi.isFakeTimers()) {
+      setTimeout(
+        () => options.onAutoClose?.({ id: "test-toast", title: message }),
+        options.duration,
+      );
+    }
+    return "test-toast";
+  });
   window.history.replaceState({}, "", "/chat");
   useConversationStore.getState().reset();
   useChatStore.setState({ messages: [], isStreaming: false });
@@ -1097,8 +1110,13 @@ describe("creating, renaming and removing a conversation", () => {
     const result = await hook();
 
     serve({ items: [conversation("c-2")] });
+    const patch = Promise.withResolvers<unknown>();
+    vi.mocked(apiClient.patch).mockReturnValueOnce(patch.promise);
+    const archive = result.current.archiveConversation("c-1");
     await act(async () => {
-      await result.current.archiveConversation("c-1");
+      useOrgStore.getState().setActiveOrgId("fallback");
+      patch.resolve({});
+      await archive;
     });
 
     expect(toast.success).toHaveBeenCalledWith(
@@ -1118,7 +1136,7 @@ describe("creating, renaming and removing a conversation", () => {
     expect(apiClient.patch).toHaveBeenCalledWith(
       "/conversations/c-1",
       { is_archived: false },
-      { organizationId: null },
+      { organizationId: "fallback" },
     );
     await waitFor(() => expect(result.current.conversations).toHaveLength(2));
   });
@@ -1233,16 +1251,23 @@ describe("creating, renaming and removing a conversation", () => {
     });
 
     serve({ items: [] });
+    const deletion = Promise.withResolvers<void>();
+    vi.mocked(apiClient.delete).mockReturnValueOnce(deletion.promise);
     vi.useFakeTimers();
     try {
       act(() => {
         void result.current.deleteConversation("c-1");
       });
       await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+      await act(async () => {
+        useOrgStore.getState().setActiveOrgId("fallback");
+        deletion.resolve();
+      });
     } finally {
       vi.useRealTimers();
     }
 
+    expect(useConversationStore.getState().currentConversationId).toBeNull();
     expect(new URLSearchParams(window.location.search).get("id")).toBeNull();
     expect(useChatStore.getState().messages).toEqual([]);
     expect(useConversationStore.getState().currentMessages).toEqual([]);
@@ -1309,7 +1334,9 @@ describe("creating, renaming and removing a conversation", () => {
       expect.anything(),
     );
     serve({ items: [] });
-    await act(async () => window.dispatchEvent(new Event("pagehide")));
+    await act(async () => {
+      vi.mocked(toast.success).mock.calls.at(-1)?.[1]?.onAutoClose?.({ id: "test-toast" });
+    });
     await act(async () => {
       messages.resolve({ items: transcript, total: 1 });
       await opening;
@@ -1603,51 +1630,73 @@ describe("creating, renaming and removing a conversation", () => {
     expect(useConversationStore.getState().currentConversationId).toBeNull();
   });
 
-  it("holds the delete while the tab is hidden, matching the paused notice", async () => {
-    const result = await hook();
-    vi.useFakeTimers();
-    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-    try {
-      act(() => {
-        void result.current.deleteConversation("c-1");
-      });
-      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
-      expect(apiClient.delete).not.toHaveBeenCalled();
-      hidden.mockReturnValue(false);
-      act(() => {
-        document.dispatchEvent(new Event("visibilitychange"));
-      });
-      await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
-    } finally {
-      hidden.mockRestore();
-      vi.useRealTimers();
-    }
-    expect(apiClient.delete).toHaveBeenCalledTimes(1);
-  });
-
-  it("sends a waiting delete with keepalive when the page is leaving", async () => {
-    const result = await hook();
-    const { apiClient: realClient } =
-      await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
-    vi.mocked(apiClient.delete).mockImplementationOnce(realClient.delete.bind(realClient));
-    const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
-    vi.stubGlobal("fetch", fetch);
-    try {
-      act(() => {
-        void result.current.deleteConversation("c-1");
-      });
-      expect(fetch).not.toHaveBeenCalled();
-      await act(async () => {
-        window.dispatchEvent(new Event("pagehide"));
+  it.each([true, false])(
+    "preserves the undo window on pagehide with persisted=%s",
+    async (persisted) => {
+      const result = await hook();
+      const { apiClient: realClient } =
+        await vi.importActual<typeof import("@/lib/api-client")>("@/lib/api-client");
+      vi.mocked(apiClient.delete).mockImplementationOnce(realClient.delete.bind(realClient));
+      const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+      vi.stubGlobal("fetch", fetch);
+      try {
+        act(() => {
+          void result.current.deleteConversation("c-1");
+          window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted }));
+        });
+        expect(fetch).not.toHaveBeenCalled();
+        const options = vi.mocked(toast.success).mock.calls.at(-1)?.[1];
+        await act(async () => options?.onAutoClose?.({ id: "test-toast" }));
         expect(fetch).toHaveBeenCalledExactlyOnceWith(
           "/api/conversations/c-1",
           expect.objectContaining({ method: "DELETE", keepalive: true }),
         );
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
+  it.each(["undo", "expire"])(
+    "lets the real toast own the delete deadline (%s)",
+    async (outcome) => {
+      const result = await hook();
+      const { toast: realToast } = await vi.importActual<typeof import("sonner")>("sonner");
+      vi.mocked(toast.success).mockImplementationOnce((message, options) => {
+        // Simulate a delay before Sonner can mount the notice.
+        const id = "delayed-delete-notice";
+        setTimeout(() => realToast.success(message, { ...options, id }), 1000);
+        return id;
       });
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
+      vi.useFakeTimers();
+      try {
+        render(<ConsoleToaster closeLabel="Close toast" />);
+        act(() => {
+          void result.current.deleteConversation("c-1");
+        });
+        await act(() => vi.advanceTimersByTimeAsync(1001));
+        await act(() => vi.advanceTimersByTimeAsync(UNDO_MS - 1));
+        const undo = screen.getByRole("button", { name: "Undo" });
+        expect(undo).toBeVisible();
+        expect(undo.closest("[data-sonner-toast]")).toHaveAttribute("data-removed", "false");
+        expect(apiClient.delete).not.toHaveBeenCalled();
+
+        if (outcome === "undo") {
+          fireEvent.click(undo);
+          await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+          expect(apiClient.delete).not.toHaveBeenCalled();
+          expect(result.current.conversations.map((chat) => chat.id)).toContain("c-1");
+        } else {
+          await act(() => vi.advanceTimersByTimeAsync(1));
+          expect(apiClient.delete).toHaveBeenCalledTimes(1);
+          expect(undo.closest("[data-sonner-toast]")).toHaveAttribute("data-removed", "true");
+        }
+      } finally {
+        act(() => realToast.dismiss());
+        vi.useRealTimers();
+      }
+    },
+  );
 
   it("asks before leaving while a delete is still waiting", async () => {
     const result = await hook();

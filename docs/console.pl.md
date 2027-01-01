@@ -1,5 +1,5 @@
 ---
-source_sha: "79f759daef71"
+source_sha: "1c220517797f"
 ---
 
 Selektor modeli utrzymuje nagłówek, karty dostawcy i wyszukiwarkę na miejscu, a listy modeli i dostawców przewijają się niezależnie. Zmiana karty dashboardu zachowuje krótkie przejście; wejście na dashboard ani przywrócenie historii przeglądarki nie animuje całego panelu. Karuzela avatarów pozostaje dostępna także obok wgranego zdjęcia, z wyjaśnieniem, że wybór koloru dotyczy avatara pokazywanego, gdy zdjęcie jest niedostępne.
@@ -2076,7 +2076,7 @@ W głównym czacie chip agenta wybiera agenta. Przycisk **Model** obok tarczy po
 
 **Ustawienia czatu** (Chat controls, ⋯) zaczyna się od akcji otwartej rozmowy (udostępnij, zmień nazwę, ulubione, archiwizuj, usuń), potem lokalne narzędzia, powiadomienia i zwinięty wiersz **Użycie** (Usage), który pokazuje zajętość kontekstu i koszt rozmowy, a po rozwinięciu wszystkie odczyty. Na telefonie unosi się nad rozmową obok Files, więc żadna z tych akcji nie wymaga listy rozmów. Pole wiadomości zachowuje załączniki, agenta, tryb zatwierdzania i Wyślij w jednym wierszu. Biblioteka modeli na telefonie umieszcza wybór dostawcy nad listą modeli, zostawiając pełną szerokość na ich nazwy.
 
-Po wybraniu **Archiwizuj** albo **Usuń** w powiadomieniu przez kilka sekund dostępna jest opcja **Cofnij**. Archiwizacja następuje od razu, a opcja Cofnij przywraca rozmowę. Usunięcie następuje po upływie czasu na cofnięcie. Odliczanie zatrzymuje się, gdy najedziesz na powiadomienie lub go dotkniesz, rozwiniesz powiadomienia skrótem Alt+T albo karta jest ukryta. Jeśli opuścisz stronę w trakcie odliczania, przeglądarka poprosi o potwierdzenie. Otwarty czat i trwające połączenie głosowe pozostają aktywne do chwili usunięcia czatu. Usunięcie jest trwałe.
+Po wybraniu **Archiwizuj** albo **Usuń** w powiadomieniu przez kilka sekund dostępna jest opcja **Cofnij**. Archiwizacja następuje od razu, a opcja Cofnij przywraca rozmowę. Usunięcie następuje po upływie czasu na cofnięcie. Odliczanie zatrzymuje się, gdy najedziesz na powiadomienie lub go dotkniesz, rozwiniesz powiadomienia skrótem Alt+T albo karta jest ukryta. Zamknięcie powiadomienia anuluje oczekujące usunięcie. Jeśli opuścisz stronę w trakcie odliczania, przeglądarka może poprosić o potwierdzenie. Opuszczenie strony nie przyspiesza usunięcia. Jeśli przeglądarka przywróci stronę z pamięci podręcznej nawigacji wstecz i dalej, odliczanie może zostać wznowione. Otwarty czat i trwające połączenie głosowe pozostają aktywne do chwili usunięcia czatu. Usunięcie jest trwałe.
 
 Na telefonie menu czatu pokazuje od razu obszar roboczy, udostępnianie i status, jeśli są dostępne. Rozwiń **Więcej akcji**, aby zmienić nazwę, dodać do ulubionych, archiwizować lub usunąć rozmowę. W **Ustawieniach** są narzędzia, połączenia, powiadomienia i zapamiętane zgody. Sekcja użycia rozmowy zawiera kontekst i koszty.
 

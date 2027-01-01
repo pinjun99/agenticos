@@ -49,7 +49,7 @@ const tr = await loadCatalog("tr");
 vi.mock("@/lib/api-client", () => ({
   apiClient: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), dismiss: vi.fn() } }));
 // The trigger split menu gates on whether any agent is runnable (`can_run`), not
 // on the role - so a runnable one in this list is what makes the menu render. A
 // gating suite below flips it to prove the menu tracks that signal.
@@ -1140,6 +1140,7 @@ describe("the favourites band", () => {
   ])(
     "limits management of $view project chats to their starter",
     async ({ view, archived, archiveAction }) => {
+      useOrgStore.getState().setActiveOrgId("fallback");
       useAuthStore.setState({ user: { id: "reader" } as User });
       useChatListPreferencesStore.setState({ groupedByUser: { reader: false } });
       urlParams = new URLSearchParams({ view });
@@ -1179,13 +1180,13 @@ describe("the favourites band", () => {
       expect(myMenu.getByRole("menuitem", { name: archiveAction })).toBeVisible();
       await userEvent.click(myMenu.getByRole("menuitem", { name: "Delete" }));
       expect(apiClient.delete).not.toHaveBeenCalled();
-      await waitFor(
-        () =>
-          expect(apiClient.delete).toHaveBeenCalledWith("/conversations/mine", {
-            organizationId: "fallback",
-          }),
-        { timeout: 8000 },
-      );
+      const expiry = vi.mocked(toast.success).mock.calls.at(-1)?.[1]?.onAutoClose;
+      expect(expiry).toBeTypeOf("function");
+      await act(async () => expiry?.({ id: "delete-notice" }));
+      expect(apiClient.delete).toHaveBeenCalledWith("/conversations/mine", {
+        organizationId: "fallback",
+        keepalive: true,
+      });
     },
   );
 

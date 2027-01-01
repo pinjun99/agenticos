@@ -2,12 +2,17 @@
 
 import { useWorkOnStore } from "@/stores/work-on-store";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ApiError, getErrorMessage } from "@/lib/api-error";
 import { UNDO_MS } from "@/hooks/use-deferred-delete";
-import { useRoomsEnabled, useTenantGuard, useTenantId } from "@/hooks/use-organizations";
+import {
+  serverFallbackOrg,
+  useRoomsEnabled,
+  useTenantGuard,
+  useTenantId,
+} from "@/hooks/use-organizations";
 import { apiClient } from "@/lib/api-client";
 import { invalidateSoon } from "@/lib/coalesced-invalidation";
 import {
@@ -34,6 +39,7 @@ import type {
   Conversation,
   ConversationListResponse,
   ConversationMessagesResponse,
+  Organization,
   WorkStatus,
 } from "@/types";
 
@@ -70,20 +76,28 @@ function isConversationList(key: QueryKey): boolean {
 const favouriteChains = new Map<string, Promise<void>>();
 
 /** A toast action belongs to the tenant and session where it was offered. */
-function captureConversationAction() {
+function captureConversationAction(queryClient: QueryClient) {
   const { user, sessionGeneration } = useAuthStore.getState();
-  const organizationId = useOrgStore.getState().activeOrgId;
+  const fallbackId = () =>
+    serverFallbackOrg(queryClient.getQueryData<Organization[]>(qk.organizations.list()) ?? [])
+      ?.id ?? null;
+  const activeId = () => useOrgStore.getState().activeOrgId;
+  const organizationId = activeId();
+  const startedIn = organizationId ?? fallbackId();
   const sameSession = () => {
     const auth = useAuthStore.getState();
     return auth.user?.id === user?.id && auth.sessionGeneration === sessionGeneration;
   };
-  const isCurrent = () => sameSession() && useOrgStore.getState().activeOrgId === organizationId;
+  // An implicit request uses the server fallback, even if /orgs finishes later.
+  const isCurrent = () => {
+    const fallback = fallbackId();
+    return sameSession() && (activeId() ?? fallback) === (startedIn ?? fallback);
+  };
   return { organizationId, sameSession, isCurrent };
 }
 
 /**
- * Deletes waiting out their undo window. Module scope, like the star chains:
- * leaving the page must still send a delete the reader asked for.
+ * Deletes waiting out their undo window, shared by all chat surfaces in the tab.
  */
 const pendingDeletes = new Map<string, ConversationUndoWindow>();
 
@@ -92,18 +106,12 @@ function warnBeforeLeaving(event: BeforeUnloadEvent): void {
   event.returnValue = true;
 }
 
-function flushPendingDeletes(): void {
-  for (const pending of [...pendingDeletes.values()]) pending.flush();
-}
-
 function syncLeaveListeners(): void {
   if (pendingDeletes.size === 0) {
     window.removeEventListener("beforeunload", warnBeforeLeaving);
-    window.removeEventListener("pagehide", flushPendingDeletes);
     return;
   }
   window.addEventListener("beforeunload", warnBeforeLeaving);
-  window.addEventListener("pagehide", flushPendingDeletes);
 }
 
 /** Drop every waiting delete. Tests use this so one case cannot fire into the next. */
@@ -773,7 +781,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
 
   const unarchiveConversation = useCallback(
     async (id: string) => {
-      const { organizationId, isCurrent } = captureConversationAction();
+      const { organizationId, isCurrent } = captureConversationAction(queryClient);
       try {
         await apiClient.patch(`/conversations/${id}`, { is_archived: false }, { organizationId });
         if (!isCurrent()) return;
@@ -786,12 +794,12 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         toast.error(message);
       }
     },
-    [invalidateConversation, setError, t, tErrors],
+    [invalidateConversation, queryClient, setError, t, tErrors],
   );
 
   const archiveConversation = useCallback(
     async (id: string) => {
-      const { organizationId, isCurrent } = captureConversationAction();
+      const { organizationId, isCurrent } = captureConversationAction(queryClient);
       try {
         await apiClient.patch(`/conversations/${id}`, { is_archived: true }, { organizationId });
         if (!isCurrent()) return;
@@ -813,7 +821,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         toast.error(message);
       }
     },
-    [invalidateConversation, setError, t, tErrors, unarchiveConversation],
+    [invalidateConversation, queryClient, setError, t, tErrors, unarchiveConversation],
   );
 
   /**
@@ -1042,7 +1050,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       const { deleting, hide, unhide } = useConversationPendingStore.getState();
       if (pendingDeletes.has(id) || deleting[id]) return;
 
-      const { organizationId, sameSession, isCurrent } = captureConversationAction();
+      const { organizationId, sameSession, isCurrent } = captureConversationAction(queryClient);
 
       const closeIfOpen = () => {
         // A deep link can be loading before the store adopts its conversation.
@@ -1068,7 +1076,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
           return;
         }
         try {
-          // The request can start during pagehide or still be in flight when it fires.
+          // Let an expired delete finish if the reader then leaves the page.
           await apiClient.delete(`/conversations/${id}`, { organizationId, keepalive: true });
           // Keep the transcript and any live call open until the server confirms
           // deletion. The reader may have opened this chat during the wait.
@@ -1094,22 +1102,18 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         }
       };
 
-      const handle = startConversationUndoWindow(() => void send());
+      const handle = startConversationUndoWindow(
+        t("conversationDeletePending"),
+        t("undo"),
+        () => void send(),
+        () => {
+          pendingDeletes.delete(id);
+          syncLeaveListeners();
+          unhide(id);
+        },
+      );
       pendingDeletes.set(id, handle);
       syncLeaveListeners();
-      toast.success(t("conversationDeletePending"), {
-        duration: UNDO_MS,
-        action: {
-          label: t("undo"),
-          onClick: () => {
-            if (pendingDeletes.get(id) !== handle) return;
-            handle.cancel();
-            pendingDeletes.delete(id);
-            syncLeaveListeners();
-            unhide(id);
-          },
-        },
-      });
     },
     [
       queryClient,
