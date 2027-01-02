@@ -153,6 +153,7 @@ import {
   useAgentSelectionStore,
   useAuthStore,
   useChatStore,
+  useConversationPendingStore,
   useConversationStore,
   useFilePreviewStore,
   useOrgStore,
@@ -359,9 +360,14 @@ export function ChatContainer({
   // open, so ownership still comes from the cached listing until the delete
   // commits. Without that row an uncached access check unmounts the composer.
   const conversationQueries = useQueryClient();
+  const pendingDelete = useConversationPendingStore(
+    (state) => currentConversationId !== null && state.deleting[currentConversationId] === true,
+  );
   const listed =
     conversations.find((conversation) => conversation.id === currentConversationId) ??
-    readCachedConversation(conversationQueries, currentConversationId);
+    (pendingDelete
+      ? readCachedConversation(conversationQueries, currentConversationId)
+      : undefined);
   const notListed = currentConversationId !== null && listed === undefined;
   const meId = useAuthStore((state) => state.user?.id);
   // The socket has confirmed creation. Read the new chat's metadata without

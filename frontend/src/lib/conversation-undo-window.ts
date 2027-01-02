@@ -100,6 +100,8 @@ export function startConversationUndoWindow(
 
   const paused = (): boolean => {
     if (document.hidden || hovering || interacting) return true;
+    // Radix disables outside pointer input on the body while a modal is open.
+    if (document.body.style.pointerEvents === "none") return true;
     if (headless) return false;
     const node = toastNode(testId);
     markMounted(node);
@@ -190,6 +192,7 @@ export function startConversationUndoWindow(
       "data-front",
       "data-mounted",
       "data-removed",
+      "style",
     ],
   });
   document.addEventListener("visibilitychange", onChange);

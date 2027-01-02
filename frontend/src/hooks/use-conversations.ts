@@ -101,15 +101,11 @@ function captureConversationAction(queryClient: QueryClient) {
 /**
  * `/auth/me` is answered from the browser's current cookies. The tab can still
  * hold the previous account while another tab's sign-in is being rechecked, so
- * a delayed delete must not trust tab-local identity alone.
+ * a delayed action must check the cookie identity before writing.
  */
 async function cookieSessionStillHeld(startedAs: string | undefined): Promise<boolean> {
-  try {
-    const me = await apiClient.get<Partial<User>>("/auth/me");
-    return me?.id === startedAs;
-  } catch {
-    return false;
-  }
+  const me = await apiClient.get<User>("/auth/me");
+  return me?.id === startedAs;
 }
 
 /**
@@ -796,9 +792,10 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
   }, [conversationApi, setCurrentMessages, setError, tenant, stillSameTenant, t, tErrors]);
 
   const unarchiveConversation = useCallback(
-    async (id: string) => {
-      const { organizationId, isCurrent } = captureConversationAction(queryClient);
+    async (id: string, fromUndo = false) => {
+      const { organizationId, isCurrent, startedAs } = captureConversationAction(queryClient);
       try {
+        if (fromUndo && (!(await cookieSessionStillHeld(startedAs)) || !isCurrent())) return;
         await apiClient.patch(`/conversations/${id}`, { is_archived: false }, { organizationId });
         if (!isCurrent()) return;
         await invalidateConversation(id);
@@ -826,7 +823,7 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
           action: {
             label: t("undo"),
             onClick: () => {
-              if (isCurrent()) void unarchiveConversation(id);
+              if (isCurrent()) void unarchiveConversation(id, true);
             },
           },
         });
@@ -1091,11 +1088,11 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         // Another tab can replace the cookies before this tab finishes
         // rechecking, so the cookie session is read again immediately before
         // the request.
-        if (!sameSession() || !(await cookieSessionStillHeld(startedAs)) || !sameSession()) {
-          unhide(id);
-          return;
-        }
         try {
+          if (!sameSession() || !(await cookieSessionStillHeld(startedAs)) || !sameSession()) {
+            unhide(id);
+            return;
+          }
           // Let an expired delete finish if the reader then leaves the page.
           await apiClient.delete(`/conversations/${id}`, { organizationId, keepalive: true });
           // Keep the transcript and any live call open until the server confirms

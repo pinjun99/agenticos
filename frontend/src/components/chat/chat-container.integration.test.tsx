@@ -2509,6 +2509,44 @@ describe("the chat container - a conversation shared with the reader", () => {
     expect(messageOf(screen.getByRole("textbox", { name: /^Message / }))).toBe("Unsent draft");
   });
 
+  it("reads archived metadata after the chat leaves the list despite a stale recent row", async () => {
+    const chat = { id: "c-open", title: "Notes", user_id: SIGNED_IN.id, is_archived: false };
+    const active = { items: [chat], total: 1 };
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(qk.conversations.recent(5), active);
+    let archived = false;
+    const read = get.getMockImplementation()!;
+    get.mockImplementation((url: string) =>
+      url.startsWith("/conversations?")
+        ? Promise.resolve(archived ? { items: [], total: 0 } : active)
+        : url === "/conversations/c-open/metadata"
+          ? Promise.resolve({ ...chat, is_archived: archived })
+          : read(url),
+    );
+    render(
+      <QueryClientProvider client={client}>
+        <ChatContainer />
+      </QueryClientProvider>,
+    );
+    await waitFor(() =>
+      expect(client.getQueriesData({ queryKey: qk.conversations.list() })).toEqual([
+        [expect.anything(), active],
+      ]),
+    );
+    act(() => useConversationStore.getState().setCurrentConversationId(chat.id));
+    const editor = await screen.findByRole("textbox", { name: /^Message / }, SETTLE);
+    expect(editor).not.toHaveAttribute("aria-disabled", "true");
+
+    archived = true;
+    await act(() => client.invalidateQueries({ queryKey: qk.conversations.list() }));
+
+    expect(
+      await screen.findByText("This conversation is archived", undefined, SETTLE),
+    ).toBeVisible();
+    expect(screen.getByRole("textbox")).toHaveAttribute("aria-disabled", "true");
+    expect(client.getQueryData(qk.conversations.recent(5))).toEqual(active);
+  });
+
   it("lets nothing be written before it knows what the reader may do", async () => {
     openShared(new Promise<never>(() => {}));
     mount();

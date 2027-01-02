@@ -25,12 +25,14 @@ Two things are versioned separately from this file and worth knowing about:
   seconds. Archive is sent at once, and Undo restores the chat. A delete waits
   until that window closes, the same way a table record delete already works.
   The wait pauses while you hover over or touch the notice, while notices are
-  expanded with Alt+T, or while the tab is hidden. Closing the notice cancels
-  the pending delete. The browser may ask for confirmation if you leave during
-  the wait. Leaving the page never sends the delete early. An open chat and its
-  live call stay open until deletion succeeds. Deletion is permanent after the
-  Undo window. #4567 remains open for Recently deleted, configurable recovery
-  and retention, zero-day confirmation, recovery audit, and erasure handling.
+  expanded with Alt+T, while a modal blocks Undo, or while the tab is hidden.
+  Closing the notice cancels the pending delete. The browser may ask for
+  confirmation if you leave during the wait. Leaving the page never sends the
+  delete early. An open chat and its live call stay open until deletion
+  succeeds. Deletion is permanent after the Undo window.
+  [#4567](https://github.com/vstorm-co/agenticos/issues/4567)
+  remains open for Recently deleted, organization retention and recovery,
+  zero-day confirmation, audit entries, and erasure handling.
 
 ## [1.138.0] - 2026-12-31
 

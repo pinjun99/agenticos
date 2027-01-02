@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { createElement } from "react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,6 +32,39 @@ afterEach(() => {
 });
 
 describe("startConversationUndoWindow", () => {
+  it("pauses while a modal blocks Undo and resumes with the remaining time", async () => {
+    const { elapsed, undo } = start();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+
+    const modal = render(
+      createElement(
+        Dialog.Root,
+        { open: true },
+        createElement(
+          Dialog.Portal,
+          null,
+          createElement(
+            Dialog.Content,
+            { "aria-describedby": undefined },
+            createElement(Dialog.Title, null, "Search chats"),
+          ),
+        ),
+      ),
+    );
+    expect(screen.getByRole("dialog", { name: "Search chats" })).toHaveFocus();
+    expect(document.body.style.pointerEvents).toBe("none");
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    expect(elapsed).not.toHaveBeenCalled();
+    expect(undo).not.toHaveBeenCalled();
+
+    modal.unmount();
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_MS - 1001));
+    expect(elapsed).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(elapsed).toHaveBeenCalledOnce();
+  });
+
   it.each(["Undo", "Escape"])("pauses on Alt+T in the real toaster until %s", async (action) => {
     const { elapsed, undo } = start();
     await act(() => vi.advanceTimersByTimeAsync(0));

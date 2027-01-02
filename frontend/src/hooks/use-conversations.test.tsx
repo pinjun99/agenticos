@@ -1142,6 +1142,28 @@ describe("creating, renaming and removing a conversation", () => {
     await waitFor(() => expect(result.current.conversations).toHaveLength(2));
   });
 
+  it("does not undo an archive using a replacement account's cookies", async () => {
+    useAuthStore.setState({ user: { id: "reader" } as User });
+    const result = await hook();
+    await act(() => result.current.archiveConversation("c-1"));
+    const options = vi.mocked(toast.success).mock.calls.at(-1)?.[1] as unknown as {
+      action: { onClick: () => void };
+    };
+    const listed = vi.mocked(apiClient.get).getMockImplementation()!;
+    vi.mocked(apiClient.get).mockImplementation(async (path, options) =>
+      path === "/auth/me" ? { id: "other" } : listed(path, options),
+    );
+
+    await act(async () => options.action.onClick());
+
+    expect(useAuthStore.getState().user?.id).toBe("reader");
+    expect(apiClient.patch).toHaveBeenCalledExactlyOnceWith(
+      "/conversations/c-1",
+      { is_archived: true },
+      { organizationId: null },
+    );
+  });
+
   it("reports a refused archive and a refused restore", async () => {
     const result = await hook();
     vi.mocked(apiClient.patch).mockRejectedValue("boom");
@@ -1368,6 +1390,33 @@ describe("creating, renaming and removing a conversation", () => {
 
     expect(toast.error).toHaveBeenCalledWith("Failed to delete conversation");
   });
+
+  it.each([new TypeError("Failed to fetch"), new ApiError(429, "Too many requests")])(
+    "restores the row and reports a failed delete session check (%s)",
+    async (failure) => {
+      useAuthStore.setState({ user: { id: "reader" } as User });
+      const result = await hook();
+      const listed = vi.mocked(apiClient.get).getMockImplementation()!;
+      vi.mocked(apiClient.get).mockImplementation(async (path, options) => {
+        if (path === "/auth/me") throw failure;
+        return listed(path, options);
+      });
+      vi.useFakeTimers();
+      try {
+        act(() => {
+          void result.current.deleteConversation("c-1");
+        });
+        expect(result.current.conversations).toEqual([]);
+        await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(apiClient.delete).not.toHaveBeenCalled();
+      expect(result.current.conversations.map((chat) => chat.id)).toEqual(["c-1"]);
+      expect(toast.error).toHaveBeenCalledOnce();
+    },
+  );
 
   it("reports a project chat deletion returning 404 and keeps the open chat", async () => {
     const transcript = [
