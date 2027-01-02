@@ -1135,8 +1135,14 @@ function ConversationList({
                         conversation={conversation}
                         isActive={conversation.id === currentConversationId}
                         onSelect={() => handleSelect(conversation.id)}
-                        onDelete={() => onDelete(conversation.id)}
-                        onArchive={() => onArchive(conversation.id)}
+                        onDelete={() => {
+                          onDelete(conversation.id);
+                          onNavigate?.();
+                        }}
+                        onArchive={() => {
+                          onArchive(conversation.id);
+                          onNavigate?.();
+                        }}
                         onUnarchive={() => onUnarchive(conversation.id)}
                         onFavourite={(favourite) => onFavourite(conversation.id, favourite)}
                         onRename={(title) => onRename(conversation.id, title)}

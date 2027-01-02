@@ -40,6 +40,7 @@ import type {
   ConversationListResponse,
   ConversationMessagesResponse,
   Organization,
+  User,
   WorkStatus,
 } from "@/types";
 
@@ -88,12 +89,27 @@ function captureConversationAction(queryClient: QueryClient) {
     const auth = useAuthStore.getState();
     return auth.user?.id === user?.id && auth.sessionGeneration === sessionGeneration;
   };
+  const startedAs = user?.id;
   // An implicit request uses the server fallback, even if /orgs finishes later.
   const isCurrent = () => {
     const fallback = fallbackId();
     return sameSession() && (activeId() ?? fallback) === (startedIn ?? fallback);
   };
-  return { organizationId, sameSession, isCurrent };
+  return { organizationId, sameSession, isCurrent, startedAs };
+}
+
+/**
+ * `/auth/me` is answered from the browser's current cookies. The tab can still
+ * hold the previous account while another tab's sign-in is being rechecked, so
+ * a delayed delete must not trust tab-local identity alone.
+ */
+async function cookieSessionStillHeld(startedAs: string | undefined): Promise<boolean> {
+  try {
+    const me = await apiClient.get<Partial<User>>("/auth/me");
+    return me?.id === startedAs;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -1050,7 +1066,8 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
       const { deleting, hide, unhide } = useConversationPendingStore.getState();
       if (pendingDeletes.has(id) || deleting[id]) return;
 
-      const { organizationId, sameSession, isCurrent } = captureConversationAction(queryClient);
+      const { organizationId, sameSession, isCurrent, startedAs } =
+        captureConversationAction(queryClient);
 
       const closeIfOpen = () => {
         // A deep link can be loading before the store adopts its conversation.
@@ -1071,7 +1088,10 @@ export function useConversations(query: Partial<ConversationQuery> = {}, enabled
         syncLeaveListeners();
         // A sign-out, a new session, or a switch of account must not send this
         // reader's delete as whoever is signed in when the window closes.
-        if (!sameSession()) {
+        // Another tab can replace the cookies before this tab finishes
+        // rechecking, so the cookie session is read again immediately before
+        // the request.
+        if (!sameSession() || !(await cookieSessionStillHeld(startedAs)) || !sameSession()) {
           unhide(id);
           return;
         }

@@ -162,6 +162,7 @@ import { useInChatScope, useRoomPage } from "@/stores/chat-scope-context";
 import { useComposerIntentStore } from "@/stores/composer-intent-store";
 import { cn } from "@/lib/utils";
 import { useConversations } from "@/hooks";
+import { readCachedConversation } from "@/lib/drop-cached-conversation";
 import { useMounted } from "@/hooks/use-mounted";
 import { useOnline } from "@/hooks/use-online";
 import { offlineAvailable } from "@/lib/offline/device-cache";
@@ -354,7 +355,13 @@ export function ChatContainer({
   );
 
   // Read access for non-owned threads even when channel participation lists them.
-  const listed = conversations.find((conversation) => conversation.id === currentConversationId);
+  // A pending delete hides the row from `conversations` while the chat stays
+  // open, so ownership still comes from the cached listing until the delete
+  // commits. Without that row an uncached access check unmounts the composer.
+  const conversationQueries = useQueryClient();
+  const listed =
+    conversations.find((conversation) => conversation.id === currentConversationId) ??
+    readCachedConversation(conversationQueries, currentConversationId);
   const notListed = currentConversationId !== null && listed === undefined;
   const meId = useAuthStore((state) => state.user?.id);
   // The socket has confirmed creation. Read the new chat's metadata without
@@ -767,9 +774,7 @@ export function ChatContainer({
   // and the turn goes on on the server. The conversation list says a run is
   // still at work - it is re-read on every run event - and the transcript ends
   // with the question, so say so rather than show a question nobody is answering.
-  const runningSince =
-    conversations.find((conversation) => conversation.id === currentConversationId)
-      ?.running_since ?? null;
+  const runningSince = listed?.running_since ?? null;
   // Not while this tab holds a call: the call is that run, and its last spoken
   // turn is the caller's while the agent thinks - nobody left anything.
   const answeringElsewhere =

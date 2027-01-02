@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -102,6 +102,38 @@ describe("startConversationUndoWindow", () => {
     act(() => windowHandle.cancel());
     await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
     expect(undo).not.toHaveBeenCalled();
+    expect(elapsed).not.toHaveBeenCalled();
+  });
+
+  it("pauses while a newer notice covers Undo", async () => {
+    const { elapsed } = start();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    act(() => {
+      toast.success("Saved one", { duration: Infinity });
+    });
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(
+      screen.getByRole("button", { name: "Undo" }).closest("[data-sonner-toast]"),
+    ).toHaveAttribute("data-front", "false");
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    expect(elapsed).not.toHaveBeenCalled();
+    const coveringToast = screen.getByText("Saved one").closest("[data-sonner-toast]");
+    fireEvent.click(coveringToast!.querySelector("[data-close-button]")!);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(
+      screen.getByRole("button", { name: "Undo" }).closest("[data-sonner-toast]"),
+    ).toHaveAttribute("data-front", "true");
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    expect(elapsed).toHaveBeenCalledOnce();
+  });
+
+  it("cancels the pending delete when the toaster unmounts", async () => {
+    const { elapsed, undo } = start();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    cleanup();
+    await act(() => vi.advanceTimersByTimeAsync(UNDO_MS));
+    expect(undo).toHaveBeenCalledOnce();
     expect(elapsed).not.toHaveBeenCalled();
   });
 });

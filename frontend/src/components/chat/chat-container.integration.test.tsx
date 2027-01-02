@@ -35,6 +35,7 @@ import {
   useChatStore,
   useWorkingStore,
   useComposerIntentStore,
+  useConversationPendingStore,
   useConversationStore,
   useOrgStore,
 } from "@/stores";
@@ -2474,6 +2475,38 @@ describe("the chat container - a conversation shared with the reader", () => {
       await screen.findByText("This conversation is archived", undefined, SETTLE),
     ).toBeVisible();
     expect(screen.getByRole("textbox")).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("keeps the composer and its draft while a pending delete hides the open chat", async () => {
+    const user = userEvent.setup();
+    const read = get.getMockImplementation()!;
+    get.mockImplementation((url: string) =>
+      url.startsWith("/conversations?")
+        ? Promise.resolve({
+            items: [{ id: "c-open", title: "Notes", user_id: SIGNED_IN.id }],
+            total: 1,
+          })
+        : url.includes("/metadata")
+          ? Promise.reject(new Error("metadata should stay unread"))
+          : read(url),
+    );
+    useConversationPendingStore.getState().reset();
+    useConversationStore.getState().setCurrentConversationId("c-open");
+    mount();
+    const editor = await screen.findByRole("textbox", { name: /^Message / }, SETTLE);
+    await user.type(editor, "Unsent draft");
+    expect(messageOf(editor)).toBe("Unsent draft");
+
+    const readsBeforeHide = get.mock.calls.length;
+    act(() => useConversationPendingStore.getState().hide("c-open"));
+    expect(screen.queryByText("Checking conversation access…")).toBeNull();
+    expect(messageOf(screen.getByRole("textbox", { name: /^Message / }))).toBe("Unsent draft");
+    expect(
+      get.mock.calls.slice(readsBeforeHide).some(([url]) => String(url).includes("/metadata")),
+    ).toBe(false);
+
+    act(() => useConversationPendingStore.getState().unhide("c-open"));
+    expect(messageOf(screen.getByRole("textbox", { name: /^Message / }))).toBe("Unsent draft");
   });
 
   it("lets nothing be written before it knows what the reader may do", async () => {

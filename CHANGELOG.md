@@ -30,7 +30,7 @@ Two things are versioned separately from this file and worth knowing about:
   the wait. Leaving the page never sends the delete early. An open chat and its
   live call stay open until deletion succeeds. Deletion is permanent after the
   Undo window. #4567 remains open for Recently deleted, configurable recovery
-  and retention, audit, and erasure handling.
+  and retention, zero-day confirmation, recovery audit, and erasure handling.
 
 ## [1.138.0] - 2026-12-31
 

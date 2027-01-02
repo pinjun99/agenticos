@@ -1,5 +1,5 @@
 ---
-source_sha: "1c220517797f"
+source_sha: "80e654eeffb6"
 ---
 
 **Refresh models** en el catálogo del proveedor vuelve a obtener la lista y conserva la búsqueda y la selección. Junto a los modelos guardados de la organización, vuelve a cargar los perfiles guardados. Actualizar no guarda un modelo ni inicia un agente. Endpoint, clave de Vault, tipo de API y región aparecen según las capacidades del proveedor; las suscripciones personales utilizan los ajustes de su cuenta conectada.
@@ -2149,7 +2149,9 @@ En el chat principal, el chip del agente elige el agente. El botón **Model** ju
 
 **Chat controls** (⋯) empieza por las acciones de la conversación abierta (compartir, renombrar, favorita, archivar, eliminar) y sigue con herramientas locales, notificaciones y una fila **Usage** plegada que muestra la parte del contexto usada y el coste de la conversación, y al desplegarla todas las lecturas. En teléfonos flota sobre la conversación junto a Files, así que ninguna de estas acciones necesita la lista de conversaciones. El editor conserva adjuntos, agente, modo de aprobación y Enviar en una fila. En teléfonos, la biblioteca coloca el selector de proveedor encima de la lista de modelos para dejar toda la anchura a sus nombres.
 
-Después de **Archivar** o **Eliminar**, el aviso ofrece **Deshacer** durante unos segundos. La conversación se archiva de inmediato y Deshacer la restaura. La conversación se elimina cuando termina el plazo para deshacer la acción. El plazo se pausa mientras pasas el puntero sobre el aviso o lo tocas, mientras los avisos están expandidos con Alt+T o si la pestaña está oculta. Si cierras el aviso, se cancela la eliminación pendiente. Si sales de la página durante la espera, el navegador puede pedirte confirmación. Salir de la página no adelanta la eliminación. Si el navegador restaura la página desde la caché de navegación hacia atrás y adelante, el plazo puede reanudarse. El chat abierto y cualquier llamada en curso siguen activos hasta que se complete la eliminación. La eliminación es permanente.
+Después de **Archivar** o **Eliminar**, el aviso ofrece **Deshacer** durante unos segundos. La conversación se archiva de inmediato y Deshacer la restaura. La conversación se elimina cuando termina el plazo para deshacer la acción. El plazo se pausa mientras pasas el puntero sobre el aviso o lo tocas, mientras los avisos están expandidos con Alt+T, mientras un aviso más reciente cubre Deshacer o si la pestaña está oculta. Si cierras el aviso, se cancela la eliminación pendiente.
+
+Si sales de la página durante la espera, el navegador puede pedirte confirmación. Salir de la página no adelanta la eliminación. Si el navegador restaura la página desde la caché de navegación hacia atrás y adelante, el plazo puede reanudarse. El chat abierto y cualquier llamada en curso siguen activos hasta que se complete la eliminación. La eliminación es permanente.
 
 En el teléfono, el menú del chat muestra el espacio de trabajo, compartir y el estado cuando están disponibles. Abre más acciones para renombrar, marcar como favorita, archivar o eliminar la conversación. Los ajustes contienen herramientas, conexiones, notificaciones y aprobaciones guardadas. La sección de uso muestra el contexto y el coste.
 

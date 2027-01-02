@@ -118,6 +118,7 @@ function serve(items: ReturnType<typeof conversation>[], total = items.length) {
     if (path.startsWith("/conversations/shared-with-me"))
       return { items: shared, total: shared.length };
     if (path === "/orgs") return { items: [{ id: "fallback", is_personal: true }], total: 1 };
+    if (path === "/auth/me") return useAuthStore.getState().user ?? {};
     // The trigger-menu gate sweeps /agents itself for a runnable one.
     if (path === "/agents") return { items: mockAgents, total: mockAgents.length };
     return { items, total };
@@ -136,7 +137,8 @@ function listRequests(): string[] {
         !path.startsWith("/conversations/search?") &&
         path !== "/me/permissions" &&
         path !== "/agents" &&
-        path !== "/orgs",
+        path !== "/orgs" &&
+        path !== "/auth/me",
     );
 }
 
@@ -1178,11 +1180,16 @@ describe("the favourites band", () => {
       const myMenu = within(screen.getByRole("menu"));
       expect(myMenu.getByRole("menuitem", { name: "Rename" })).toBeVisible();
       expect(myMenu.getByRole("menuitem", { name: archiveAction })).toBeVisible();
-      await userEvent.click(myMenu.getByRole("menuitem", { name: "Delete" }));
-      expect(apiClient.delete).not.toHaveBeenCalled();
-      const expiry = vi.mocked(toast.success).mock.calls.at(-1)?.[1]?.onAutoClose;
-      expect(expiry).toBeTypeOf("function");
-      await act(async () => expiry?.({ id: "delete-notice" }));
+      vi.useFakeTimers();
+      try {
+        fireEvent.click(myMenu.getByRole("menuitem", { name: "Delete" }));
+        expect(apiClient.delete).not.toHaveBeenCalled();
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(6000);
+        });
+      } finally {
+        vi.useRealTimers();
+      }
       expect(apiClient.delete).toHaveBeenCalledWith("/conversations/mine", {
         organizationId: "fallback",
         keepalive: true,
@@ -1639,6 +1646,24 @@ describe("one mobile conversation surface", () => {
     await user.click(newChat);
     expect(screen.queryByRole("dialog", { name: "Chats" })).not.toBeInTheDocument();
     expect(useConversationStore.getState().currentConversationId).toBeNull();
+  });
+
+  it("closes the phone drawer on delete so the Undo notice stays reachable", async () => {
+    const user = userEvent.setup();
+    act(() => useChatSidebarStore.getState().open());
+    mount();
+    const sheet = within(screen.getByRole("dialog", { name: "Chats" }));
+    await sheet.findByText("Quarterly numbers");
+    await user.click(sheet.getByRole("button", { name: "Conversation actions" }));
+    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(screen.queryByRole("dialog", { name: "Chats" })).not.toBeInTheDocument();
+    expect(toast.success).toHaveBeenCalledWith(
+      "Conversation will be deleted",
+      expect.objectContaining({
+        action: expect.objectContaining({ label: "Undo" }),
+      }),
+    );
+    act(() => resetPendingConversationDeletes());
   });
 
   it("replaces the list with sharing and restores the invoking action without a write", async () => {

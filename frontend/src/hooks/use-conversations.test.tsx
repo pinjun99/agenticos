@@ -126,6 +126,7 @@ function serve({
 }: { items?: unknown[]; messages?: unknown[] } = {}) {
   vi.mocked(apiClient.get).mockImplementation(async (path: string) => {
     if (path.includes("/messages")) return { items: messages, total: messages.length };
+    if (path === "/auth/me") return useAuthStore.getState().user ?? {};
     return { items, total: items.length };
   });
 }
@@ -1324,6 +1325,7 @@ describe("creating, renaming and removing a conversation", () => {
     const transcript = [{ id: "m-1", role: "user", content: "hi" }];
     const messages = Promise.withResolvers<{ items: typeof transcript; total: number }>();
     vi.mocked(apiClient.get).mockReturnValueOnce(messages.promise);
+    vi.useFakeTimers();
     act(() => {
       void result.current.deleteConversation("c-1");
     });
@@ -1334,9 +1336,13 @@ describe("creating, renaming and removing a conversation", () => {
       expect.anything(),
     );
     serve({ items: [] });
-    await act(async () => {
-      vi.mocked(toast.success).mock.calls.at(-1)?.[1]?.onAutoClose?.({ id: "test-toast" });
-    });
+    try {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(UNDO_MS);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
     await act(async () => {
       messages.resolve({ items: transcript, total: 1 });
       await opening;
@@ -1608,6 +1614,28 @@ describe("creating, renaming and removing a conversation", () => {
     expect(apiClient.delete).not.toHaveBeenCalled();
   });
 
+  it("does not send a waiting delete as another account that signed in on another tab", async () => {
+    useAuthStore.setState({ user: { id: "reader" } as User, sessionGeneration: 1 });
+    const result = await hook();
+    const listed = vi.mocked(apiClient.get).getMockImplementation()!;
+    vi.mocked(apiClient.get).mockImplementation(async (path, options) =>
+      path === "/auth/me" ? { id: "other" } : listed(path, options),
+    );
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(UNDO_MS);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(apiClient.delete).not.toHaveBeenCalled();
+    expect(result.current.conversations.map((chat) => chat.id)).toContain("c-1");
+  });
+
   it("does not put a failed delete back on screen after the organization changed", async () => {
     useOrgStore.setState({ activeOrgId: "org-a" });
     const result = await hook();
@@ -1639,19 +1667,22 @@ describe("creating, renaming and removing a conversation", () => {
       vi.mocked(apiClient.delete).mockImplementationOnce(realClient.delete.bind(realClient));
       const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
       vi.stubGlobal("fetch", fetch);
+      vi.useFakeTimers();
       try {
         act(() => {
           void result.current.deleteConversation("c-1");
           window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted }));
         });
         expect(fetch).not.toHaveBeenCalled();
-        const options = vi.mocked(toast.success).mock.calls.at(-1)?.[1];
-        await act(async () => options?.onAutoClose?.({ id: "test-toast" }));
+        await act(async () => {
+          await vi.advanceTimersByTimeAsync(UNDO_MS);
+        });
         expect(fetch).toHaveBeenCalledExactlyOnceWith(
           "/api/conversations/c-1",
           expect.objectContaining({ method: "DELETE", keepalive: true }),
         );
       } finally {
+        vi.useRealTimers();
         vi.unstubAllGlobals();
       }
     },
@@ -1668,9 +1699,11 @@ describe("creating, renaming and removing a conversation", () => {
         setTimeout(() => realToast.success(message, { ...options, id }), 1000);
         return id;
       });
+      vi.mocked(toast.dismiss).mockImplementation((id) => realToast.dismiss(id));
       vi.useFakeTimers();
       try {
         render(<ConsoleToaster closeLabel="Close toast" />);
+        await act(() => vi.advanceTimersByTimeAsync(0));
         act(() => {
           void result.current.deleteConversation("c-1");
         });
@@ -1689,6 +1722,7 @@ describe("creating, renaming and removing a conversation", () => {
         } else {
           await act(() => vi.advanceTimersByTimeAsync(1));
           expect(apiClient.delete).toHaveBeenCalledTimes(1);
+          await act(() => vi.advanceTimersByTimeAsync(200));
           expect(undo.closest("[data-sonner-toast]")).toHaveAttribute("data-removed", "true");
         }
       } finally {
@@ -1707,6 +1741,43 @@ describe("creating, renaming and removing a conversation", () => {
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
     act(() => resetPendingConversationDeletes());
+  });
+
+  it("releases a waiting delete when the toaster remounts", async () => {
+    const result = await hook();
+    const { toast: realToast } = await vi.importActual<typeof import("sonner")>("sonner");
+    vi.mocked(toast.success).mockImplementation((message, options) =>
+      realToast.success(message, options),
+    );
+    vi.mocked(toast.dismiss).mockImplementation((id) => realToast.dismiss(id));
+    const toaster = render(<ConsoleToaster closeLabel="Close toast" />);
+    vi.useFakeTimers();
+    try {
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      toaster.unmount();
+      act(() => realToast.dismiss());
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      const leaving = new Event("beforeunload", { cancelable: true }) as BeforeUnloadEvent;
+      window.dispatchEvent(leaving);
+      expect(leaving.defaultPrevented).toBe(false);
+      expect(result.current.conversations.map((chat) => chat.id)).toContain("c-1");
+      render(<ConsoleToaster closeLabel="Close toast" />);
+      act(() => {
+        void result.current.deleteConversation("c-1");
+      });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(screen.getByRole("button", { name: "Undo" })).toBeVisible();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(UNDO_MS);
+      });
+      expect(apiClient.delete).toHaveBeenCalledTimes(1);
+    } finally {
+      act(() => realToast.dismiss());
+      vi.useRealTimers();
+    }
   });
 
   it("does not announce an archive that finished after the organization changed", async () => {

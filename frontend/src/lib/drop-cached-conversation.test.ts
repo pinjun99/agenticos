@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { qk } from "@/lib/query-keys";
 
-import { dropCachedConversation } from "./drop-cached-conversation";
+import { dropCachedConversation, readCachedConversation } from "./drop-cached-conversation";
 
 describe("dropCachedConversation", () => {
   it("removes the chat from lists, boards, searches, project pages and shares", () => {
@@ -75,5 +75,16 @@ describe("dropCachedConversation", () => {
     client.setQueryData(["conversations", "flag"], true);
     dropCachedConversation(client, "gone");
     expect(client.getQueryData(["conversations", "flag"])).toBe(true);
+  });
+
+  it("reads a hidden chat from the cached listing", () => {
+    const client = new QueryClient();
+    client.setQueryData(qk.conversations.list("all"), {
+      items: [{ id: "open", user_id: "reader" }],
+      total: 1,
+    });
+    expect(readCachedConversation(client, "open")).toEqual({ id: "open", user_id: "reader" });
+    expect(readCachedConversation(client, "missing")).toBeUndefined();
+    expect(readCachedConversation(client, null)).toBeUndefined();
   });
 });
